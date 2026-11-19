@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  localPkgs,
   pkgs,
   substituteFile,
   ...
@@ -12,39 +13,56 @@ let
   # the same numbers the hook enforces on what lumen returns.
   inherit (cfg) subjectLimit bodyLimit;
 
-  # With no extra profiles each `case` has only its default branch,
-  # which is still valid sh.
-  profileCases =
-    f: lib.concatStrings (lib.mapAttrsToList (name: p: "  ${name}) ${f name p} ;;\n") cfg.profiles);
+  json = pkgs.formats.json { };
 
-  commitlintConfigs = lib.mapAttrs (
-    name: p: pkgs.writeText "commitlint.${name}.mjs" p.commitlintConfig
-  ) cfg.profiles;
+  # A commitlint configuration as the JSON file commitlint reads, with
+  # the schema an editor checks it against.
+  commitlintFile =
+    name: config:
+    json.generate "commitlint.${name}.json" (
+      { "$schema" = "https://www.schemastore.org/commitlintrc.json"; } // config
+    );
 
-  profileSettingCases = profileCases (
-    _: p: "context=${lib.escapeShellArg p.context} conventional=${lib.boolToString p.conventional}"
+  commitlintConfigs = lib.mapAttrs (name: p: commitlintFile name p.commitlintConfig) cfg.profiles;
+
+  # What the scripts read of the profiles, as data: a profile's context
+  # is free text, which no placeholder inside a Nushell string holds. A
+  # name that matches no profile, the empty one included, is the global
+  # profile. `directories` is a list because the first match wins.
+  profiles = pkgs.writeText "commit-message-profiles.json" (
+    builtins.toJSON {
+      global = {
+        context = globalContext;
+        conventional = true;
+        commitlintConfig = "${commitlintGlobal}";
+      };
+      profiles = lib.mapAttrs (name: p: {
+        inherit (p) context conventional;
+        commitlintConfig = "${commitlintConfigs.${name}}";
+      }) cfg.profiles;
+      directories = lib.concatLists (
+        lib.mapAttrsToList (
+          name: p:
+          map (directory: {
+            inherit directory;
+            profile = name;
+          }) p.directories
+        ) cfg.profiles
+      );
+    }
   );
-  configCases = profileCases (name: _: "config=${commitlintConfigs.${name}}");
-  directoryCases = lib.concatStrings (
-    lib.concatLists (
-      lib.mapAttrsToList (
-        name: p: map (dir: "  ${lib.escapeShellArg dir}/*) profile=${name} ;;\n") p.directories
-      ) cfg.profiles
-    )
-  );
 
-  profileCase = ''
-    case "''${2-}" in
-    ${profileSettingCases}  *) context=${lib.escapeShellArg globalContext} conventional=true ;;
-    esac
-  '';
-
-  # No default branch: an unmatched directory leaves $profile empty,
-  # which is the global profile.
-  directoryCase = ''
-    case "$(${jj} root --ignore-working-copy 2>/dev/null)/" in
-    ${directoryCases}esac
-  '';
+  # git, jj and the hooks pass each script arguments, a message file's
+  # path, a source word, a SHA, which nu would parse as Nushell values
+  # on its own command line. `substituteFile` fails on a placeholder the
+  # script lacks and on one left unmatched, which catches a placeholder
+  # renamed in the script but not here.
+  nuCommand =
+    name: script: values:
+    localPkgs.nuLauncher {
+      inherit name;
+      script = pkgs.writeText "${name}.nu" (substituteFile script values);
+    };
 
   # lumen's built-in default for the claude provider is retired, and a
   # bare `lumen draft` then fails with a 404 that reads like an auth
@@ -60,9 +78,8 @@ let
   };
 
   # No api_key: that is the one field that would put a secret on disk,
-  # and the hook resolves LUMEN_API_KEY through fnox instead. No
-  # `theme` either -- LUMEN_THEME follows the appearance, and a config
-  # value would outrank it.
+  # and the hook reads LUMEN_API_KEY from the secret cache. No `theme`
+  # either: the config in ~/.config/lumen names it.
   lumenConfig = pkgs.writeText "lumen.config.json" (
     builtins.toJSON {
       provider = "claude";
@@ -84,103 +101,90 @@ let
     }
   );
 
-  commitlintGlobal = pkgs.replaceVars ./commit-messages/commitlint.global.mjs {
-    subjectLimit = toString subjectLimit;
-    bodyLimit = toString bodyLimit;
+  commitlintGlobal = commitlintFile "global" {
+    extends = [ "@commitlint/config-conventional" ];
+    # config-conventional ships 100 for both, and these are characters
+    # rather than lines.
+    rules = {
+      body-max-line-length = [
+        2
+        "always"
+        bodyLimit
+      ];
+      header-max-length = [
+        2
+        "always"
+        subjectLimit
+      ];
+    };
   };
 
   # Zed generates commit messages with its own model and never reaches
-  # prepare-commit-msg, so modules/home/darwin/zed.nix restates the global
-  # rules as `agent.commit_message_instructions`. A profile's rules
-  # cannot be declared there: profiles are selected by `includeIf
-  # gitdir:`, which Zed does not read, so a checkout under a profile's
-  # directory needs its own .zed/settings.json.
+  # prepare-commit-msg, so modules/home/darwin/zed.nix restates the
+  # global rules as `agent.commit_message_instructions`. A profile's
+  # rules cannot be declared there: profiles are selected by
+  # `includeIf gitdir:`, which Zed does not read, so a checkout under a
+  # profile's directory needs its own .zed/settings.json.
 
   # NODE_PATH is load-bearing: nixpkgs ships commitlint as a compiled
   # wrapper that execs `node cli.js` with it set, and without it both
   # runtimes die with "Cannot find module
-  # 'conventional-changelog-conventionalcommits'". That reads like a
-  # Bun incompatibility and is not.
+  # 'conventional-changelog-conventionalcommits'". That reads like a Bun
+  # incompatibility and is not.
   commitlintRoot = "${pkgs.commitlint}/lib/node_modules/@commitlint/root";
   commitlintBun = pkgs.writeShellScriptBin "commitlint" (
     substituteFile ./commit-messages/commitlint.sh {
       nodePath = "${commitlintRoot}/node_modules";
-      bun = lib.getExe pkgs.bun;
+      bun = lib.getExe localPkgs.bun;
       cli = "${commitlintRoot}/@commitlint/cli/cli.js";
     }
   );
 
   git = lib.getExe pkgs.git;
 
-  chainLocal = pkgs.writeShellScript "chain-local-hook" (
-    substituteFile ./commit-messages/chain-local.sh {
+  # Git LFS's hooks, which `git lfs install` cannot write into a
+  # repository it has not been run in. Each event's command names the
+  # event first: a hook in config is not told which event fired it.
+  lfsHook = lib.getExe (
+    nuCommand "lfs-hook" ./commit-messages/lfs-hook.nu {
       inherit git;
       gitLfs = lib.getExe config.programs.git.lfs.package;
+      test = lib.getExe' pkgs.coreutils "test";
     }
   );
-
-  # githooks(5), in its order, less the two hooks above and
-  # fsmonitor-watchman, which git runs only when core.fsmonitor names
-  # it.
-  stubHooks = [
-    "applypatch-msg"
-    "pre-applypatch"
-    "post-applypatch"
-    "pre-commit"
-    "pre-merge-commit"
-    "post-commit"
-    "pre-rebase"
+  lfsEvents = [
     "post-checkout"
+    "post-commit"
     "post-merge"
     "pre-push"
-    "pre-receive"
-    "update"
-    "proc-receive"
-    "post-receive"
-    "post-update"
-    "reference-transaction"
-    "push-to-checkout"
-    "pre-auto-gc"
-    "post-rewrite"
-    "sendemail-validate"
-    "p4-changelist"
-    "p4-prepare-changelist"
-    "p4-post-changelist"
-    "p4-pre-submit"
-    "post-index-change"
   ];
 
-  hookStub = pkgs.writeScript "chain-local-hook-stub" (
-    substituteFile ./commit-messages/hook-stub.sh {
-      chainLocal = "${chainLocal}";
-    }
-  );
-
-  # From git config rather than the environment, so it follows the
-  # repository: a hook launched by a GUI has no shell context.
-  selectProfile = ''
-    profile="$(${git} config --get commitmsg.profile 2>/dev/null || true)"
-  '';
-
   # Shared by the git hook and the jj editor, so both VCSs get the same
-  # model, house style and retry. $1 is lumen's backend, $2 the profile.
-  # Every failure is non-fatal: a commit must never be blocked because
-  # an API call did not work.
-  draftScript = pkgs.writeShellScript "commit-message-draft" (
-    substituteFile ./commit-messages/draft.sh {
-      inherit profileCase;
-      fnox = lib.getExe' pkgs.fnox "fnox";
+  # model, house style and retry. Its arguments are lumen's backend and
+  # the profile. Every failure is non-fatal: a commit must never be
+  # blocked because an API call did not work.
+  draftScript = lib.getExe (
+    nuCommand "commit-message-draft" ./commit-messages/draft.nu {
+      profiles = "${profiles}";
+      secretCache = lib.getExe config.my.secretCache.package;
       lumen = lib.getExe pkgs.lumen;
       lumenConfig = "${lumenConfig}";
       subjectLimit = toString subjectLimit;
     }
   );
 
-  commitlintConfigFor = ''
-    case "$profile" in
-    ${configCases}  *) config=${commitlintGlobal} ;;
-    esac
-  '';
+  commitlint = lib.getExe commitlintBun;
+
+  # lumen in the Appearance state's theme, through LUMEN_THEME, so no
+  # theme file goes to the ~/.config/lumen it hardcodes.
+  lumenWrapper = localPkgs.nuLauncher {
+    name = "lumen";
+    script = ./commit-messages/lumen.nu;
+    runtimeEnv = {
+      LUMEN_WRAPPER_LUMEN = lib.getExe pkgs.lumen;
+      LUMEN_WRAPPER_STATE = config.my.appearance.stateFile;
+    };
+  };
 
   # jj runs no git hooks at all, so the two halves above never fire for
   # `jj describe` or `jj commit`. Its one extension point on that path
@@ -197,44 +201,33 @@ let
   #
   # `jj describe -m` and `jj commit -m` never open an editor, so neither
   # drafting nor validation happens for them.
-  jjEditor = pkgs.writeShellScript "jj-commit-editor" (
-    substituteFile ./commit-messages/jj-editor.sh {
+  jjEditor = lib.getExe (
+    nuCommand "jj-commit-editor" ./commit-messages/jj-editor.nu {
       inherit
-        directoryCase
-        commitlintConfigFor
+        commitlint
+        draftScript
         git
         jj
         ;
-      draftScript = "${draftScript}";
-      commitlint = lib.getExe commitlintBun;
+      profiles = "${profiles}";
     }
   );
 
   jj = lib.getExe pkgs.jujutsu;
 
-  # Each hook is given only the placeholders it uses: `replaceVars`
-  # fails on one that matches nothing, which catches a placeholder
-  # renamed in the script but not here.
-  prepareCommitMsg = pkgs.replaceVars ./commit-messages/prepare-commit-msg.sh {
-    inherit selectProfile;
-    chainLocal = "${chainLocal}";
-    draftScript = "${draftScript}";
-  };
-
-  commitMsg = pkgs.replaceVars ./commit-messages/commit-msg.sh {
-    inherit selectProfile commitlintConfigFor;
-    chainLocal = "${chainLocal}";
-    commitlint = lib.getExe commitlintBun;
-  };
-
-  hooks = pkgs.runCommand "commit-message-hooks" { } (
-    substituteFile ./commit-messages/install-hooks.sh {
-      prepareCommitMsg = "${prepareCommitMsg}";
-      commitMsg = "${commitMsg}";
-      hookStub = "${hookStub}";
-      stubHooks = "${pkgs.writeText "stub-hooks" (lib.concatLines stubHooks)}";
+  prepareCommitMsg = lib.getExe (
+    nuCommand "prepare-commit-msg" ./commit-messages/prepare-commit-msg.nu {
+      inherit draftScript git;
     }
   );
+
+  commitMsg = lib.getExe (
+    nuCommand "commit-msg" ./commit-messages/commit-msg.nu {
+      inherit commitlint git;
+      profiles = "${profiles}";
+    }
+  );
+
 in
 {
   options.my.commitMessages = {
@@ -270,8 +263,11 @@ in
               '';
             };
             commitlintConfig = lib.mkOption {
-              type = lib.types.lines;
-              description = "A commitlint config module (the file's full text).";
+              inherit (json) type;
+              description = ''
+                A commitlint configuration, as its JSON configuration
+                file holds it, less the `$schema` the file is given.
+              '';
             };
             directories = lib.mkOption {
               type = lib.types.listOf lib.types.str;
@@ -286,22 +282,34 @@ in
 
   config = {
     home.packages = [
-      pkgs.lumen
+      lumenWrapper
       commitlintBun
     ];
 
-    # lumen takes one of its built-in theme names and no theme file, so
-    # this is upstream's plain dracula and, on the light side, the
-    # nearest of its light built-ins.
-    my.theme.variantVariables.LUMEN_THEME = {
-      pro = "dracula";
-      alucard = "catppuccin-latte";
-    };
-
-    programs.jujutsu.settings.ui.editor = "${jjEditor}";
+    programs.jujutsu.settings.ui.editor = jjEditor;
 
     programs.git = {
-      settings.core.hooksPath = "${hooks}";
+      # Hooks in config (git 2.54) rather than core.hooksPath, which
+      # would hide every repository's own hooks: git runs these first,
+      # in order, and the repository's own hook for the event last.
+      # jj runs no git hooks; its editor above does this work for it.
+      settings.hook = {
+        commit-message-draft = {
+          event = "prepare-commit-msg";
+          command = prepareCommitMsg;
+        };
+        commit-message-lint = {
+          event = "commit-msg";
+          command = commitMsg;
+        };
+      }
+      // lib.genAttrs' lfsEvents (
+        event:
+        lib.nameValuePair "git-lfs-${event}" {
+          inherit event;
+          command = "${lfsHook} ${event}";
+        }
+      );
 
       # An includeIf rather than an environment variable, because a hook
       # has to work from anywhere the repository is touched and git
@@ -318,8 +326,13 @@ in
       );
     };
 
-    xdg.configFile."fnox/config.toml".text = lib.mkAfter (
-      "\n" + builtins.readFile ./commit-messages/fnox.toml
-    );
+    my.secretCache.keys.lumen = [ "LUMEN_API_KEY" ];
+
+    # A named profile, so it resolves on demand rather than on every
+    # shell start; the hook reads it through the secret cache.
+    my.fnox.settings.profiles.lumen.secrets.LUMEN_API_KEY = {
+      provider = "op-personal";
+      value = "op://Private/zwcgcrmzybmgmpxeo3usbnw67u/credential";
+    };
   };
 }
