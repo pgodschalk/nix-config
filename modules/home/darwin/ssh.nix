@@ -8,35 +8,24 @@ let
   # SecretAgent is sandboxed, so its socket lives inside the agent's
   # container. Secure Enclave keys cannot be exported or migrated, so
   # each machine gets its own and the public keys are published by hand.
-  secretiveData = "${config.home.homeDirectory}/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data";
+  secretiveData =
+    config.home.homeDirectory + "/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data";
   secretiveSocket = "${secretiveData}/socket.ssh";
 
   # Secretive's id_ecdsa (PublicKeys/aa76ac8c….pub), as a store file
   # rather than a path into its container: the container is
   # TCC-protected per responsible app, and an app without the grant
   # fails every push with "Load key …: Operation not permitted".
-  # Rotating the key means editing this string.
-  secretiveAuthKey = pkgs.writeText "secretive-id_ecdsa.pub" ''
-    ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBE1Pqccz8P4W5bbzS5qKZUBU3utgDUuvGnpYJTGVV1yIXEuipS+Er6KV2g/51BmyxK/mEvx++5MW/LsrkFVWsq0=
-  '';
+  # A NixOS host names the same file for the agent forwarded below
+  # (modules/home/nixos/ssh.nix). Rotating the key means editing that
+  # file.
+  secretiveAuthKey = ../ssh/secretive.pub;
 
-  # Claude Code probes GitHub's SSH auth on startup with `ssh -T -o
-  # BatchMode=yes …`, and BatchMode suppresses password prompts rather
-  # than agent signatures, so without this block every launch would
-  # raise a Touch ID prompt.
-  #
-  # The probe's answer decides only whether a marketplace source written
-  # in SSH form is kept or rewritten to HTTPS, so denying it the agent
-  # costs one HTTPS fetch.
-  #
-  # Two conditions, and narrowing to `-T` rather than to Claude Code
-  # alone keeps real GitHub SSH on the Secure Enclave key: ssh's parent
-  # process is `claude` itself, and `ps -o args= -p $PPID` prints ssh's
-  # own argv, where `-T` is the probe's signature -- git's transport
-  # always asks for git-upload-pack or git-receive-pack.
-  claudeGitHubAuthProbe = pkgs.writeShellScript "ssh-is-claude-github-auth-probe" (
-    builtins.readFile ./ssh/claude-probe.sh
-  );
+  # Secretive forwarded to each remote through Rex, which forwards TCP
+  # only: this Mac exposes the agent on a loopback port, and
+  # `rex forward` opens the remote's end on its loopback
+  # (modules/nixos/ssh-agent.nix).
+  secretiveBridgePort = 7299;
 in
 {
   # 1Password's agent is also running but is deliberately not the
@@ -45,40 +34,10 @@ in
   # because that path contains a space.
   programs.ssh = {
     # OrbStack generates and rewrites its file, which is entirely
-    # self-contained. home-config is hand-maintained and deliberately
-    # outside Nix; it is named `<context>-config` so it ends in
-    # "config", the suffix Zed's SSH Config extension matches on.
-    includes = [
-      "~/.orbstack/ssh/config"
-      "~/.ssh/home-config"
-    ];
+    # self-contained. First, ahead of the portable module's.
+    includes = lib.mkBefore [ "~/.orbstack/ssh/config" ];
 
     settings = {
-      # Only this machine can read the macOS light/dark setting, so the
-      # other end applies whatever APPEARANCE says. The server must
-      # allow it with `AcceptEnv APPEARANCE`.
-      "*".SendEnv = [ "APPEARANCE" ];
-
-      # Ordered ahead of "github.com", and so ahead of "*", because ssh
-      # keeps the first value it obtains for a keyword. With no agent
-      # to ask, the probe fails in milliseconds and the caller reads
-      # that as "SSH not configured".
-      #
-      # It prints an "UNPROTECTED PRIVATE KEY FILE" warning on the way,
-      # because ssh falls to the "*" block's IdentityFile and finds a
-      # mode-0644 public key. That cannot be silenced from here --
-      # IdentityFile is additive, so `IdentityFile none` is appended
-      # rather than replacing the list -- and is cosmetic, since the
-      # caller matches stderr against "successfully authenticated".
-      #
-      # Named rather than spelled out as the attribute name, because an
-      # attribute name carries no string context and Nix refuses one
-      # that interpolates a store path. `header` is a value.
-      claude-github-auth-probe = lib.hm.dag.entryBefore [ "github.com" ] {
-        header = ''Match host github.com exec "${claudeGitHubAuthProbe}"'';
-        IdentityAgent = "none";
-      };
-
       # Merged into the portable "*" block in modules/home/ssh.nix.
       "*" = {
         IdentityAgent = secretiveSocket;
@@ -97,5 +56,48 @@ in
     SSH_AUTH_SOCK = secretiveSocket;
   };
 
-  my.launchd.extraVariables = [ "SSH_AUTH_SOCK" ];
+  my.environment.guiVariables = [ "SSH_AUTH_SOCK" ];
+
+  launchd.agents.secretive-bridge = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        (lib.getExe pkgs.socat)
+        "TCP-LISTEN:${toString secretiveBridgePort},bind=127.0.0.1,reuseaddr,fork"
+        "UNIX-CONNECT:${secretiveSocket}"
+      ];
+      KeepAlive = true;
+      RunAtLoad = true;
+      ProcessType = "Background";
+    };
+  };
+
+  my = {
+    # The bridge above and the Appearance state stream, which
+    # modules/home/darwin/appearance.nix serves on
+    # my.appearance.streamPort, each forwarded to every remote.
+    rexForwards = lib.mkMerge (
+      lib.mapAttrsToList (remote: data: {
+        secretive = {
+          inherit remote;
+          remotePort = data.ports.secretive;
+          macPort = secretiveBridgePort;
+        };
+        appearance = {
+          inherit remote;
+          remotePort = data.ports.appearance;
+          macPort = config.my.appearance.streamPort;
+        };
+      }) config.my.remotes
+    );
+
+    # The agents' key is Secretive's too; the host names its public
+    # half (modules/shared/agent-key.nix).
+    agentSsh.identityAgent = secretiveSocket;
+
+    # Secretive serves every key on this one socket, so a sandboxed
+    # command reaches them all. Which of them ask for Touch ID is
+    # Secretive's setting on each key.
+    claudeCode.sandboxUnixSockets = [ secretiveSocket ];
+  };
 }
