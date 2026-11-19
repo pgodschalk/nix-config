@@ -3,8 +3,8 @@
 {
   lib,
   stdenvNoCC,
-  callPackage,
   writeText,
+  releaseBinary,
 }:
 let
   cases = {
@@ -21,7 +21,7 @@ let
 
   kindOf =
     suffix:
-    (callPackage ../release-binary.nix { } {
+    (releaseBinary {
       pname = "probe";
       version = "0";
       assets.${stdenvNoCC.hostPlatform.system} = {

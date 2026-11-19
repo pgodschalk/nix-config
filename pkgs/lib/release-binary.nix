@@ -1,8 +1,8 @@
 # Builds a prebuilt upstream release binary: fetches the asset for the
 # host platform, unpacks it, installs the named binaries into
-# `$out/bin`, re-signs them on Darwin and patches them for the store
-# on Linux. `assets` maps a Nix system to one `{ url; hash }` or to a
-# list of them.
+# `$out/bin`, re-signs them on Darwin and patches them for the store on
+# Linux. `assets` maps a Nix system to one `{ url; hash }` or to a list
+# of them.
 {
   lib,
   stdenvNoCC,
@@ -11,10 +11,11 @@
   darwin,
   autoPatchelfHook,
   unzip,
+  shellCompletions,
 }:
 
-# Package arguments come in a second call so `callPackage` cannot fill
-# a defaulted one from `pkgs`.
+# Package arguments come in a second call so `callPackage` cannot fill a
+# defaulted one from `pkgs`.
 {
   pname,
   version,
@@ -27,6 +28,9 @@
   # added to the builder's own unpack, signing and patching hooks
   nativeBuildInputs ? [ ],
   postInstall ? null, # a file, read into the postInstall hook
+  # shell completions the installed binaries print, run after
+  # postInstall: see shell-completions.nix for the form
+  completions ? { },
   # merged over the builder's own, which holds `archive`
   passthru ? { },
   meta,
@@ -40,8 +44,8 @@ let
   toList = x: if builtins.isList x then x else [ x ];
   fetch = a: fetchurl { inherit (a) url hash; };
 
-  # Read off the first system, not the host's, so an absent host
-  # system still exposes `meta.platforms`.
+  # Read off the first system, not the host's, so an absent host system
+  # still exposes `meta.platforms`.
   first = lib.head (lib.attrValues assets);
   firstUrl = (lib.head (toList first)).url;
   archive =
@@ -62,6 +66,12 @@ let
       "wheel"
     else
       "file";
+
+  completion = shellCompletions completions;
+
+  postInstallScripts =
+    lib.optional (postInstall != null) (builtins.readFile postInstall)
+    ++ lib.optional (completions != { }) completion.script;
 in
 stdenvNoCC.mkDerivation (
   {
@@ -73,6 +83,7 @@ stdenvNoCC.mkDerivation (
       lib.optional (archive == "zip" || archive == "wheel") unzip
       ++ lib.optional isDarwin darwin.autoSignDarwinBinariesHook
       ++ lib.optional isLinux autoPatchelfHook
+      ++ lib.optionals (completions != { }) completion.nativeBuildInputs
       ++ nativeBuildInputs;
 
     # A glibc Linux asset carries the FHS loader, so autoPatchelf points
@@ -99,8 +110,11 @@ stdenvNoCC.mkDerivation (
     }
     // passthru;
   }
-  // lib.optionalAttrs (postInstall != null) {
-    postInstall = builtins.readFile postInstall;
+  // lib.optionalAttrs (postInstallScripts != [ ]) {
+    postInstall = lib.concatStringsSep "\n" postInstallScripts;
+  }
+  // lib.optionalAttrs (completions != { }) {
+    inherit (completion) completions;
   }
   # A bare `.gz` or a bare file is unpacked to the first name in
   # `binaries`.
