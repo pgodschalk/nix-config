@@ -7,9 +7,9 @@
 # for nushell's parser and `last`, which do another job;
 # `string_may_be_bare` would turn a quoted delimiter into a bare word,
 # and in the theme block a quoted variant into a call to the command of
-# that name; `$files.0` is one element rather than a list to spread;
-# and the theme module's path is only known at run time, so `use`
-# cannot be validated here.
+# that name; `$files.0` is one element rather than a list to spread; and
+# the theme module's path is only known at run time, so `use` cannot be
+# validated here.
 #
 # nu-lint-ignore-file: remove_hat_not_builtin, bat_to_open
 # nu-lint-ignore-file: unhandled_external_error, catch_builtin_error_try
@@ -31,8 +31,9 @@ def batshow [revpath: string]: any -> string {
 # break the value being pasted.
 #
 # The tool is chosen at call time rather than by Nix, because on a Linux
-# host either may be present. Anything can be put on the clipboard, so
-# `any` is the honest input type.
+# host either may be present. A headless host has neither, and asks the
+# terminal to copy instead, with an OSC 52 escape. Anything can be put
+# on the clipboard, so `any` is the honest input type.
 #
 # nu-lint-ignore: missing_in_type
 def c []: any -> string {
@@ -50,7 +51,8 @@ def c []: any -> string {
     } else if (which xsel | is-not-empty) {
         $payload | ^xsel --clipboard
     } else {
-        error make --unspanned {msg: "no clipboard command: tried pbcopy, xclip, xsel"}
+        use std/clip
+        $payload | clip copy52
     }
 }
 
@@ -95,7 +97,12 @@ def open [--raw(-r), ...files: oneof<glob, string>]: nothing -> any, string -> a
     }
 }
 
+# A headless host has no desktop to open a path in.
 def o [target: path = "."]: any -> string {
+    if (which @opener@ | is-empty) {
+        let message = "no desktop opener (@opener@) on this host"
+        error make --unspanned {msg: $message}
+    }
     ^@opener@ $target
 }
 

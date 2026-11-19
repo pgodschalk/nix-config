@@ -1,8 +1,13 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  localPkgs,
+  pkgs,
+  ...
+}:
 let
   gitSettings = config.programs.git.settings;
   canSign = gitSettings.user ? signingkey;
-  extras = config.my.theme.dracula.extras;
 in
 {
   # ui.editor is set in modules/home/commit-messages.nix, next to the
@@ -11,6 +16,18 @@ in
   # jj reads core.excludesFile from git's config, so ~/.gitignore_global
   # applies here too. It reads no .gitattributes at all, local or
   # global, which is why working-copy.eol-conversion stays at "none".
+  home.packages = [ pkgs.watchman ];
+
+  # home-manager's own rendering of the settings below, with the schema
+  # line in front.
+  xdg.configFile."jj/config.toml".source = lib.mkForce (
+    localPkgs.withSchema {
+      format = "toml";
+      schema = "https://docs.jj-vcs.dev/latest/config-schema.json";
+      file = (pkgs.formats.toml { }).generate "jujutsu-config" config.programs.jujutsu.settings;
+    }
+  );
+
   programs.jujutsu = {
     enable = true;
 
@@ -39,12 +56,59 @@ in
       };
 
       revsets.git-sign-on-push = lib.mkIf canSign "~signed() & mine()";
-    };
-  };
 
-  # Switched by APPEARANCE inside the file. jj loads conf.d/*.toml after
-  # config.toml.
-  xdg.configFile."jj/conf.d/dracula-pro.toml" = lib.mkIf (extras != null) {
-    source = config.lib.file.mkOutOfStoreSymlink "${extras}/src/jj/dracula-pro.toml";
+      # The same differ, pager, branch order and merge driver as git's,
+      # and git's conflict markers, which Zed and Helix highlight; jj's
+      # own `diff` style they do not. delta renders `--git` diffs and
+      # passes difftastic's output through unchanged, as git.nix's
+      # core.pager does.
+      ui = {
+        pager = "delta";
+        diff-formatter = [
+          "difft"
+          "--color=always"
+          "$left"
+          "$right"
+        ];
+        bookmark-list-sort-keys = [ "committer-date-" ];
+        conflict-marker-style = "git";
+        merge-editor = "mergiraf";
+      };
+
+      # `jj git push` refuses a commit described as work in progress or
+      # private, in either case.
+      git.private-commits = ''description(regex:"^(?i)(wip|private):")'';
+
+      fsmonitor.backend = "watchman";
+
+      # jj's defaults draw the working copy and the current operation in
+      # the bright slots, which hold no role of the palette's. In the
+      # base slots they stay apart from the rest by being bold. In the
+      # order of jj's own colour table.
+      colors = {
+        "working_copy commit_id" = "blue";
+        "working_copy change_id" = "magenta";
+        "working_copy timestamp" = "cyan";
+        "working_copy working_copies" = "green";
+        "working_copy bookmark" = "magenta";
+        "working_copy bookmarks" = "magenta";
+        "working_copy local_bookmarks" = "magenta";
+        "working_copy remote_bookmarks" = "magenta";
+        "working_copy tag" = "magenta";
+        "working_copy tags" = "magenta";
+        "working_copy git_ref" = "green";
+        "working_copy divergent" = "magenta";
+        "working_copy mutable divergent" = "red";
+        "working_copy mutable divergent change_id" = "red";
+        "working_copy conflict" = "red";
+        "working_copy empty" = "green";
+        "working_copy placeholder" = "red";
+        "working_copy empty description placeholder" = "green";
+        "operation current_operation id" = "blue";
+        "operation current_operation time" = "cyan";
+        "operation current_operation attributes" = "magenta";
+        "node immutable".fg = "cyan";
+      };
+    };
   };
 }

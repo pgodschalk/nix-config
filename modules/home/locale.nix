@@ -1,5 +1,4 @@
-{ ... }:
-{
+_: {
   # macOS leaves LANG and every LC_* unset in a login shell, so a
   # program that reads the environment rather than asking libc guesses
   # ASCII.
@@ -16,7 +15,7 @@
     PYTHONIOENCODING = "UTF-8";
   };
 
-  my.launchd.shellOnlyVariables = [
+  my.environment.shellOnlyVariables = [
     "LC_ALL"
     "LC_CTYPE"
     "PYTHONIOENCODING"

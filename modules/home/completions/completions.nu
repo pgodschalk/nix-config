@@ -77,12 +77,12 @@ let fish_completer = {|spans: list<string>|
 # Field by field rather than replacing the whole `external` record, so
 # any other key Nushell keeps there survives a version bump.
 $env.config.completions.external.enable = true
-$env.config.completions.external.completer = {|spans: list<string>|
+$env.config.completions.external.completer = {|place: record|
     # An alias has to be resolved first, or the completer is asked about
     # a name no engine has heard of.
     let expanded = (
         scope aliases
-        | where name == ($spans | first)
+        | where name == ($place.command | first)
         | get --optional 0.expansion
     )
 
@@ -91,11 +91,13 @@ $env.config.completions.external.completer = {|spans: list<string>|
         # Without its caret: the aliases here expand to `^bat` and the
         # like, a name neither engine knows.
         let command = (
-            $expanded | str replace --regex '\s.*$' '' | str trim --left --char '^'
+            $expanded
+            | str replace --regex '\s.*$' ''
+            | str trim --left --char '^'
         )
-        $spans | skip 1 | prepend $command
+        $place.command | skip 1 | prepend $command
     } else {
-        $spans
+        $place.command
     }
 
     let result = (do $carapace_completer $spans)

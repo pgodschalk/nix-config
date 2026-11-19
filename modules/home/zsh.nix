@@ -1,7 +1,8 @@
 {
   config,
   lib,
-  pkgs,
+  # Null in a standalone home-manager, which no system wraps.
+  osConfig ? null,
   substituteFile,
   ...
 }:
@@ -27,8 +28,10 @@
     };
   };
 
-  # home-manager writes a ~/.zshenv stub sourcing $ZDOTDIR/.zshenv. On
-  # macOS /etc/zshenv exports ZDOTDIR before zsh looks for any user
-  # file, so zsh reads $ZDOTDIR/.zshenv directly and the stub is dead.
-  home.file.".zshenv".enable = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin false;
+  # home-manager writes a ~/.zshenv stub sourcing $ZDOTDIR/.zshenv.
+  # Under a system, /etc/zshenv exports ZDOTDIR before zsh looks for any
+  # user file (modules/darwin/shell.nix, modules/nixos/shell.nix), so
+  # zsh reads $ZDOTDIR/.zshenv directly and the stub is dead. A
+  # standalone home-manager, such as the throwaway Linux one, keeps it.
+  home.file.".zshenv".enable = lib.mkIf (osConfig != null) false;
 }
