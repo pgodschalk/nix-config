@@ -8,7 +8,7 @@
   description: Barrier affecting people with disabilities
 - name: apps
   color: "#1d76db"
-  description: Changes apps.nix
+  description: Changes the installed apps or CLI tools
 - name: bug
   color: "#d73a4a"
   description: Something isn't working
@@ -51,6 +51,9 @@
 - name: nix-darwin
   color: "#bfdadc"
   description: Changes the nix-darwin system
+- name: nixos
+  color: "#7ebae4"
+  description: Changes the NixOS system or a NixOS host's home
 - name: packaging
   color: "#fbca04"
   description: Changes a derivation under pkgs/

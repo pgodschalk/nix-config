@@ -2,36 +2,55 @@
 ---
 apps:
   - changed-files:
-      - any-glob-to-any-file: "apps.nix"
+      - any-glob-to-any-file:
+          - "modules/home/darwin/apps.nix"
+          - "modules/home/cli-tools.nix"
 
 ci:
   - changed-files:
       - any-glob-to-any-file:
           - ".github/dependabot.yml"
+          - ".github/renovate.json"
           - ".github/labeler.yml"
+          - ".github/labels.schema.json"
           - ".github/labels.yml"
+          - ".github/languages.json"
+          - ".github/languages.schema.json"
           - ".github/scripts/**"
           - ".github/workflows/**"
+          - ".github/zizmor.yml"
+          - ".markdownlint-cli2.jsonc"
+          - ".mise/**"
+          - ".prettierignore"
+          - "ruff.toml"
+          - "stubs/**"
 
 # The branch as well, or sync-labels strips the label Dependabot sets
-# from an action bump, which touches only workflows.
+# from an action bump, which touches only workflows, and Renovate sets
+# from a bump of a pin in a file this list does not name.
 dependencies:
   - any:
       - changed-files:
           - any-glob-to-any-file:
               - "flake.nix"
               - "flake.lock"
+              - "**/Cargo.lock"
+              - "**/Cargo.toml"
               - "**/Gemfile"
               - "**/Gemfile.lock"
               - "**/gemset.nix"
               - "**/package.json"
               - "**/package-lock.json"
-      - head-branch: "^dependabot/"
+      - head-branch:
+          - "^dependabot/"
+          - "^renovate/"
 
 documentation:
   - changed-files:
       - any-glob-to-any-file:
           - "**/*.md"
+          - ".github/ISSUE_TEMPLATE/**"
+          - "docs/**"
           - "LICENSE"
 
 home-manager:
@@ -39,20 +58,36 @@ home-manager:
       - any-glob-to-any-file:
           - "home/**"
           - "modules/home/**"
+          - "themes/**"
 
 macos:
   - changed-files:
       - any-glob-to-any-file:
           - "home/patrick/darwin.nix"
-          - "hosts/**"
+          - "hosts/Patricks-MacBook-Pro/**"
           - "modules/darwin/**"
           - "modules/home/darwin/**"
+          - "scripts/**"
 
 nix-darwin:
   - changed-files:
       - any-glob-to-any-file:
-          - "hosts/**"
+          - "hosts/Patricks-MacBook-Pro/**"
           - "modules/darwin/**"
+          - "modules/shared/**"
+
+nixos:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "home/patrick/linux.nix"
+          - "home/patrick/linux/**"
+          - "home/patrick/nixos.nix"
+          - "hosts/galaxy/**"
+          - "hosts/install.nu"
+          - "hosts/install/**"
+          - "modules/home/nixos/**"
+          - "modules/nixos/**"
+          - "modules/shared/**"
 
 packaging:
   - changed-files:

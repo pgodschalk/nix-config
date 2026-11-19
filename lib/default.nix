@@ -25,19 +25,22 @@ let
     filled;
 in
 {
+  # The Classic and Alucard palettes and the swap between them.
+  dracula = import ./dracula.nix lib;
+
   # `pkgs.replaceVars` without the derivation: the same `@name@`
   # substitution, at evaluation time.
   #
   # `builtins.readFile (pkgs.replaceVars ./f { … })` is
   # import-from-derivation, so evaluating it builds something. That is
   # invisible on macOS, where the inputs are already in the store, and
-  # takes out the `homeConfigurations."patrick@linux"` check entirely
-  # -- with an error naming a package rather than IFD.
+  # takes out the `homeConfigurations."patrick@linux"` check entirely --
+  # with an error naming a package rather than IFD.
   #
   # Both of `replaceVars`' safeguards hold: a replacement that matches
   # no placeholder fails, and so does a placeholder in the file that no
-  # replacement names. A name given as null keeps its placeholder, for
-  # a file filled in two passes.
+  # replacement names. A name given as null keeps its placeholder, for a
+  # file filled in two passes.
   substituteFile =
     path: replacements:
     let

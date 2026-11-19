@@ -8,6 +8,9 @@ on:
   pull_request:
     branches:
       - main
+  # Started by the Renovate hashes workflow on a branch it has pushed
+  # to, which a push by GITHUB_TOKEN would not do.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,6 +19,21 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Each check step's id is its check in .github/languages.json, and it
+# runs the check exactly as the check's `run` says, with no language
+# arguments. A job that runs checks carries only a name, its runner,
+# permissions, a timeout and its steps, and each of its steps only a
+# name, an id and a one-line `run` of a script through nu.sh, or `uses`
+# with the inputs the data file gives the action: no `if`,
+# `continue-on-error`, `shell`, `env` or `defaults`, here or at the
+# top. The languages step holds this file to that. An action runs a
+# tool at the version the versions step reads from the flake, and
+# never finds the files itself: it only installs the tool for the
+# check's script, or takes the script's files from a step's output.
+#
+# The check steps go in the alphabetical order of their ids, as the
+# data file lists the checks, each with the step that sets it up just
+# ahead of it.
 jobs:
   check:
     name: Lint, format and validate
@@ -30,67 +48,218 @@ jobs:
       - name: Set up Nix
         uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
 
+      - name: Check every language is formatted and linted
+        id: languages
+        run: .github/scripts/nu.sh .github/scripts/languages.nu
+
+      - name: Read the flake's tool versions
+        id: versions
+        run: >-
+          .github/scripts/nu.sh .github/scripts/action-versions.nu outputs
+          >> "$GITHUB_OUTPUT"
+
+      - name: Check the actions' tool versions
+        id: action-versions
+        run: .github/scripts/nu.sh .github/scripts/action-versions.nu check
+
       # Catches a macOS assumption that has leaked out of
       # modules/home/darwin into the portable half.
       - name: Validate Nix (Linux)
-        run: .github/scripts/nix-eval.sh '.#homeConfigurations."patrick@linux".activationPackage.drvPath'
+        run: >-
+          .github/scripts/nu.sh .github/scripts/nix-eval.nu
+          '.#homeConfigurations."patrick@linux".activationPackage.drvPath'
 
-      - name: Format check Nix
-        run: .github/scripts/nix-format.sh
+      - name: Validate Nix (galaxy)
+        run: >-
+          .github/scripts/nu.sh .github/scripts/nix-eval.nu
+          '.#nixosConfigurations.galaxy.config.system.build.toplevel.drvPath'
 
-      - name: Lint Nix
-        run: .github/scripts/nix-lint.sh
+      - name: List the GitHub Actions files
+        id: actions-files
+        run: >-
+          .github/scripts/nu.sh .github/scripts/actions-audit.nu outputs
+          >> "$GITHUB_OUTPUT"
 
-      - name: Format JSON
-        run: .github/scripts/oxfmt-check.sh '*.json'
+      - name: Audit GitHub Actions
+        id: actions-audit
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          inputs: ${{ steps.actions-files.outputs.inputs }}
+          version: ${{ steps.versions.outputs.zizmor }}
+          advanced-security: false
+          config: .github/zizmor.yml
+          strict-collection: true
 
-      - name: Validate JSON
-        run: .github/scripts/schema-check.sh '*.json'
+      - name: Lint GitHub Actions
+        id: actions-lint
+        run: .github/scripts/nu.sh .github/scripts/actions-lint.nu
 
-      - name: Format check JSONC
-        run: .github/scripts/oxfmt-check.sh '*.jsonc'
+      - name: Format check awk
+        id: awk-format
+        run: .github/scripts/nu.sh .github/scripts/awk-format.nu
 
-      - name: Lint Markdown
-        run: .github/scripts/markdown-lint.sh
+      - name: Lint awk
+        id: awk-lint
+        run: .github/scripts/nu.sh .github/scripts/awk-lint.nu
+
+      - name: Lint JavaScript
+        id: javascript-lint
+        run: .github/scripts/nu.sh .github/scripts/javascript-lint.nu
+
+      - name: Lint jq
+        id: jq-lint
+        run: .github/scripts/nu.sh .github/scripts/jq-lint.nu
+
+      # With `args` false the action only installs StyLua.
+      - name: Set up StyLua
+        uses: JohnnyMorganz/stylua-action@76fd70c03e6340ceaf673366712db9b20560b402 # v5.0.0
+        with:
+          token: ${{ github.token }}
+          version: ${{ steps.versions.outputs.stylua }}
+          args: "false"
+
+      - name: Format check Lua
+        id: lua-format
+        run: .github/scripts/nu.sh .github/scripts/lua-format.nu --from-path
+
+      - name: Lint Lua
+        id: lua-lint
+        run: .github/scripts/nu.sh .github/scripts/lua-lint.nu
 
       - name: Format check Markdown
-        run: .github/scripts/markdown-format.sh
+        id: markdown-format
+        run: .github/scripts/nu.sh .github/scripts/markdown-format.nu
 
-      - name: Lint Nu
-        run: .github/scripts/nu-lint.sh
+      - name: List the Markdown files
+        id: markdown-files
+        run: >-
+          .github/scripts/nu.sh .github/scripts/markdown-lint.nu outputs
+          >> "$GITHUB_OUTPUT"
+
+      - name: Lint Markdown
+        id: markdown-lint
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+        with:
+          globs: ${{ steps.markdown-files.outputs.globs }}
+
+      - name: Format check Nix
+        id: nix-format
+        run: .github/scripts/nu.sh .github/scripts/nix-format.nu
+
+      - name: Lint Nix
+        id: nix-lint
+        run: .github/scripts/nu.sh .github/scripts/nix-lint.nu
 
       - name: Format check Nu
-        run: .github/scripts/nu-format.sh
+        id: nu-format
+        run: .github/scripts/nu.sh .github/scripts/nu-format.nu
 
-      - name: Lint and format check Python
-        run: .github/scripts/python-check.sh
+      - name: Lint Nu
+        id: nu-lint
+        run: .github/scripts/nu.sh .github/scripts/nu-lint.nu
+
+      - name: Format check JSON, JSONC, YAML and JavaScript
+        id: oxfmt-format
+        run: .github/scripts/nu.sh .github/scripts/oxfmt-check.nu
+
+      - name: Format check PowerShell
+        id: powershell-format
+        run: .github/scripts/nu.sh .github/scripts/powershell-check.nu format
+
+      - name: Lint PowerShell
+        id: powershell-lint
+        run: .github/scripts/nu.sh .github/scripts/powershell-check.nu lint
+
+      # `ruff --version` alone runs, so the action only installs ruff.
+      - name: Set up ruff
+        uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
+        with:
+          version: ${{ steps.versions.outputs.ruff }}
+          args: --version
+
+      - name: Format check Python
+        id: python-format
+        run: >-
+          .github/scripts/nu.sh .github/scripts/python-check.nu format
+          --from-path
+
+      - name: Lint Python
+        id: python-lint
+        run: >-
+          .github/scripts/nu.sh .github/scripts/python-check.nu lint
+          --from-path
 
       - name: Type check Python
-        run: .github/scripts/ty-check.sh
+        id: python-types
+        run: .github/scripts/nu.sh .github/scripts/ty-check.nu
+
+      - name: Format check tree-sitter queries
+        id: query-format
+        run: .github/scripts/nu.sh .github/scripts/query-check.nu format
+
+      - name: Lint tree-sitter queries
+        id: query-lint
+        run: .github/scripts/nu.sh .github/scripts/query-check.nu lint
+
+      - name: Format check Ruby
+        id: ruby-format
+        run: .github/scripts/nu.sh .github/scripts/ruby-check.nu format
+
+      - name: Lint Ruby
+        id: ruby-lint
+        run: .github/scripts/nu.sh .github/scripts/ruby-check.nu lint
+
+      - name: Format check Rust
+        id: rust-format
+        run: .github/scripts/nu.sh .github/scripts/rust-format.nu
+
+      - name: Validate JSON, JSONC and YAML
+        id: schema-validate
+        run: .github/scripts/nu.sh .github/scripts/schema-check.nu
+
+      - name: Format check Shell and zsh
+        id: shell-format
+        run: .github/scripts/nu.sh .github/scripts/shell-format.nu
 
       - name: Lint Shell
-        run: .github/scripts/shell-lint.sh
+        id: shell-lint
+        run: .github/scripts/nu.sh .github/scripts/shell-lint.nu
 
-      - name: Format check Shell
-        run: .github/scripts/shell-format.sh
-
-      - name: Lint and validate TOML
-        run: .github/scripts/tombi-check.sh lint
+      - name: Set up tombi
+        uses: tombi-toml/setup-tombi@7417bd6e820cf0d4f89d77b48d13ba5d060435bf # v1.11.3
+        with:
+          version: ${{ steps.versions.outputs.tombi }}
 
       - name: Format check TOML
-        run: .github/scripts/tombi-check.sh format --check
+        id: toml-format
+        run: >-
+          .github/scripts/nu.sh .github/scripts/tombi-check.nu --from-path
+          format --check
+
+      - name: Lint and validate TOML
+        id: toml-lint
+        run: >-
+          .github/scripts/nu.sh .github/scripts/tombi-check.nu --from-path
+          lint
+
+      - name: Lint Vim script
+        id: vim-lint
+        run: .github/scripts/nu.sh .github/scripts/vim-lint.nu
 
       - name: Format check XML
-        run: .github/scripts/xml-format.sh
+        id: xml-format
+        run: .github/scripts/nu.sh .github/scripts/xml-format.nu
 
-      - name: Format check YAML
-        run: .github/scripts/oxfmt-check.sh '*.yaml' '*.yml'
+      - name: Lint XML
+        id: xml-lint
+        run: .github/scripts/nu.sh .github/scripts/xml-lint.nu
 
-      - name: Validate YAML
-        run: .github/scripts/schema-check.sh '*.yaml' '*.yml'
+      - name: Lint zsh
+        id: zsh-lint
+        run: .github/scripts/nu.sh .github/scripts/zsh-lint.nu
 
-  merge-json:
-    name: Test merge-json
+  checks:
+    name: Build the flake's checks (Linux)
     runs-on: ubuntu-latest
 
     steps:
@@ -102,40 +271,18 @@ jobs:
       - name: Set up Nix
         uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
 
-      - name: Test merge-json
-        run: .github/scripts/nix-check.sh merge-json
+      # Every check under checks.x86_64-linux, clippy's on the Rust
+      # among them.
+      - name: Build the flake's checks
+        id: flake-checks
+        run: .github/scripts/nu.sh .github/scripts/nix-check.nu
 
-  release-binary-archive:
-    name: Test release-binary archive kinds
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Nix
-        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
-
-      - name: Test release-binary archive kinds
-        run: .github/scripts/nix-check.sh release-binary-archive
-
-  lib:
-    name: Test lib helpers
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Nix
-        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
-
-      - name: Test lib helpers
-        run: .github/scripts/nix-check.sh lib
+      # After the step above, which builds clippy's checks, so this one
+      # builds nothing more; it fails on a crate no `<name>-clippy`
+      # check lints.
+      - name: Lint Rust
+        id: rust-lint
+        run: .github/scripts/nu.sh .github/scripts/rust-lint.nu
 
   darwin:
     name: Validate the macOS configuration
@@ -150,9 +297,22 @@ jobs:
       - name: Set up Nix
         uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
 
-      # On a Mac because it cannot run anywhere else: claude-skills.nix
+      # On a Mac because it cannot run anywhere else: agents/skills.nix
       # enumerates skills with `readDir` over fetched store paths, and
       # reading a derivation's directory builds it, with a fetcher bound
       # to aarch64-darwin.
       - name: Validate Nix (macOS)
-        run: .github/scripts/nix-eval.sh '.#darwinConfigurations.Patricks-MacBook-Pro.system.drvPath'
+        run: >-
+          .github/scripts/nu.sh .github/scripts/nix-eval.nu
+          '.#darwinConfigurations.Patricks-MacBook-Pro.system.drvPath'
+
+      # Every check under checks.aarch64-darwin, the whole macOS system
+      # included.
+      - name: Build the flake's checks (macOS)
+        id: flake-checks-macos
+        run: .github/scripts/nu.sh .github/scripts/nix-check.nu
+
+      # On a Mac because osacompile is macOS's alone.
+      - name: Lint AppleScript
+        id: applescript-lint
+        run: .github/scripts/nu.sh .github/scripts/applescript-lint.nu

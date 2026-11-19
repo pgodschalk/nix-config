@@ -1,0 +1,20 @@
+#!/usr/bin/env nu
+#MISE description="Run every check CI runs, from the flake's tools"
+#USAGE arg "[name]..." help="Languages or checks to run; none runs all"
+# Runs ../../.github/scripts/language-checks.nu: the coverage guard and
+# the actions' version check, then each check .github/languages.json
+# assigns to a language, as its `run` names it: the script CI runs, or
+# for a check CI runs through an action, the same check with the
+# flake's build of the tool. Named languages or checks narrow it to
+# their checks, without the two guards. The checks run side by side;
+# each one's output follows its name, and the task fails when any check
+# does.
+
+# nu-lint-ignore: nu_parse_error
+use ../../.github/scripts/language-checks.nu run-checks
+
+def main [
+    ...names: string # languages or checks of .github/languages.json
+]: nothing -> nothing {
+    run-checks ...$names
+}

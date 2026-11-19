@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pgodschalk/nix-config/blob/main/.github/languages.schema.json",
+  "title": "Language coverage",
+  "description": "The languages of the repository's tracked files, the checks that format and lint each, and the data that is no language. .github/scripts/languages.nu holds the repository to it, nix-config and any other repository the language-checks package checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["languages", "data", "checks"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "ci": {
+      "description": "The CI that runs the checks: a GitHub workflow, .github/workflows/ci.yml where this is left out, or a GitLab pipeline.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "file"],
+          "properties": {
+            "kind": {
+              "const": "github"
+            },
+            "file": {
+              "description": "The workflow, from the repository's root, whose step of each check's id runs it: a tracked YAML file directly under .github/workflows, which GitHub runs, in a repository without a .gitlab-ci.yml.",
+              "type": "string",
+              "pattern": "^\\.github/workflows/[^/]+\\.ya?ml$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "file", "runner"],
+          "properties": {
+            "kind": {
+              "const": "gitlab"
+            },
+            "file": {
+              "description": "The pipeline GitLab reads, tracked, in a repository with no file under .github/workflows.",
+              "const": ".gitlab-ci.yml"
+            },
+            "runner": {
+              "description": "The tracked script, by its path from the repository's root, that a job's script line runs the checks it names with, as written there; `languages` names the guard.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+            },
+            "variables": {
+              "description": "The pipeline's own top-level variables, each with the one value it takes; it sets no other. Those of the GitLab templates it includes are not read.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "tools": {
+      "description": "How nix-tool.nu builds the checks' tools from nix-config for this repository.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "overrides": {
+          "description": "Each flake input of nix-config to override, with the flake reference it takes in place of nix-config's stub; {root} is the repository's root.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "formatters": {
+      "description": "Command lines that replace the format table's for a language, by its name there, as the repository's editor settings replace the editors' formatter.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["command", "args", "successCodes"],
+        "properties": {
+          "command": {
+            "description": "The formatter, by its name in the flake.",
+            "type": "string",
+            "minLength": 1
+          },
+          "args": {
+            "description": "Its arguments, {path} standing for the file's path.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "successCodes": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1
+          },
+          "declined": {
+            "description": "The message with which the formatter declines a file it does not format: the format task leaves such a file alone, and a format check fails on it.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "languages": {
+      "description": "Each language, by name.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["files", "format", "lint"],
+        "properties": {
+          "files": {
+            "description": "Git pathspecs of the language's files.",
+            "$ref": "#/$defs/pathspecs"
+          },
+          "interpreters": {
+            "description": "The programs a shebang names, directly or through env, that put a file without an extension in the language, each up to a dot or a digit as Helix and the format task read it.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "format": {
+            "description": "The checks that hold the language to its formatter, or why it has none.",
+            "$ref": "#/$defs/assignment"
+          },
+          "lint": {
+            "description": "The checks that lint the language, or why it has none.",
+            "$ref": "#/$defs/assignment"
+          }
+        }
+      }
+    },
+    "data": {
+      "description": "Tracked files in no language, each group with the reason.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["files", "reason"],
+        "properties": {
+          "files": {
+            "$ref": "#/$defs/pathspecs"
+          },
+          "reason": {
+            "$ref": "#/$defs/reason"
+          }
+        }
+      }
+    },
+    "unformatted": {
+      "description": "Tracked files of a language that .prettierignore lists, which the format task and the editors leave alone and no format check holds, each group with the reason. The guard fails on a file the list matches that no group gives, and on one a group gives that the list leaves out.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["files", "reason"],
+        "properties": {
+          "files": {
+            "$ref": "#/$defs/pathspecs"
+          },
+          "reason": {
+            "$ref": "#/$defs/reason"
+          }
+        }
+      }
+    },
+    "checks": {
+      "description": "Each check, by id: the id of the ci.yml step that runs it in GitHub, or the name a GitLab job hands the runner.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/stepId"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["run", "description"],
+        "properties": {
+          "run": {
+            "description": "The script under .github/scripts that `mise run lint` and CI run, and its arguments, which name no language: the script takes the files of every language that names the check.",
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+\\.nu$"
+              }
+            ],
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "step": {
+            "description": "The id of the ci.yml step that runs the check, as its `run` says, where it is not the check's own.",
+            "$ref": "#/$defs/stepId"
+          },
+          "description": {
+            "description": "What the check runs.",
+            "type": "string",
+            "minLength": 1
+          },
+          "system": {
+            "description": "The one system the check runs on.",
+            "enum": ["linux", "macos"]
+          }
+        }
+      }
+    },
+    "actions": {
+      "description": "Each first-party action ci.yml runs a tool with, by repository, with the nixpkgs package of the same tool.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["package"],
+        "properties": {
+          "package": {
+            "description": "The nixpkgs attribute whose version the action runs.",
+            "type": "string",
+            "minLength": 1
+          },
+          "bundled": {
+            "description": "Whether the action bundles the tool as an npm dependency rather than taking a version input.",
+            "type": "boolean"
+          },
+          "input": {
+            "description": "The input of an action that runs a check itself, which takes the check's files from the output of that name an earlier step writes with the check's `run` and `outputs`.",
+            "type": "string",
+            "minLength": 1
+          },
+          "checks": {
+            "description": "The checks of an action that only installs its tool: each one's step, later in the same job, runs its script with --from-path, which runs that tool in place of the flake's.",
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/stepId"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "with": {
+            "description": "The inputs a step that uses the action passes besides its version and its `input`, each with the one value it takes; it passes no other.",
+            "type": "object",
+            "propertyNames": {
+              "not": {
+                "enum": ["version"]
+              }
+            },
+            "additionalProperties": {
+              "type": ["string", "boolean", "number"]
+            }
+          }
+        },
+        "not": {
+          "required": ["input", "checks"]
+        }
+      }
+    },
+    "setup": {
+      "description": "Each action, by repository, a job of ci.yml that runs checks uses besides those of `actions`, such as its checkout, with the one set of inputs a step passes it; a step that uses another action fails the guard.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": ["string", "boolean", "number"]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "assignment": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stepId"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["exempt"],
+          "properties": {
+            "exempt": {
+              "$ref": "#/$defs/reason"
+            }
+          }
+        }
+      ]
+    },
+    "pathspecs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 10
+    },
+    "stepId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    }
+  }
+}

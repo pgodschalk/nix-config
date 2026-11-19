@@ -1,11 +1,16 @@
-# Every check calls nix: run it with the Bash sandbox off.
-
 [checks]
 full = "mise run test"
 lint = "mise run lint"
 
-# NAME is a language: json, markdown, nix, nu, python, shell, toml, xml
-# or yaml.
+# NAME is a language or a check id of .github/languages.json, a check
+# under checks.<system> in flake.nix, or darwin, linux or galaxy. On a
+# Mac eval:linux runs after eval:darwin, whose fetches it reads.
 [checks.focused]
-lint = "jouet test --cmd -- mise run lint:NAME"
-eval-darwin = "jouet test --cmd -- mise run eval:darwin"
+eval = "jouet test --cmd -- mise run eval:NAME"
+flake-check = "jouet test --cmd -- mise run check NAME"
+language-check = "jouet test --cmd -- mise run lint NAME"
+
+# Without a name `mise run check` builds every flake check, on a Mac the
+# whole system among them.
+[checks.ci]
+flake-checks = "mise run check"

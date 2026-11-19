@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/zizmorcore/zizmor/main/support/zizmor.schema.json
+---
+# zizmor's settings, for .github/scripts/actions-audit.nu and CI's
+# zizmor-action.
+rules:
+  # A day, the cooldown dependabot.yml gives flake.lock, rather than
+  # zizmor's seven.
+  dependabot-cooldown:
+    config:
+      days: 1

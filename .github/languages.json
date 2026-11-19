@@ -1,0 +1,399 @@
+{
+  "$schema": "languages.schema.json",
+  "languages": {
+    "applescript": {
+      "files": ["*.applescript"],
+      "format": {
+        "exempt": "No AppleScript formatter exists: Script Editor lays a script out only as it compiles it."
+      },
+      "lint": ["applescript-lint"]
+    },
+    "awk": {
+      "files": ["*.awk"],
+      "format": ["awk-format"],
+      "lint": ["awk-lint"]
+    },
+    "codeowners": {
+      "files": ["CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS"],
+      "format": {
+        "exempt": "No formatter for CODEOWNERS exists."
+      },
+      "lint": {
+        "exempt": "GitHub validates CODEOWNERS on the file's own page, against the repository's users and teams, which no offline tool can see."
+      }
+    },
+    "dependabot": {
+      "files": [".github/dependabot.yml", ".github/dependabot.yaml"],
+      "format": ["oxfmt-format"],
+      "lint": ["actions-audit"]
+    },
+    "gitattributes": {
+      "files": [":(glob)**/.gitattributes"],
+      "format": {
+        "exempt": "No formatter for gitattributes exists."
+      },
+      "lint": {
+        "exempt": "No linter for gitattributes exists."
+      }
+    },
+    "github-action-metadata": {
+      "files": [":(glob)**/action.yml", ":(glob)**/action.yaml"],
+      "format": ["oxfmt-format"],
+      "lint": ["actions-audit"]
+    },
+    "github-workflows": {
+      "files": [".github/workflows/*.yml", ".github/workflows/*.yaml"],
+      "format": ["oxfmt-format"],
+      "lint": ["actions-lint", "actions-audit"]
+    },
+    "ignore-patterns": {
+      "files": [
+        ":(glob)**/.gitignore",
+        ".github/git-files/local.gitignore",
+        ".prettierignore",
+        ".worktreeinclude",
+        "modules/home/fd/ignore"
+      ],
+      "format": {
+        "exempt": "No formatter for gitignore patterns exists."
+      },
+      "lint": {
+        "exempt": "No linter for gitignore patterns exists."
+      }
+    },
+    "javascript": {
+      "files": ["*.js", "*.cjs", "*.mjs"],
+      "format": ["oxfmt-format"],
+      "lint": ["javascript-lint"]
+    },
+    "jq": {
+      "files": ["*.jq"],
+      "format": {
+        "exempt": "jqfmt, the one jq formatter, deletes every comment in a filter, so the language registry runs it only when asked (formatOnSave = false) and the format task leaves jq as it is."
+      },
+      "lint": ["jq-lint"]
+    },
+    "json": {
+      "files": ["*.json", ":(exclude,glob)**/package-lock.json"],
+      "format": ["oxfmt-format"],
+      "lint": ["schema-validate"]
+    },
+    "jsonc": {
+      "files": ["*.jsonc"],
+      "format": ["oxfmt-format"],
+      "lint": ["schema-validate"]
+    },
+    "lua": {
+      "files": ["*.lua"],
+      "format": ["lua-format"],
+      "lint": ["lua-lint"]
+    },
+    "markdown": {
+      "files": ["*.md"],
+      "format": ["markdown-format"],
+      "lint": ["markdown-lint"]
+    },
+    "nix": {
+      "files": ["*.nix"],
+      "format": ["nix-format"],
+      "lint": ["nix-lint"]
+    },
+    "nu": {
+      "files": ["*.nu"],
+      "interpreters": ["nu"],
+      "format": ["nu-format"],
+      "lint": ["nu-lint"]
+    },
+    "powershell": {
+      "files": ["*.ps1", "*.psd1", "*.psm1"],
+      "format": ["powershell-format"],
+      "lint": ["powershell-lint"]
+    },
+    "python": {
+      "files": ["*.py"],
+      "format": ["python-format"],
+      "lint": ["python-lint", "python-types"]
+    },
+    "ruby": {
+      "files": ["*.rb", "*.gemspec", ":(glob)**/Gemfile", ":(glob)**/Rakefile"],
+      "interpreters": ["ruby"],
+      "format": ["ruby-format"],
+      "lint": ["ruby-lint"]
+    },
+    "rust": {
+      "files": ["*.rs"],
+      "format": ["rust-format"],
+      "lint": ["rust-lint"]
+    },
+    "shell": {
+      "files": ["*.sh", "*.bash"],
+      "interpreters": ["sh", "bash"],
+      "format": ["shell-format"],
+      "lint": ["shell-lint"]
+    },
+    "toml": {
+      "files": ["*.toml"],
+      "format": ["toml-format"],
+      "lint": ["toml-lint"]
+    },
+    "tree-sitter-query": {
+      "files": ["*.scm"],
+      "format": ["query-format"],
+      "lint": ["query-lint"]
+    },
+    "vim": {
+      "files": ["*.vim"],
+      "format": {
+        "exempt": "No Vim script formatter exists: Vim's own = re-indents lines and leaves the rest."
+      },
+      "lint": ["vim-lint"]
+    },
+    "xml": {
+      "files": ["*.xml", "*.svg"],
+      "format": ["xml-format"],
+      "lint": ["xml-lint"]
+    },
+    "yaml": {
+      "files": ["*.yml", "*.yaml"],
+      "format": ["oxfmt-format"],
+      "lint": ["schema-validate"]
+    },
+    "zsh": {
+      "files": ["*.zsh"],
+      "interpreters": ["zsh"],
+      "format": ["shell-format"],
+      "lint": ["zsh-lint"]
+    }
+  },
+  "data": [
+    {
+      "files": ["*.lock", ":(glob)**/package-lock.json"],
+      "reason": "Lockfiles, laid out by the tool that writes them."
+    },
+    {
+      "files": ["*.pub", "modules/home/git/allowed_signers"],
+      "reason": "SSH public keys, one to a line as ssh-keygen writes them."
+    },
+    {
+      "files": ["*.patch"],
+      "reason": "Patches against upstream sources, whose context lines are upstream's."
+    },
+    {
+      "files": ["*.in"],
+      "reason": "Templates whose @placeholders@ substituteFile fills; the file generated from each, committed beside it, is checked in its language."
+    },
+    {
+      "files": ["*.webp"],
+      "reason": "Screenshots, binary images."
+    },
+    {
+      "files": [
+        ":(glob)**/tests/**/*.txt",
+        "modules/home/darwin/android-studio/tests/missing-configuration-directory/no-configuration-directory",
+        "modules/home/darwin/android-studio/tests/product-info-missing/no-product-info"
+      ],
+      "reason": "Test fixtures, read and compared byte for byte, some of them malformed on purpose."
+    },
+    {
+      "files": ["LICENSE", "TODO", "modules/home/commit-messages/global-context.txt"],
+      "reason": "Prose in plain text, which has no syntax to check."
+    },
+    {
+      "files": ["modules/home/darwin/tableplus/reference-keys.txt"],
+      "reason": "A list of TablePlus's preference keys, one to a line, which the theme's test reads."
+    },
+    {
+      "files": ["themes/telegram/*.palette"],
+      "reason": "Telegram's theme palette, generated from dracula/telegram-macos and held to that output by the themes check; no tool but Telegram reads the format."
+    }
+  ],
+  "unformatted": [],
+  "checks": {
+    "actions-audit": {
+      "run": ["actions-audit.nu"],
+      "description": "zizmor"
+    },
+    "actions-lint": {
+      "run": ["actions-lint.nu"],
+      "description": "actionlint, with shellcheck on each run: block"
+    },
+    "applescript-lint": {
+      "run": ["applescript-lint.nu"],
+      "description": "osacompile, which compiles without running",
+      "system": "macos"
+    },
+    "awk-format": {
+      "run": ["awk-format.nu"],
+      "description": "prettier-awk, as the format task formats awk"
+    },
+    "awk-lint": {
+      "run": ["awk-lint.nu"],
+      "description": "gawk --lint=fatal, parsing without running"
+    },
+    "javascript-lint": {
+      "run": ["javascript-lint.nu"],
+      "description": "oxlint, with the editors' defaults"
+    },
+    "jq-lint": {
+      "run": ["jq-lint.nu"],
+      "description": "jq, compiling each filter without running it"
+    },
+    "lua-format": {
+      "run": ["lua-format.nu"],
+      "description": "StyLua, as the format task formats Lua"
+    },
+    "lua-lint": {
+      "run": ["lua-lint.nu"],
+      "description": "selene"
+    },
+    "markdown-format": {
+      "run": ["markdown-format.nu"],
+      "description": "prettier-md, the editors' wrapper, as the format task formats Markdown"
+    },
+    "markdown-lint": {
+      "run": ["markdown-lint.nu"],
+      "description": "markdownlint-cli2, with .markdownlint-cli2.jsonc"
+    },
+    "nix-format": {
+      "run": ["nix-format.nu"],
+      "description": "nixfmt"
+    },
+    "nix-lint": {
+      "run": ["nix-lint.nu"],
+      "description": "nixf-tidy, the linter behind nixd"
+    },
+    "nu-format": {
+      "run": ["nu-format.nu"],
+      "description": "nufmt"
+    },
+    "nu-lint": {
+      "run": ["nu-lint.nu"],
+      "description": "nu-lint"
+    },
+    "oxfmt-format": {
+      "run": ["oxfmt-check.nu"],
+      "description": "oxfmt, with modules/home/oxc/oxfmtrc.json"
+    },
+    "powershell-format": {
+      "run": ["powershell-check.nu", "format"],
+      "description": "PSScriptAnalyzer's formatter, as PowerShell Editor Services runs it"
+    },
+    "powershell-lint": {
+      "run": ["powershell-check.nu", "lint"],
+      "description": "PSScriptAnalyzer, with PowerShell Editor Services' rules"
+    },
+    "python-format": {
+      "run": ["python-check.nu", "format"],
+      "description": "ruff format, with ruff.toml"
+    },
+    "python-lint": {
+      "run": ["python-check.nu", "lint"],
+      "description": "ruff check, with ruff.toml"
+    },
+    "python-types": {
+      "run": ["ty-check.nu"],
+      "description": "ty"
+    },
+    "query-format": {
+      "run": ["query-check.nu", "format"],
+      "description": "ts_query_ls format"
+    },
+    "query-lint": {
+      "run": ["query-check.nu", "lint"],
+      "description": "ts_query_ls check, against Helix's grammars"
+    },
+    "ruby-format": {
+      "run": ["ruby-check.nu", "format"],
+      "description": "rubocop's Layout cops, with the editors' rubocop configuration"
+    },
+    "ruby-lint": {
+      "run": ["ruby-check.nu", "lint"],
+      "description": "rubocop, with the editors' rubocop configuration"
+    },
+    "rust-format": {
+      "run": ["rust-format.nu"],
+      "description": "rustfmt, with each crate's edition"
+    },
+    "rust-lint": {
+      "run": ["rust-lint.nu"],
+      "description": "clippy with --deny warnings, each crate's flake check <name>-clippy"
+    },
+    "schema-validate": {
+      "run": ["schema-check.nu"],
+      "description": "a parse, then the schema each file declares"
+    },
+    "shell-format": {
+      "run": ["shell-format.nu"],
+      "description": "shfmt, as the format task formats shell"
+    },
+    "shell-lint": {
+      "run": ["shell-lint.nu"],
+      "description": "shellcheck"
+    },
+    "toml-format": {
+      "run": ["tombi-check.nu", "format", "--check"],
+      "description": "tombi format"
+    },
+    "toml-lint": {
+      "run": ["tombi-check.nu", "lint"],
+      "description": "tombi lint, with each file's schema"
+    },
+    "vim-lint": {
+      "run": ["vim-lint.nu"],
+      "description": "vint"
+    },
+    "xml-format": {
+      "run": ["xml-format.nu"],
+      "description": "xmllint --format"
+    },
+    "xml-lint": {
+      "run": ["xml-lint.nu"],
+      "description": "xmllint, for well-formedness"
+    },
+    "zsh-lint": {
+      "run": ["zsh-lint.nu"],
+      "description": "zsh -n, parsing without running"
+    }
+  },
+  "actions": {
+    "DavidAnson/markdownlint-cli2-action": {
+      "package": "markdownlint-cli2",
+      "bundled": true,
+      "input": "globs"
+    },
+    "JohnnyMorganz/stylua-action": {
+      "package": "stylua",
+      "checks": ["lua-format"],
+      "with": {
+        "token": "${{ github.token }}",
+        "args": "false"
+      }
+    },
+    "astral-sh/ruff-action": {
+      "package": "ruff",
+      "checks": ["python-format", "python-lint"],
+      "with": {
+        "args": "--version"
+      }
+    },
+    "tombi-toml/setup-tombi": {
+      "package": "tombi",
+      "checks": ["toml-format", "toml-lint"]
+    },
+    "zizmorcore/zizmor-action": {
+      "package": "zizmor",
+      "input": "inputs",
+      "with": {
+        "advanced-security": false,
+        "config": ".github/zizmor.yml",
+        "strict-collection": true
+      }
+    }
+  },
+  "setup": {
+    "DeterminateSystems/nix-installer-action": {},
+    "actions/checkout": {
+      "persist-credentials": false
+    }
+  }
+}

@@ -1,0 +1,7 @@
+#:schema https://www.schemastore.org/ty.json
+
+[environment]
+# The scripts run on nixpkgs' `python3`; without a pin ty assumes the
+# version of whatever Python it finds, Apple's 3.9 on the Mac.
+# @VERSION https://search.nixos.org/packages?channel=unstable&query=python3
+python-version = "3.14"
