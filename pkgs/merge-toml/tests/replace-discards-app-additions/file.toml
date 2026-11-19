@@ -1,0 +1,7 @@
+theme = "dark"
+
+[servers.added]
+url = "https://example.com/added"
+
+[servers.declared]
+url = "https://example.com/old"

@@ -1,0 +1,10 @@
+# Written by the app.
+theme = "dark"
+
+[tools.bash]
+# The app's own default.
+timeout = 30
+allowlist = ["ls", "cat"]
+
+[models]
+active = "devstral"

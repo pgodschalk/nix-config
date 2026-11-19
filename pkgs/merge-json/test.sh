@@ -13,12 +13,14 @@
 #   new.json             what is declared now
 #   strategies.json      the strategies, in new.json's shape, if any
 #   expected.json        the app's file after the merge
+#   expected-keys.json   the file's top-level keys in their order after
+#                        the merge, for a case where the order counts
 #
 # A case with expected.json also expects the state to be new.json and
 # the strategies' state to be strategies.json, or {} without one.
 # A case without expected.json expects the entry to be skipped: exit 0,
-# a warning naming the entry, and the file and both states byte for
-# byte as they were.
+# a warning naming the entry, and the file and both states byte for byte
+# as they were.
 set -euo pipefail
 
 merge_json=$1
@@ -97,6 +99,12 @@ for fixture in "$cases"/*/; do
   if [ -e "$fixture/expected.json" ]; then
     if ! same_json "$fixture/expected.json" "$file"; then
       fail "$name" "the file differs from expected.json"
+      continue
+    fi
+    if [ -e "$fixture/expected-keys.json" ] \
+      && ! diff -u <(jq -c . "$fixture/expected-keys.json") \
+        <(jq -c keys_unsorted "$file"); then
+      fail "$name" "the file's keys differ in order from expected-keys.json"
       continue
     fi
     if ! same_json "$fixture/new.json" "$state"; then

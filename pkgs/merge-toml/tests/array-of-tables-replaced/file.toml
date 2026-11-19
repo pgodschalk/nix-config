@@ -1,0 +1,6 @@
+theme = "dark"
+
+[[mcp_servers]]
+name = "dropped"
+transport = "stdio"
+command = "dropped-mcp"

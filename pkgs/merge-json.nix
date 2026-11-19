@@ -7,10 +7,7 @@
   runCommand,
   writeShellApplication,
   writeText,
-  # Defaulted rather than required, so a `callPackage` that does not
-  # know about the helper still works. It is pure Nix, so importing it
-  # here costs nothing.
-  substituteFile ? (import ../lib lib).substituteFile,
+  substituteFile,
 }:
 let
   mergeJson = writeShellApplication {
@@ -21,7 +18,7 @@ let
     ];
     text = substituteFile ./merge-json/merge-json.sh {
       filter = "${./merge-json/merge.jq}";
-      empty = "${writeText "empty.json" "{}"}";
+      empty = "${writeText "empty.json" (builtins.toJSON { })}";
     };
     passthru.tests.fixtures = runCommand "merge-json-tests" { nativeBuildInputs = [ jq ]; } (
       substituteFile ./merge-json/check.sh {

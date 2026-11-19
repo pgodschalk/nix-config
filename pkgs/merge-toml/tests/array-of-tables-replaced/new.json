@@ -1,0 +1,5 @@
+{
+  "mcp_servers": [
+    { "name": "docs", "transport": "streamable-http", "url": "https://example.com/mcp" }
+  ]
+}

@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  localPkgs,
   pkgs,
   substituteFile,
   ...
@@ -8,10 +9,14 @@
 let
   cfg = config.my.mergedSettings;
   json = pkgs.formats.json { };
-  mergeJson = pkgs.callPackage ../../pkgs/merge-json.nix { inherit substituteFile; };
+  # The command that merges an entry, by its format.
+  mergers = {
+    json = localPkgs.merge-json;
+    toml = localPkgs.merge-toml;
+  };
 
-  # Recursive, so its description is given: one derived from the
-  # type itself would never finish.
+  # Recursive, so its description is given: one derived from the type
+  # itself would never finish.
   strategyTree =
     lib.types.attrsOf (
       lib.types.either (lib.types.enum [
@@ -26,19 +31,29 @@ let
   manifest = json.generate "merged-settings.json" (
     lib.mapAttrsToList (name: entry: {
       inherit name;
-      inherit (entry) file;
+      inherit (entry) file copies;
+      merge = lib.getExe mergers.${entry.format};
       declared = json.generate "${name}.json" entry.value;
       state = "${config.xdg.stateHome}/nix-config/${name}.json";
       strategies = json.generate "${name}-strategies.json" entry.strategies;
     }) cfg
   );
 
+  mergeSettings = localPkgs.nuLauncher {
+    name = "merge-settings";
+    script = pkgs.writeText "merge-settings.nu" (
+      substituteFile ./merged-settings/merge.nu { manifest = "${manifest}"; }
+    );
+  };
+
   entryAssertions =
     name: entry:
     [
       {
         assertion = !lib.hasSuffix ".strategies" name;
-        message = "my.mergedSettings.${name}: a name cannot end in .strategies, which names another entry's strategies state";
+        message =
+          "my.mergedSettings.${name}: a name cannot end in .strategies, "
+          + "which names another entry's strategies state";
       }
       {
         assertion = lib.hasPrefix "/" entry.file;
@@ -49,6 +64,10 @@ let
         message = "my.mergedSettings.${name}.value is not an attribute set";
       }
     ]
+    ++ map (copy: {
+      assertion = lib.hasPrefix "/" copy;
+      message = "my.mergedSettings.${name}.copies holds a relative glob: ${copy}";
+    }) entry.copies
     ++ lib.mapAttrsToListRecursive (path: strategy: {
       assertion =
         strategy != "union"
@@ -74,7 +93,7 @@ in
       }
     '';
     description = ''
-      Settings merged into a JSON file an app owns and rewrites itself,
+      Settings merged into a file an app owns and rewrites itself,
       by entry name. A key is deep-merged unless `strategies` names it,
       and what an entry stops declaring is taken back out of the file
       at the next activation. Removing an entry stops merging
@@ -89,9 +108,30 @@ in
             type = lib.types.str;
             description = "Absolute path of the app's own settings file.";
           };
+          copies = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            description = ''
+              Absolute globs of copies of the file that another program
+              keeps, each merged as the file is, with a state of its own.
+              A copy's first merge starts from the file's state as the
+              last activation left it, so what the file has stopped
+              declaring since the copy was taken is taken back out of it
+              too. A copy appears only once its program writes it, so
+              one that exists at no activation is never created.
+            '';
+          };
+          format = lib.mkOption {
+            type = lib.types.enum (lib.attrNames mergers);
+            default = "json";
+            description = ''
+              The file's format. A TOML file keeps the comments, order
+              and formatting of what the merge does not change.
+            '';
+          };
           value = lib.mkOption {
             inherit (json) type;
-            description = "The declared settings, a JSON object.";
+            description = "The declared settings, an object.";
           };
           strategies = lib.mkOption {
             type = strategyTree;
@@ -116,12 +156,7 @@ in
     assertions = lib.concatLists (lib.mapAttrsToList entryAssertions cfg);
 
     home.activation.mergedSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] (
-      substituteFile ./merged-settings/merge.sh {
-        entries = "${./merged-settings/entries.jq}";
-        jq = lib.getExe pkgs.jq;
-        manifest = "${manifest}";
-        mergeJson = lib.getExe mergeJson;
-      }
+      substituteFile ./merged-settings/merge.sh { mergeSettings = lib.getExe mergeSettings; }
     );
   };
 }
