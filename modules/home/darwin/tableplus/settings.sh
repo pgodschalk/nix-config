@@ -7,7 +7,22 @@ if /usr/bin/pgrep -xq TablePlus; then
   echo "tableplus: settings." >&2
 fi
 
-@viewSettings@
+while IFS= read -r tablePlusKey \
+  && IFS= read -r tablePlusType \
+  && IFS= read -r tablePlusValue; do
+  run /usr/bin/defaults write @domain@ ViewSetting -dict-add \
+    "$tablePlusKey" "$tablePlusType" "$tablePlusValue"
+done <@viewSettings@
+
+# The app reads its custom themes out of these two dictionaries, and
+# none from a file in its Themes folder. Each is read into a variable
+# first: a substitution that fails inside the command's own arguments
+# writes an empty string and still succeeds.
+tablePlusThemes=$(/bin/cat @themes@)
+tablePlusThemeIds=$(/bin/cat @themeIds@)
+run /usr/bin/defaults write @domain@ ViewSetting -dict-add \
+  Themes "$tablePlusThemes" \
+  LocalThemeIDs "$tablePlusThemeIds"
 
 # The model is substituted in, so its version annotation sits beside the
 # binding in the .nix rather than inside this command: a `\`

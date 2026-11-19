@@ -1,5 +1,4 @@
-{ ... }:
-{
+_: {
   # Setapp is a manual install, since it manages and updates other apps.
   # The same domain holds the subscription, customer ids and analytics
   # ids, so individual keys are written rather than the whole domain.

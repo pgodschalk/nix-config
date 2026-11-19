@@ -1,5 +1,4 @@
 {
-  apps,
   config,
   lib,
   pkgs,
@@ -9,27 +8,28 @@
 let
   mas = "${pkgs.mas}/bin/mas";
 
-  # One check-and-install block per app, kept terse because it is
-  # repeated once per app in the generated activation.
-  #
-  # The label is a separately escaped word rather than interpolated into
-  # the quotes, so an app title carrying a quote, a `$` or a backtick
-  # cannot reach the shell as syntax.
-  installBlocks = lib.concatStrings (
-    lib.mapAttrsToList (
-      name: id:
-      substituteFile ./mas/install-one.sh {
-        id = lib.escapeShellArg (toString id);
-        label = lib.escapeShellArg "${name} (${toString id})";
-        inherit mas;
-      }
-    ) config.my.masApps
+  # The apps as data, an id line and a label line each, so an app title
+  # carrying a quote, a `$` or a backtick never reaches the shell as
+  # syntax.
+  apps = pkgs.writeText "mas-apps" (
+    lib.concatLines (
+      lib.concatLists (
+        lib.mapAttrsToList (name: id: [
+          (toString id)
+          "${name} (${toString id})"
+        ]) config.my.masApps
+      )
+    )
   );
 in
 {
-  config = {
-    my.masApps = apps.mas;
+  options.my.masApps = lib.mkOption {
+    type = lib.types.attrsOf lib.types.int;
+    default = { };
+    description = "Mac App Store apps to install, name to App Store id.";
+  };
 
+  config = {
     # A home-manager activation entry rather than a nix-darwin script,
     # because `mas` looks apps up in the App Store session of the user
     # running it. Installing needs root: run as a user, mas relaunches
@@ -43,7 +43,10 @@ in
     # is reported missing and re-installed as a no-op.
     home.activation = lib.mkIf (config.my.masApps != { }) {
       masApps = lib.hm.dag.entryAfter [ "writeBoundary" ] (
-        substituteFile ./mas/install.sh { inherit installBlocks mas; }
+        substituteFile ./mas/install.sh {
+          apps = "${apps}";
+          inherit mas;
+        }
       );
     };
   };

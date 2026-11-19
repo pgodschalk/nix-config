@@ -1,8 +1,8 @@
-{ ... }:
-{
-  # The only one of Amie's settings that is local: the date format and
-  # which calendars are shown belong to the Amie account, and the Apple
-  # Calendar connection is a macOS permission.
+_: {
+  # The one local setting declared: the date format and which calendars
+  # are shown belong to the Amie account, the Apple Calendar connection
+  # is a macOS permission, and the pill's display and mute shortcut are
+  # left to the app.
   #
   # "Hide notch for others" keeps its notch pill out of screen sharing
   # and recordings.

@@ -8,8 +8,7 @@ let
 in
 {
   # A hardcoded path in $HOME, and a read-only store symlink, so
-  # OrbStack's own "Docker engine config" editor can no longer save to
-  # it.
+  # OrbStack's own "Docker engine config" editor cannot save to it.
   home.file.".orbstack/config/docker.json" = {
     source = dockerConfig;
   };
@@ -41,5 +40,10 @@ in
 
     # "External terminal app", as a bundle id.
     terminal_defaultApp = "com.mitchellh.ghostty";
+
+    # Nix updates OrbStack, so Sparkle neither checks nor reports the
+    # system profile it sends with a check.
+    SUEnableAutomaticChecks = false;
+    SUSendProfileInfo = false;
   };
 }

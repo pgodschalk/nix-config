@@ -3,10 +3,6 @@
 masInstalled=""
 masListOk=1
 
-# masInstalled is read by the fragment below, which is an opaque
-# placeholder to the checker. Written without its `@`, since replaceVars
-# substitutes inside comments too.
-# shellcheck disable=SC2034
 if ! masInstalled="$(@mas@ list 2>/dev/null)"; then
   echo "warning: 'mas list' failed; skipping Mac App Store installs" >&2
   masListOk=""
@@ -14,8 +10,23 @@ fi
 
 masFailed=""
 
+# Two lines of the list per app, its id and then a label. Read from
+# descriptor 3, so a prompt mas or sudo gives cannot eat the list.
 if [[ -n "$masListOk" ]]; then
-  @installBlocks@
+  while IFS= read -r -u 3 id && IFS= read -r -u 3 label; do
+    # mas right-aligns the ID column, so a shorter ID has leading
+    # spaces.
+    if printf '%s\n' "$masInstalled" \
+      | grep -Eq "^[[:space:]]*${id}([[:space:]]|\$)"; then
+      verboseEcho "Mac App Store app already installed: $label"
+    else
+      _iNote "Installing Mac App Store app %s" "$label"
+
+      if ! run @mas@ install "$id"; then
+        masFailed+="  $label"$'\n'
+      fi
+    fi
+  done 3<@apps@
 fi
 
 if [[ -n "$masFailed" ]]; then

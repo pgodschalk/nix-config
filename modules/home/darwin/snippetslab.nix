@@ -1,7 +1,11 @@
+# SnippetsLab's themes cannot be declared: the app keeps them, and the
+# light and dark choice, in its sandboxed preference domain, where a
+# write is denied. themes/snippetslab/ holds the light theme and the
+# steps that install it by hand.
 {
   config,
   lib,
-  pkgs,
+  localPkgs,
   substituteFile,
   ...
 }:
@@ -13,14 +17,20 @@ let
   # helper, which talks to the running app and updates with it through
   # the App Store; the trade is that `lab` exists even if the app is
   # removed, hence the explicit error.
-  lab = pkgs.writeShellScriptBin "lab" (
-    substituteFile ./snippetslab/lab.sh { lab = lib.escapeShellArg labPath; }
-  );
+  lab = localPkgs.nuLauncher {
+    name = "lab";
+    script = ./snippetslab/lab.nu;
+    runtimeEnv.LAB_WRAPPER_LAB = labPath;
+  };
 in
 {
   home.packages = [ lab ];
 
   my.agentSkills.generatedSkills = [ "snippetslab" ];
+
+  # Inside Claude Code's Bash sandbox `lab` cannot reach the running app
+  # and aborts with no output.
+  my.claudeCode.sandboxExcludedCommands = [ "lab *" ];
 
   home.activation.snippetslabSkill = lib.hm.dag.entryAfter [ "writeBoundary" ] (
     substituteFile ./snippetslab/skill.sh {

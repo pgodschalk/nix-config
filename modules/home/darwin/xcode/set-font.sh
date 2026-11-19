@@ -1,9 +1,9 @@
 # shellcheck shell=bash
 
-# The preference is `data` holding JSON, which
-# CustomUserPreferences cannot express -- Nix has no bytes literal --
-# so it goes in as a hex string through `defaults write -data`, and is
-# compared as base64, the form `plutil -extract raw` prints.
+# The preference is `data` holding JSON, which CustomUserPreferences
+# cannot express -- Nix has no bytes literal -- so it goes in as a hex
+# string through `defaults write -data`, and is compared as base64, the
+# form `plutil -extract raw` prints.
 #
 # `od -An` drops the offset column, `-v` stops it collapsing repeated
 # bytes into a `*` line.

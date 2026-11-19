@@ -4,4 +4,9 @@
 # symlink into the store.
 run mkdir -p @themeDir@
 
-@installBlocks@
+xcodeThemeNames=(@names@)
+for xcodeThemeName in "${xcodeThemeNames[@]}"; do
+  xcodeThemeFile="$xcodeThemeName.xcworkspacecolortheme"
+  run rm -f @themeDir@/"$xcodeThemeFile"
+  run install -m 644 @themes@/"$xcodeThemeFile" @themeDir@/"$xcodeThemeFile"
+done
