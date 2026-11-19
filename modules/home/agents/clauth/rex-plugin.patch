@@ -1,0 +1,65 @@
+--- a/init.lua
++++ b/init.lua
+@@ -61,24 +61,23 @@
+ 
+ -- The argv for one Claude session. `env -u CLAUDE_CONFIG_DIR` keeps a profile
+ -- dir leaking in from the server's environment from pinning the account.
++-- nix-config: a pane that names no profile runs the per-repository
++-- `claude`, which picks the account itself; `select` is unused.
+ local function command(profile)
+   local argv = { "env", "-u", "CLAUDE_CONFIG_DIR" }
+   local names = {}
+   for k in pairs(opts.env) do names[#names + 1] = k end
+   table.sort(names)
+   for _, k in ipairs(names) do argv[#argv + 1] = k .. "=" .. tostring(opts.env[k]) end
+-  argv[#argv + 1] = "clauth"
+-  argv[#argv + 1] = "start"
+   if profile and profile ~= "" then
++    argv[#argv + 1] = "@clauth@"
++    argv[#argv + 1] = "start"
+     argv[#argv + 1] = profile
++    if #opts.claude_args > 0 then argv[#argv + 1] = "--" end
+   else
+-    for _, a in ipairs(opts.select) do argv[#argv + 1] = a end
++    argv[#argv + 1] = "@claude@"
+   end
+-  if #opts.claude_args > 0 then
+-    -- `--auto` needs `--` before claude's own flags; it is harmless after a profile.
+-    argv[#argv + 1] = "--"
+-    for _, a in ipairs(opts.claude_args) do argv[#argv + 1] = a end
+-  end
++  for _, a in ipairs(opts.claude_args) do argv[#argv + 1] = a end
+   return argv
+ end
+ 
+@@ -126,7 +125,7 @@
+   end
+   local block = rex.layout.block{
+     flavor = SHELL,
+-    options = { command = { "clauth" }, cwd = os.getenv("HOME") },
++    options = { command = { "@dashboard@" }, cwd = os.getenv("HOME") },
+   }
+   block.block.label = "clauth"
+   local result, err = rex.session.new_layer{
+--- a/resolve-profile.sh
++++ b/resolve-profile.sh
+@@ -20,7 +20,7 @@
+ 
+ # Rex runs this with a bare system PATH. The usual install dirs go after it,
+ # so a clauth the server's own PATH names still wins over an older one there.
+-PATH="${PATH:+$PATH:}$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
++PATH="@clauthBin@:${PATH:+$PATH:}$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
+ pid="${1:?usage: resolve-profile.sh <pid>}"
+ 
+ answer=$(clauth which --pid "$pid" --json 2>/dev/null) || exit 1
+--- a/start-watch.sh
++++ b/start-watch.sh
+@@ -18,7 +18,7 @@
+ 
+ # Rex runs this with a bare system PATH. The usual install dirs go after it,
+ # so a clauth or rex the server's own PATH names still wins.
+-PATH="${PATH:+$PATH:}$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
++PATH="@clauthBin@:${PATH:+$PATH:}$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
+ 
+ proc_args() {
+     if [ -r "/proc/$1/cmdline" ]; then
