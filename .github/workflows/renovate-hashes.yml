@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
+---
+name: Renovate hashes
+
+# Renovate and Dependabot bump a version and cannot compute the Nix hash
+# that goes with it, nor regenerate a file built from what it pins. This
+# workflow runs on their branches, works the new hashes out, rewrites
+# .gitattributes and .gitignore from the templates they pin, and pushes
+# both as one more commit. A push made with GITHUB_TOKEN starts no
+# workflow, so the last step starts CI on the branch itself.
+on:
+  push:
+    branches:
+      - renovate/**
+      - dependabot/**
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compute:
+    name: Compute hashes (${{ matrix.target }})
+    # A filter rather than a trust boundary: only a collaborator with
+    # push access can push a renovate/** or dependabot/** branch, and the
+    # jobs run that branch's own code whoever pushed it.
+    if: >- # zizmor: ignore[bot-conditions]
+      github.actor == 'renovate[bot]' || github.actor == 'dependabot[bot]'
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: darwin
+            runner: macos-latest
+          - target: linux
+            runner: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Nix
+        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      - name: Compute the stale hashes
+        run: >-
+          .github/scripts/nu.sh .github/scripts/fix-hashes.nu compute
+          ${{ matrix.target }} hashes-${{ matrix.target }}.json
+
+      - name: Upload the hashes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hashes-${{ matrix.target }}
+          path: hashes-${{ matrix.target }}.json
+          if-no-files-found: error
+
+  commit:
+    name: Commit the hashes
+    needs: compute
+    runs-on: ubuntu-latest
+    permissions:
+      # Pushes the commit, and starts CI on the branch.
+      contents: write
+      actions: write
+
+    steps:
+      # The push needs the token the checkout leaves in the git config.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Nix
+        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      - name: Download the hashes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: hashes-*
+          merge-multiple: true
+
+      - name: Rewrite the hashes
+        run: >-
+          .github/scripts/nu.sh .github/scripts/fix-hashes.nu apply
+          hashes-darwin.json hashes-linux.json
+
+      # After the hashes, which the templates' fetch needs.
+      - name: Regenerate the git files
+        run: .github/scripts/nu.sh .github/scripts/git-files.nu
+
+      - name: Push the hashes and start CI
+        env:
+          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/nu.sh .github/scripts/fix-hashes.nu publish "$BRANCH"

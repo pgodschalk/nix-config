@@ -1,0 +1,8 @@
+# --- Local ---
+# The global excludes file ignores these names, *.webp and *.patch,
+# which hold sources here.
+![Ll]ib
+![Ss]cripts
+!/docs/screenshots/*.webp
+!/modules/**/*.patch
+!/pkgs/**/*.patch

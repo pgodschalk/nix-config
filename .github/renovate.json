@@ -1,0 +1,82 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/\\.nix$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?[ \\t]*\\n(?:[ \\t]*#[^\\n]*\\n)*[ \\t]*\\w*[vV]ersion = \"(?<currentValue>[^\"]+)\""
+      ],
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/\\.nix$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?[ \\t]*\\n(?:[^\\n]*\\{[ \\t]*\\n)?[ \\t]*url = \"https://registry\\.npmjs\\.org/[^\"]+-(?<currentValue>\\d[^\"/]*?)\\.tgz\""
+      ],
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)flake\\.nix$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?[ \\t]*\\n[ \\t]*\\w+ = \\{\\n[ \\t]*url = \"github:[^/\"]+/[^/\"]+/(?<currentValue>[^\"]+)\""
+      ],
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/\\.nix$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?(?: currentValue=(?<currentValue>\\S+))?[ \\t]*\\n(?:[^\\n]*\\n){0,4}?[^\\n]*?(?<currentDigest>[0-9a-f]{40})"
+      ]
+    }
+  ],
+  "enabledManagers": ["custom.regex"],
+  "extends": ["config:recommended"],
+  "gitIgnoredAuthors": ["41898282+github-actions[bot]@users.noreply.github.com"],
+  "internalChecksFilter": "strict",
+  "labels": ["dependencies"],
+  "minimumReleaseAge": "1 day",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "packageRules": [
+    {
+      "matchFileNames": ["pkgs/**"],
+      "addLabels": ["packaging"]
+    },
+    {
+      "description": "The skill and its engine release together, and agents/skills.nix asserts they agree.",
+      "matchPackageNames": ["pbakaus/impeccable"],
+      "groupName": "impeccable"
+    },
+    {
+      "matchFileNames": ["pkgs/djlsp.nix"],
+      "matchPackageNames": ["lsprotocol", "pygls"],
+      "enabled": false
+    },
+    {
+      "matchFileNames": ["pkgs/prettier-with-plugins.nix"],
+      "groupName": "prettier-with-plugins"
+    },
+    {
+      "description": "Held to prettier-plugin-gherkin's ranges (pkgs/prettier-with-plugins.nix).",
+      "matchPackageNames": ["@cucumber/gherkin", "@cucumber/messages"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "matchFileNames": ["pkgs/cronometer-mcp-server/mcp-sdk2.nix"],
+      "groupName": "cronometer-mcp-server SDK"
+    },
+    {
+      "matchDatasources": ["git-refs"],
+      "groupName": "tracked branches"
+    }
+  ],
+  "schedule": ["before 9am on monday"],
+  "semanticCommitScope": "deps",
+  "semanticCommitType": "chore",
+  "semanticCommits": "enabled",
+  "timezone": "Europe/Amsterdam"
+}

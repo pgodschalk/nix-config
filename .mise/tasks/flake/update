@@ -1,0 +1,67 @@
+#!/usr/bin/env nu
+#MISE description="Update flake.lock, asking GitHub's API with a token"
+#USAGE arg "[input]..." help="Inputs to update; none updates every one"
+# Without a token Nix asks GitHub's API anonymously, and once the rate
+# limit runs out it keeps the branch heads it has cached, with no error.
+# The token is gh's, from the secret cache, and reaches nix through
+# NIX_CONFIG rather than on its command line.
+#
+# open and from json fail with Nushell's own error.
+# nu-lint-ignore-file: catch_builtin_error_try
+
+const NO_TOKEN = "flake:update: no GitHub token from the secret cache.
+Fetch it once, approving 1Password's prompt, with:
+  secret-cache --warm gh GH_TOKEN"
+
+def main [
+    ...inputs: string # flake inputs to update; none updates every one
+]: nothing -> nothing {
+    let token = try {
+        secret-cache gh GH_TOKEN | str trim --right --char "\n"
+    } catch {
+        ""
+    }
+    if ($token | is-empty) {
+        print --stderr $NO_TOKEN
+        exit 1
+    }
+
+    let config = [$env.NIX_CONFIG? $"access-tokens = github.com=($token)"]
+    | compact
+    | str join "\n"
+    with-env {NIX_CONFIG: $config} {
+        # The work layer's inputs come from its own flake.lock, which
+        # nothing else updates.
+        if ($inputs | is-empty) {
+            nix flake update --flake (work-checkout)
+        }
+        nix flake update ...$inputs
+    }
+
+    if ($inputs | is-empty) or ("work" in $inputs) {
+        warn-dirty-work
+    }
+}
+
+# The work layer's checkout, from its entry in flake.lock.
+def work-checkout []: nothing -> string {
+    open --raw flake.lock
+    | from json
+    | get nodes.work.original.url
+    | str replace --regex ^file:// ""
+}
+
+# Nix locks no revision of a checkout with uncommitted changes, so the
+# update keeps `work` where it was without saying so.
+def warn-dirty-work []: nothing -> nothing {
+    let work = open --raw flake.lock | from json | get nodes.work
+    let checkout = work-checkout
+    let changes = jj --repository $checkout diff --summary
+    if ($changes | is-not-empty) {
+        let rev = $work.locked.rev | str substring 0..7
+        # A warning: the update itself succeeded.
+        # nu-lint-ignore: error_make_for_non_fatal
+        print --stderr ($"flake:update: ($checkout) has uncommitted changes, "
+            + $"so `work` stays at ($rev).")
+    }
+}

@@ -1,12 +1,14 @@
 {
   config,
+  dracula,
+  inputs,
   lib,
+  localPkgs,
   pkgs,
+  substituteFile,
   ...
 }:
 let
-  extras = config.my.theme.dracula.extras;
-
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 
   # No WSL host exists in this flake yet, so the selections gated on
@@ -15,33 +17,21 @@ let
   # it, and this is the line to change.
   isWSL = false;
 
-  # Pinned to a commit rather than a branch: an ignore or attributes
-  # rule changing under a rebuild is how a file mysteriously stops being
-  # committed, or starts being treated as binary.
-  gitignoreUpstream = pkgs.fetchFromGitHub {
-    owner = "github";
-    repo = "gitignore";
-    # @VERSION https://github.com/github/gitignore/commits/main
-    rev = "b71db924d35085e481ad7c7ad8a7435b8d8b3016";
-    hash = "sha256-4Byb5gjUptoOIJhElurPdpF3dZURIbMWJ6zX664GqmI=";
-  };
+  upstream = pkgs.callPackage ./git/upstream.nix { };
 
-  gitattributesUpstream = pkgs.fetchFromGitHub {
-    owner = "gitattributes";
-    repo = "gitattributes";
-    # @VERSION https://github.com/gitattributes/gitattributes/commits/master
-    rev = "2c20a14833a5ab196c7fc3effcc72ef4e895f4d4";
-    hash = "sha256-jTuMG6/YF9phJXMN/CbXdNZCER+9IIoXIayiT8YVm58=";
-  };
+  localIgnores = [
+    # Orca's worktrees, when its workspace directory is a relative path:
+    # Orca resolves that against each repository, so they land inside
+    # it.
+    ".orca/worktrees/"
 
-  # `when` defaults to true.
-  concatGlobals =
-    upstream: ext: entries:
-    let
-      section =
-        f: "# --- ${f.name}.${ext} ---\n" + builtins.readFile "${upstream}/Global/${f.name}.${ext}";
-    in
-    lib.concatStringsSep "\n" (map section (builtins.filter (f: f.when or true) entries));
+    # hk's per-checkout override of a project's hk.pkl, in either of the
+    # two places hk looks for it; it is never meant to be committed.
+    "hk.local.pkl"
+    ".config/hk.local.pkl"
+  ];
+
+  concatGlobals = source: upstream.concat source "Global/";
 
   # A literal rather than a path into Secretive's container, which is
   # TCC-protected: the grant follows the responsible app, so every app
@@ -53,42 +43,126 @@ let
   # allowed_signers below is generated from it.
   signingPublicKey = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBHcdZdHJb/yrDtBpVxG9z1tqu4JmAb+TRm3s2jQXj96cB2sOUjpMLiFaa15fh0EG8j3CZZxejTkMWyEfD0nRb9Q=";
 
-  # GIT_CONFIG_GLOBAL replaces the global config rather than adding to
-  # it, so each shim includes the real one first: pointing the variable
-  # straight at a theme would discard the identity and the rest.
-  gitconfigShim =
-    variant:
-    pkgs.writeText "${variant}.gitconfig" (
-      lib.generators.toGitINI {
-        include.path = [
-          "${config.home.homeDirectory}/.gitconfig"
-          "${extras}/src/git/${variant}.gitconfig"
-        ];
-      }
+  # Each pair's left side must occur in the text, so an upstream edit
+  # fails evaluation instead of silently dropping a replacement.
+  replaceChecked =
+    what: pairs: text:
+    let
+      missing = builtins.filter (from: !lib.hasInfix from text) (builtins.attrNames pairs);
+    in
+    assert lib.assertMsg (missing == [ ]) (
+      "git.nix: ${what} no longer contains " + lib.concatStringsSep ", " missing
     );
+    builtins.replaceStrings (builtins.attrNames pairs) (builtins.attrValues pairs) text;
+
+  # dracula/git's colour sections. What precedes them is its author's
+  # own include and URL alias rather than theme. A blank value turns a
+  # slot's colour off instead of leaving git's default, so upstream's
+  # blank keys are dropped.
+  gitTheme =
+    let
+      sections = lib.splitString "# COLORS\n" (
+        builtins.readFile "${inputs.dracula-git}/config/gitconfig"
+      );
+      isBlank = line: builtins.match "[[:space:]]+[[:alnum:]]+ =[[:space:]]*" line != null;
+      colors = lib.concatLines (
+        builtins.filter (line: !isBlank line) (lib.splitString "\n" (lib.last sections))
+      );
+    in
+    assert lib.assertMsg (
+      builtins.length sections == 2
+    ) "git.nix: dracula/git has no single COLORS section";
+    # `white` is slot 7, which the two Variants' palettes fill with
+    # opposite ends, so text upstream gives it takes the terminal's
+    # default colour.
+    replaceChecked "dracula/git" { " = white\n" = " = normal\n"; } colors;
+
+  # Upstream names ANSI colours, which the terminal's palette resolves
+  # per Variant, so one file serves both; a hex would need a swap.
+  gitThemeFile =
+    let
+      oneLine = lib.replaceStrings [ "\n" ] [ " " ] gitTheme;
+    in
+    assert lib.assertMsg (
+      builtins.match ".*#[0-9A-Fa-f]{6}.*" oneLine == null
+    ) "git.nix: dracula/git now names a hex colour, which needs a per-Variant swap";
+    assert lib.assertMsg (lib.mutuallyExclusive (lib.splitString " " oneLine) [
+      "black"
+      "white"
+      "brightwhite"
+    ]) "git.nix: dracula/git names black or white, slots the Variants fill with opposite ends";
+    pkgs.writeText "dracula.gitconfig" gitTheme;
+
+  inherit (config.home.sessionVariables) BAT_THEME;
+
+  # delta's name for the slot of a Classic colour.
+  deltaColor =
+    hex:
+    let
+      slot = dracula.slot hex;
+    in
+    if slot == null then
+      "normal"
+    else
+      {
+        "1" = "red";
+        "2" = "green";
+        "3" = "yellow";
+        "4" = "blue";
+        "5" = "magenta";
+        "6" = "cyan";
+        "8" = "bright-black";
+      }
+      .${toString slot};
+
+  # The tint upstream gives an added or removed row and its empty-line
+  # marker.
+  rowTint = "syntax \"#424450\"";
+
+  # dracula/delta in palette slots, so the terminal's palette carries
+  # the Variant and both share the feature. Its row tints have no slot:
+  # an added or removed row is green or red text, as in git's own theme,
+  # with the changed words in reverse video, and a whitespace error is
+  # magenta so that it stays apart from a removed word.
+  deltaTheme = pkgs.writeText "dracula-delta.gitconfig" (
+    dracula.mapHex deltaColor (
+      replaceChecked "dracula/delta" {
+        "syntax-theme = Dracula" = "syntax-theme = ${BAT_THEME}";
+        "blame-palette = \"#191A21 #21222C #282A36 #343746 #424450\"" = "blame-palette = normal";
+        "plus-style = ${rowTint}" = "plus-style = green";
+        "plus-emph-style = syntax \"#4aa66a\"" = "plus-emph-style = green reverse";
+        "plus-empty-line-marker-style = ${rowTint}" = "plus-empty-line-marker-style = green";
+        "minus-style = ${rowTint}" = "minus-style = red";
+        "minus-emph-style = syntax \"#FF5555\"" = "minus-emph-style = red reverse";
+        "minus-empty-line-marker-style = ${rowTint}" = "minus-empty-line-marker-style = red";
+        "whitespace-error-style = \"#FF5555\" reverse" = "whitespace-error-style = magenta reverse";
+      } (builtins.readFile "${inputs.dracula-delta}/dracula.gitconfig")
+    )
+  );
 in
 {
-  home.packages = with pkgs; [
-    delta
-    difftastic
-  ];
+  home = {
+    packages = with pkgs; [
+      delta
+      difftastic
+      mergiraf
+    ];
 
-  my.theme.variantVariables = {
-    GIT_CONFIG_GLOBAL = lib.mkIf (extras != null) {
-      pro = "${gitconfigShim "pro"}";
-      alucard = "${gitconfigShim "alucard"}";
-    };
-
-    # difftastic has no theme, only a hint choosing between its built-in
-    # bright and dim colours.
-    DFT_BACKGROUND = {
-      pro = "dark";
-      alucard = "light";
-    };
+    # difftastic has no theme, only this choice between its two sets of
+    # ANSI colours: `light` is the normal slots, which hold the roles in
+    # both Variants, and `dark` the bright ones.
+    sessionVariables.DFT_BACKGROUND = "light";
   };
+
+  my.environment.shellOnlyVariables = [ "DFT_BACKGROUND" ];
 
   programs.git = {
     enable = true;
+
+    includes = [
+      { path = gitThemeFile; }
+      { path = deltaTheme; }
+    ];
 
     # `git lfs install` declaratively. Running it by hand would try to
     # write the same keys into a read-only store file and fail.
@@ -102,8 +176,8 @@ in
         dlog = "log --ext-diff --patch";
         dshow = "show --ext-diff";
         # `diff --no-ext-diff`, not `--no-ext-diff diff`: it is a diff
-        # option, and git rejects it before the subcommand with
-        # "unknown option".
+        # option, and git rejects it before the subcommand with "unknown
+        # option".
         udiff = "diff --no-ext-diff";
       };
       branch.sort = "-committerdate";
@@ -122,8 +196,9 @@ in
         excludesfile = "~/.gitignore_global";
         attributesfile = "${config.xdg.configHome}/git/attributes";
 
-        # A per-repository FSMonitor daemon over FSEvents, and the
-        # cached untracked-file scan that is the other half of it.
+        # A per-repository FSMonitor daemon, over FSEvents on macOS and
+        # inotify on Linux, and the cached untracked-file scan that is
+        # the other half of it.
         fsmonitor = true;
         untrackedCache = true;
         # Safe to combine with the external diff below: delta renders
@@ -133,8 +208,16 @@ in
       };
 
       delta = {
+        # The feature the theme file included below defines.
+        features = "dracula";
         navigate = true;
         hyperlinks = true;
+
+        # The line-number panel of --line-numbers and --side-by-side,
+        # whose defaults are fixed colours.
+        line-numbers-minus-style = "red";
+        line-numbers-plus-style = "green";
+        line-numbers-zero-style = "brightblack";
       };
 
       # This changes what plain `git diff` prints, so anything parsing
@@ -151,6 +234,7 @@ in
         # commit.
         algorithm = "histogram";
         colorMoved = "plain";
+        colorMovedWS = "allow-indentation-change";
         mnemonicPrefix = true;
         renames = true;
       };
@@ -163,6 +247,7 @@ in
         prune = true;
         pruneTags = true;
         all = true;
+        writeCommitGraph = true;
       };
 
       # A different Secure Enclave key from the authentication one in
@@ -185,12 +270,24 @@ in
       # Shows the merge base as well as both sides in a conflict.
       merge.conflictstyle = "zdiff3";
 
+      # The driver the `merge=mergiraf` lines of the attributes file
+      # below name: a merge by syntax tree, which falls back to git's
+      # own line merge where the trees conflict too.
+      merge.mergiraf = {
+        name = "mergiraf";
+        driver = "${lib.getExe pkgs.mergiraf} merge --git %O %A %B -s %S -x %X -y %Y -p %P -l %L";
+      };
+
       pull.rebase = true;
 
       push = {
         default = "simple";
         autoSetupRemote = true;
         followTags = true;
+        # --force-with-lease also refuses when the remote's tip was
+        # fetched but never integrated, which fetch.all's background
+        # fetches would otherwise make look safe.
+        useForceIfIncludes = true;
       };
 
       rebase = {
@@ -213,107 +310,101 @@ in
         name = "Patrick Godschalk";
         email = "patrick@kernelpanics.nl";
       }
-      # Secretive's Secure Enclave exists only on macOS.
+      # The key lives in the Mac's Secure Enclave. A NixOS host reaches
+      # it only while a Mac forwards Secretive, and a signing key there
+      # would fail every commit and push made without that forward, so
+      # its commits stay unsigned, and jj's signing follows this key.
       // lib.optionalAttrs isDarwin { signingkey = "key::${signingPublicKey}"; };
     };
   };
 
-  # Who may sign, for `git log --show-signature`. At the XDG path,
-  # unlike git's own config, because this file is only ever found
-  # through the explicit setting above.
-  #
-  # The ML-DSA key is commented out because OpenSSH has no ssh-mldsa-87
-  # support: left active it makes ssh-keygen print
-  # "allowed_signers:1: invalid key" twice per verification, which would
-  # hide a real warning. Verification still succeeds either way.
-  xdg.configFile."git/allowed_signers".text = ''
-    patrick@kernelpanics.nl ${signingPublicKey}
-    #patrick@kernelpanics.nl ssh-mldsa-87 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
-  '';
+  xdg.configFile = {
+    # Who may sign, for `git log --show-signature`. At the XDG path,
+    # unlike git's own config, because this file is only ever found
+    # through the explicit setting above.
+    #
+    # The ML-DSA key is commented out because OpenSSH has no
+    # ssh-mldsa-87 support: left active it makes ssh-keygen print
+    # "allowed_signers:1: invalid key" twice per verification, which
+    # would hide a real warning. Verification still succeeds either way.
+    "git/allowed_signers".text = substituteFile ./git/allowed_signers { inherit signingPublicKey; };
 
-  # github/gitignore's Global set verbatim, then git/local.gitignore
-  # for what upstream lacks. Upstream's Agents.gitignore already carries
-  # CLAUDE.local.md.
-  #
-  # Note Images and Archives ignore whole extensions, so in a repository
-  # with image assets `git add .` skips them silently.
-  #
-  # A dotfile in $HOME: Xcode reads ~/.gitignore_global by that name and
-  # ignores core.excludesfile, so the name is fixed.
-  home.file.".gitignore_global".text =
-    concatGlobals gitignoreUpstream "gitignore" [
-      { name = "Agents"; }
-      { name = "Ansible"; }
-      { name = "Archives"; }
-      { name = "Backup"; }
-      { name = "Diff"; }
-      { name = "Images"; }
-      {
-        name = "Linux";
-        when = !isDarwin;
-      }
-      { name = "Patch"; }
-      { name = "Redis"; }
-      { name = "Tags"; }
-      { name = "Vagrant"; }
-      { name = "Vim"; }
-      { name = "VirtualEnv"; }
-      {
-        name = "VisualStudioCode";
-        when = isWSL;
-      }
-      {
-        name = "Windows";
-        when = isWSL;
-      }
-      {
-        name = "Xcode";
-        when = isDarwin;
-      }
-      { name = "Zed"; }
-      {
-        name = "macOS";
-        when = isDarwin;
-      }
-      { name = "mise"; }
-    ]
-    + "\n# --- Local ---\n"
-    + builtins.readFile ./git/local.gitignore;
-
-  # core.attributesfile names this explicitly rather than relying on
-  # git's XDG default, so it is found by a process that never sees
-  # XDG_CONFIG_HOME, such as a GUI-launched git.
-  xdg.configFile."git/attributes".text = concatGlobals gitattributesUpstream "gitattributes" [
-    { name = "DevContainer"; }
-    {
-      name = "VisualStudio";
-      when = isWSL;
-    }
-    {
-      name = "VisualStudioCode";
-      when = isWSL;
-    }
-  ];
+    # core.attributesfile names this explicitly rather than relying on
+    # git's XDG default, so it is found by a process that never sees
+    # XDG_CONFIG_HOME, such as a GUI-launched git.
+    "git/attributes".source = localPkgs.nuRunCommand "gitattributes" {
+      base = pkgs.writeText "gitattributes-base" (
+        concatGlobals upstream.gitattributes "gitattributes" [
+          { name = "DevContainer"; }
+          {
+            name = "VisualStudio";
+            when = isWSL;
+          }
+          {
+            name = "VisualStudioCode";
+            when = isWSL;
+          }
+        ]
+      );
+      mergiraf = lib.getExe pkgs.mergiraf;
+    } ./git/attributes.nu;
+  };
 
   # ~/.gitconfig rather than $XDG_CONFIG_HOME/git/config: git reads
   # ~/.gitconfig when it exists and only falls back to the XDG path, so
   # any tool or GUI that writes the former silently takes over and the
   # declared config stops applying with no error.
   xdg.configFile."git/config".enable = false;
-  home.file.".gitconfig".text =
-    config.xdg.configFile."git/config".text
-    + lib.optionalString (extras != null) ''
+  home.file = {
+    ".gitconfig".text = config.xdg.configFile."git/config".text;
 
-      # Both themes at once, because delta reads its configuration
-      # through libgit2, which ignores GIT_CONFIG_GLOBAL -- silently --
-      # so the per-appearance shim never reaches it. DELTA_FEATURES
-      # picks one. `features` below is the fallback for a git run
-      # without that variable.
-      [include]
-      	path = ${extras}/src/delta/pro.gitconfig
-      [include]
-      	path = ${extras}/src/delta/alucard.gitconfig
-      [delta]
-      	features = pro-dracula
-    '';
+    # github/gitignore's Global set verbatim, then localIgnores for what
+    # upstream lacks. Upstream's Agents.gitignore already carries
+    # CLAUDE.local.md.
+    #
+    # Note Images and Archives ignore whole extensions, so in a
+    # repository with image assets `git add .` skips them silently.
+    #
+    # A dotfile in $HOME: Xcode reads ~/.gitignore_global by that name
+    # and ignores core.excludesfile, so the name is fixed.
+    ".gitignore_global".text =
+      concatGlobals upstream.gitignore "gitignore" [
+        { name = "Agents"; }
+        { name = "Ansible"; }
+        { name = "Archives"; }
+        { name = "Backup"; }
+        { name = "Diff"; }
+        { name = "Images"; }
+        {
+          name = "Linux";
+          when = !isDarwin;
+        }
+        { name = "Patch"; }
+        { name = "Redis"; }
+        { name = "Tags"; }
+        { name = "Vagrant"; }
+        { name = "Vim"; }
+        { name = "VirtualEnv"; }
+        {
+          name = "VisualStudioCode";
+          when = isWSL;
+        }
+        {
+          name = "Windows";
+          when = isWSL;
+        }
+        {
+          name = "Xcode";
+          when = isDarwin;
+        }
+        { name = "Zed"; }
+        {
+          name = "macOS";
+          when = isDarwin;
+        }
+        { name = "mise"; }
+      ]
+      + "\n# --- Local ---\n"
+      + lib.concatLines localIgnores;
+  };
 }

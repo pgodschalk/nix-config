@@ -1,5 +1,8 @@
 # yaml-language-server: $schema=https://www.schemastore.org/dependabot-2.0.json
 ---
+# Dependabot takes what it can: the GitHub Actions, op-broker's crates,
+# the npm wrappers' lockfiles and flake.lock.
+# Renovate takes the pins in the Nix files (.github/renovate.json).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -7,11 +10,52 @@ updates:
     schedule:
       interval: weekly
     groups:
-      # CodeQL fails when its steps run different versions, so they
-      # move in one pull request.
+      # CodeQL fails when its steps run different versions, so they move
+      # in one pull request.
       codeql-action:
         patterns:
           - github/codeql-action*
     labels:
       - ci
+      - dependencies
+
+  # cargoLock.lockFile reads Cargo.lock itself, so a bump needs no hash.
+  - package-ecosystem: cargo
+    directory: /pkgs/op-broker
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 1
+    labels:
+      - dependencies
+
+  # Each wrapper's package.json pins its one dependency, and the .nix
+  # reads the version from it.
+  - package-ecosystem: npm
+    directories:
+      - /pkgs/cucumber-language-server
+      - /pkgs/gh-actions-language-server
+      - /pkgs/markdownlint-lsp
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 1
+    labels:
+      - dependencies
+      - packaging
+
+  - package-ecosystem: nix
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 1
+    ignore:
+      # Private trees that exist only on the Mac.
+      - dependency-name: work
+      - dependency-name: dracula-pro
+      # Pinned to a release tag in flake.nix, which Renovate bumps
+      # together with its lock entry.
+      - dependency-name: helix
+    labels:
       - dependencies

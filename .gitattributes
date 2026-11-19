@@ -1,5 +1,5 @@
-# --- Common.gitattributes --- Common settings that generally should
-# always be used with your language specific settings
+# --- Common.gitattributes ---
+# Common settings that generally should always be used with your language specific settings
 
 # Auto detect text files and perform LF normalization
 *          text=auto
@@ -98,9 +98,35 @@
 .gitignore     export-ignore
 .gitkeep       export-ignore
 
+# --- Lua.gitattributes ---
+# Basic .gitattributes for a Lua repo.
+
+# Source files
+# ============
+*.lua       text
+
+# Luadoc output
+# =============
+*.html      text diff=html
+*.css       text diff=css
+
 # --- Markdown.gitattributes ---
 # Apply override to all files in the directory
 *.md linguist-detectable
+
+# --- PowerShell.gitattributes ---
+# Basic .gitattributes for a PowerShell repo.
+
+# Source files
+# ============
+*.ps1      text eol=crlf
+*.ps1x     text eol=crlf
+*.psm1     text eol=crlf
+*.psd1     text eol=crlf
+*.ps1xml   text eol=crlf
+*.pssc     text eol=crlf
+*.psrc     text eol=crlf
+*.cdxml    text eol=crlf
 
 # --- Python.gitattributes ---
 # Basic .gitattributes for a python repo.
@@ -132,6 +158,14 @@
 # with the python modules ``pickle``, ``dbm.*``,
 # ``shelve``, ``marshal``, ``anydbm``, & ``bsddb``
 # (among others).
+
+# --- Rust.gitattributes ---
+# Auto detect text files and perform normalization
+*          text=auto
+
+*.rs       text diff=rust
+*.toml     text diff=toml
+Cargo.lock text
 
 # --- Vim.gitattributes ---
 # Basic .gitattributes for a Vim repo.
