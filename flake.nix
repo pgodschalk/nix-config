@@ -14,20 +14,147 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # FlakeHub is Determinate's documented release channel.
+    # FlakeHub is Determinate's documented release channel. The URL
+    # names the major; flake.lock pins the release within it.
+    # @VERSION https://flakehub.com/flake/DeterminateSystems/determinate
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
 
     brew-nix = {
       url = "github:BatteredBunny/brew-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.nix-darwin.follows = "nix-darwin";
-      inputs.brew-api.follows = "brew-api";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        nix-darwin.follows = "nix-darwin";
+        brew-api.follows = "brew-api";
+      };
     };
 
     # Our own input, so `nix flake update brew-api` refreshes the cask
     # version pins.
     brew-api = {
       url = "github:BatteredBunny/brew-api";
+      flake = false;
+    };
+
+    # Declarative partitioning for NixOS hosts, run by nixos-anywhere at
+    # Install time.
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Rex's prebuilt release and its NixOS module, from Superlogical's
+    # package host. `stable` has no releases yet, so `preview`;
+    # flake.lock records the release's immutable URL.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Dracula Classic's dircolors and man-page colours, read at
+    # evaluation time into LS_COLORS and LESS_TERMCAP_*.
+    dracula-dircolors = {
+      url = "github:dracula/dircolors";
+      flake = false;
+    };
+    dracula-man-pages = {
+      url = "github:dracula/man-pages";
+      flake = false;
+    };
+
+    # Dracula Classic for an app whose theme is installed by hand from
+    # themes/, swapped at evaluation time.
+    dracula-telegram-macos = {
+      url = "github:dracula/telegram-macos";
+      flake = false;
+    };
+
+    # Dracula Classic for tools, each read at evaluation time: a
+    # terminal tool's is rewritten to palette slots by `dracula.mapHex`,
+    # a theme file's swapped to Alucard by `dracula.toAlucard`. glamour
+    # and Helix bundle their own Dracula, so the tool's repository is
+    # the source.
+    dracula-blink-shell = {
+      url = "github:dracula/blink-shell";
+      flake = false;
+    };
+    dracula-claude-code-cli = {
+      url = "github:dracula/claude-code-cli";
+      flake = false;
+    };
+    dracula-delta = {
+      url = "github:dracula/delta";
+      flake = false;
+    };
+    dracula-docker = {
+      url = "github:dracula/docker";
+      flake = false;
+    };
+    dracula-fish = {
+      url = "github:dracula/fish";
+      flake = false;
+    };
+    dracula-fzf = {
+      url = "github:dracula/fzf";
+      flake = false;
+    };
+    dracula-git = {
+      url = "github:dracula/git";
+      flake = false;
+    };
+    dracula-grep = {
+      url = "github:dracula/grep";
+      flake = false;
+    };
+    dracula-powershell = {
+      url = "github:dracula/powershell";
+      flake = false;
+    };
+    dracula-ripgrep = {
+      url = "github:dracula/ripgrep";
+      flake = false;
+    };
+    dracula-sublime = {
+      url = "github:dracula/sublime";
+      flake = false;
+    };
+    dracula-starship = {
+      url = "github:dracula/starship";
+      flake = false;
+    };
+    dracula-tlrc = {
+      url = "github:dracula/tlrc";
+      flake = false;
+    };
+    dracula-tty = {
+      url = "github:dracula/tty";
+      flake = false;
+    };
+    dracula-vim = {
+      url = "github:dracula/vim";
+      flake = false;
+    };
+    # Dracula Classic's Visual Studio Code theme, whose token scopes
+    # give Orca's syntax roles when its theme is built.
+    dracula-visual-studio-code = {
+      url = "github:dracula/visual-studio-code";
+      flake = false;
+    };
+    glamour = {
+      url = "github:charmbracelet/glamour";
+      flake = false;
+    };
+    # Bumped with nixpkgs' helix, whose bundled `dracula` it matches.
+    # renovate: datasource=github-releases depName=helix-editor/helix versioning=loose
+    helix = {
+      url = "github:helix-editor/helix/25.07.1";
+      flake = false;
+    };
+
+    # Dracula Pro, the paid theme, from its local clone: only this pin
+    # is public. Building without it means
+    # `--override-input dracula-pro path:./stubs/dracula-pro`.
+    dracula-pro = {
+      url = "git+file:///Users/patrick/Developer/github.com/dracula-pro/dracula-pro";
       flake = false;
     };
 
@@ -39,17 +166,21 @@
   outputs =
     inputs:
     let
-      apps = import ./apps.nix;
-
+      inherit (inputs.nixpkgs) lib;
       # `pkgs.replaceVars` without the derivation, so reading a
       # substituted file or value stays a pure evaluation.
-      inherit (import ./lib inputs.nixpkgs.lib) substituteFile substituteValue;
+      inherit (import ./lib lib) dracula substituteFile substituteValue;
+
+      pkgsFor = system: inputs.nixpkgs.legacyPackages.${system};
+      # The package scope from nixpkgs alone, for the checks; a host's
+      # comes from modules/shared/local-pkgs.nix.
+      localPkgsFor = system: import ./pkgs { pkgs = pkgsFor system; };
 
       # A Python script under scripts/ with pyobjc, as a `nix run` tool.
       pythonTool =
         name: script:
         let
-          pkgs = inputs.nixpkgs.legacyPackages.aarch64-darwin;
+          pkgs = pkgsFor "aarch64-darwin";
           python = pkgs.python3.withPackages (ps: [ ps.pyobjc-framework-Cocoa ]);
         in
         pkgs.writeShellApplication {
@@ -58,78 +189,132 @@
           text = substituteFile ./scripts/run-python.sh { script = "${script}"; };
         };
 
-      mergeJsonTests =
-        system:
-        (inputs.nixpkgs.legacyPackages.${system}.callPackage ./pkgs/merge-json.nix {
-          inherit substituteFile;
-        }).tests.fixtures;
+      # The generated files under themes/, which the `themes` check
+      # holds their committed copies to.
+      themeFiles = import ./themes {
+        inherit
+          lib
+          dracula
+          inputs
+          substituteFile
+          ;
+      };
 
-      releaseBinaryArchive =
-        system:
-        inputs.nixpkgs.legacyPackages.${system}.callPackage ./pkgs/lib/release-binary/test-archive.nix { };
+      # The special arguments of every module: a system's, and through
+      # home-manager its home configuration's.
+      specialArgs = {
+        inherit
+          inputs
+          dracula
+          substituteFile
+          substituteValue
+          ;
+      };
 
-      # lib/tests.nix's cases, run while evaluating: a failing case
-      # throws with its name, and a passing run builds an empty file.
-      libTests =
-        system:
-        let
-          inherit (inputs.nixpkgs) lib;
-        in
-        builtins.seq (lib.debug.throwTestFailures {
-          failures = lib.runTests (import ./lib/tests.nix { inherit lib; });
-        }) (inputs.nixpkgs.legacyPackages.${system}.writeText "lib-tests" "");
-    in
-    {
-      # `nix run /etc/nix-darwin#sf-mono-terminal-nerd-font`
-      #
-      # Not a derivation, because the source is inside the OS and a Nix
-      # build cannot read /System.
-      packages.aarch64-darwin.sf-mono-terminal-nerd-font =
-        let
-          pkgs = inputs.nixpkgs.legacyPackages.aarch64-darwin;
-          python = pkgs.python3.withPackages (ps: [ ps.fonttools ]);
-        in
-        pkgs.writeShellApplication {
-          name = "sf-mono-terminal-nerd-font";
-          runtimeInputs = [
-            python
-            pkgs.nerd-font-patcher
-          ];
-          text = substituteFile ./scripts/sf-mono-terminal-nerd-font.sh {
-            src = "/System/Applications/Utilities/Terminal.app/Contents/Resources/Fonts/SFMono-Terminal.ttf";
-          };
+      # What every host imports beside hosts/<name>, on either platform.
+      hostModules = [
+        ./modules/shared/local-pkgs.nix
+        { home-manager.extraSpecialArgs = specialArgs; }
+      ];
+
+      # A Mac: the inputs and special arguments every one gets, and
+      # hosts/<name>, which imports the modules/darwin/ it is made of.
+      # The name must equal `scutil --get LocalHostName`, or
+      # `darwin-rebuild switch` needs `--flake .#name`.
+      darwinHost =
+        name:
+        inputs.nix-darwin.lib.darwinSystem {
+          inherit specialArgs;
+          modules = [
+            inputs.determinate.darwinModules.default
+            inputs.brew-nix.darwinModules.default
+            inputs.home-manager.darwinModules.home-manager
+            # One import for both layers: it adds the work repository's
+            # home-manager modules through home-manager.sharedModules.
+            inputs.work.darwinModules.default
+          ]
+          ++ hostModules
+          ++ [ (./hosts + "/${name}") ];
         };
 
-      # `nix run /etc/nix-darwin#terminal-profile -- --font …
-      # --make-default`
-      #
-      # Terminal's profiles are a nested dictionary holding
-      # NSKeyedArchiver font blobs, so they need read-modify-write plus
-      # Cocoa archiving rather than `defaults`.
-      packages.aarch64-darwin.terminal-profile = pythonTool "terminal-profile" ./scripts/terminal-profile.py;
+      # A NixOS host: the inputs and special arguments every one gets,
+      # and hosts/<name>, which imports the modules/nixos/ it is made
+      # of.
+      nixosHost =
+        name:
+        inputs.nixpkgs.lib.nixosSystem {
+          inherit specialArgs;
+          modules = [
+            inputs.determinate.nixosModules.default
+            inputs.disko.nixosModules.disko
+            inputs.home-manager.nixosModules.home-manager
+            inputs.rex.nixosModules.default
+            inputs.work.nixosModules.default
+          ]
+          ++ hostModules
+          ++ [ (./hosts + "/${name}") ];
+        };
+    in
+    {
+      packages.aarch64-darwin = {
+        # `nix run /etc/nix-darwin#sf-mono-terminal-nerd-font`
+        #
+        # Not a derivation, because the source is inside the OS and a
+        # Nix build cannot read /System.
+        sf-mono-terminal-nerd-font =
+          let
+            pkgs = inputs.nixpkgs.legacyPackages.aarch64-darwin;
+            python = pkgs.python3.withPackages (ps: [ ps.fonttools ]);
+          in
+          (localPkgsFor "aarch64-darwin").nuLauncher {
+            name = "sf-mono-terminal-nerd-font";
+            script = ./scripts/sf-mono-terminal-nerd-font.nu;
+            runtimeInputs = [
+              python
+              pkgs.nerd-font-patcher
+            ];
+            runtimeEnv.SRC = "/System/Applications/Utilities/Terminal.app/Contents/Resources/Fonts/SFMono-Terminal.ttf";
+          };
 
-      # `nix run /etc/nix-darwin#script-editor-theme -- --theme <path>`
-      #
-      # The theme is passed at run time rather than being a flake input,
-      # so schemes can live in their own repository.
-      packages.aarch64-darwin.script-editor-theme = pythonTool "script-editor-theme" ./scripts/script-editor-theme.py;
+        # `nix run /etc/nix-darwin#terminal-profile -- --font …
+        # --make-default`
+        #
+        # Terminal's profiles are a nested dictionary holding
+        # NSKeyedArchiver font blobs, so they need read-modify-write
+        # plus Cocoa archiving rather than `defaults`.
+        terminal-profile = pythonTool "terminal-profile" ./scripts/terminal-profile.py;
 
-      # `nix run /etc/nix-darwin#script-editor-font`
-      #
-      # Script Editor's syntax colours are archived NSFont objects in
-      # two per-language domains, unreachable with `defaults` and not
-      # safely hand-editable, so Cocoa unarchives, swaps the family and
-      # re-archives.
-      #
-      # A command rather than an activation step: it transforms existing
-      # settings rather than declaring them, it needs Script Editor
-      # closed, and it keeps pyobjc out of the system closure.
-      packages.aarch64-darwin.script-editor-font = pythonTool "script-editor-font" ./scripts/script-editor-font.py;
+        # `nix run /etc/nix-darwin#script-editor-font`
+        #
+        # Script Editor's syntax colours are archived NSFont objects in
+        # two per-language domains, unreachable with `defaults` and not
+        # safely hand-editable, so Cocoa unarchives, swaps the family
+        # and re-archives.
+        #
+        # A command rather than an activation step: it transforms
+        # existing settings rather than declaring them, it needs Script
+        # Editor closed, and it keeps pyobjc out of the system closure.
+        script-editor-font = pythonTool "script-editor-font" ./scripts/script-editor-font.py;
 
-      # Re-exported so the first activation, before
-      # /run/current-system/sw/bin exists, runs the nix-darwin revision
-      # flake.lock names rather than whatever `master` is.
-      packages.aarch64-darwin.darwin-rebuild = inputs.nix-darwin.packages.aarch64-darwin.darwin-rebuild;
+        # Re-exported so the first activation, before
+        # /run/current-system/sw/bin exists, runs the nix-darwin
+        # revision flake.lock names rather than whatever `master` is.
+        inherit (inputs.nix-darwin.packages.aarch64-darwin) darwin-rebuild;
+
+        inherit (localPkgsFor "aarch64-darwin") language-checks;
+
+        # `nix build .#git-files`, which `mise run generate:git-files`
+        # copies to the root.
+        git-files = (localPkgsFor "aarch64-darwin").callPackage ./.github/git-files { };
+      };
+
+      # `nix run <this flake>#language-checks`, from the root of another
+      # repository whose data file LANGUAGE_CHECKS_DATA names, as the
+      # work layer's CI runs it on its Linux runners.
+      packages.x86_64-linux = {
+        inherit (localPkgsFor "x86_64-linux") language-checks;
+        git-files = (localPkgsFor "x86_64-linux").callPackage ./.github/git-files { };
+      };
 
       # A throwaway configuration that exists to be evaluated: it is the
       # only way to catch a macOS assumption that has leaked out of
@@ -146,21 +331,24 @@
         pkgs = import inputs.nixpkgs {
           system = "x86_64-linux";
           # A check rather than a machine, so every unfree package is
-          # allowed rather than duplicating the host's `my.allowUnfree`
-          # list, which is a nix-darwin option and out of reach here.
+          # allowed rather than duplicating a host's `my.allowUnfree`
+          # list, which is a system module's option and out of reach
+          # here.
           config.allowUnfree = true;
         };
-        extraSpecialArgs = {
-          inherit
-            inputs
-            apps
-            substituteFile
-            substituteValue
-            ;
-          isDarwin = false;
-        };
+        extraSpecialArgs = specialArgs;
         modules = [
-          ./home/patrick
+          # One module that imports the home files, as a host's
+          # `home-manager.users.patrick` is. Listed here directly they
+          # would merge a level above the work layer's modules, and
+          # list options such as git's includes would take another
+          # order than on a host.
+          {
+            imports = [
+              ./home/patrick/common.nix
+              ./home/patrick/linux.nix
+            ];
+          }
           inputs.work.homeModules.default
           {
             # Home Manager needs a bit of information about you and the
@@ -173,56 +361,126 @@
         ];
       };
 
-      # The attribute name must equal `scutil --get LocalHostName`, or
-      # `darwin-rebuild switch` needs `--flake .#name`.
-      darwinConfigurations.Patricks-MacBook-Pro = inputs.nix-darwin.lib.darwinSystem {
-        specialArgs = {
-          inherit
-            inputs
-            apps
-            substituteFile
-            substituteValue
-            ;
-        };
-        modules = [
-          inputs.determinate.darwinModules.default
-          inputs.brew-nix.darwinModules.default
-          inputs.home-manager.darwinModules.home-manager
-          ./hosts/Patricks-MacBook-Pro
-        ];
-      };
+      # Patrick's MacBook Pro, on Apple silicon.
+      darwinConfigurations.Patricks-MacBook-Pro = darwinHost "Patricks-MacBook-Pro";
 
-      # Run against the work layer's stub as well, which the check
-      # cannot do by itself:
-      #   nix flake check --override-input work path:./stubs/work
-      checks.aarch64-darwin = {
-        darwin-system = inputs.self.darwinConfigurations.Patricks-MacBook-Pro.system;
+      # A dedicated server at Hetzner; `hosts/install.nu galaxy` is its
+      # Install.
+      nixosConfigurations.galaxy = nixosHost "galaxy";
 
-        # An aarch64-darwin check even though what it checks is
-        # x86_64-linux: under `checks.x86_64-linux` a plain
-        # `nix flake check` skips it as an incompatible system, and
-        # `--all-systems` tries to build it and dies on a platform
-        # mismatch.
-        #
-        # Forcing `drvPath` runs the entire module system, which is the
-        # point. The string's context is then dropped, or the path
-        # carries its derivation along as a build input and Nix tries
-        # to build Linux again.
-        home-linux =
+      # Each check is built from a file beside what it tests, and a
+      # package's tests are its `passthru.tests`. CI runs
+      # `.github/scripts/nix-check.nu`, which builds every name here,
+      # so a new check needs no other edit. Run against the stubs of
+      # the two private inputs as well, which the check cannot do by
+      # itself:
+      #   nix flake check --override-input work path:./stubs/work \
+      #     --override-input dracula-pro path:./stubs/dracula-pro
+      checks =
+        let
+          mac = inputs.self.darwinConfigurations.Patricks-MacBook-Pro.config;
+          galaxy = inputs.self.nixosConfigurations.galaxy.config;
+
+          # A configuration of another system, evaluated rather than
+          # built: forcing `drvPath` runs its entire module system,
+          # which is the point. The string's context is then dropped,
+          # or the path carries its derivation along as a build input
+          # and Nix tries to build it.
+          evaluates =
+            name: drvPath:
+            (pkgsFor "aarch64-darwin").writeText "${name}-evaluates" (
+              builtins.unsafeDiscardStringContext drvPath
+            );
+
+          # The checks aarch64-darwin alone carries: the Mac's system,
+          # the evaluations of the other configurations, and what reads
+          # the Mac's configuration, alone or beside galaxy's.
+          #
+          # The evaluations are aarch64-darwin checks even though what
+          # they check is not: under `checks.x86_64-linux` a plain
+          # `nix flake check` skips them as an incompatible system, and
+          # `--all-systems` tries to build them and dies on a platform
+          # mismatch.
+          macChecks =
+            let
+              inherit (localPkgsFor "aarch64-darwin") callPackage;
+            in
+            {
+              agent-git = callPackage ./modules/home/agents/environment/check.nix {
+                inherit mac galaxy;
+                macKey = ./hosts/Patricks-MacBook-Pro/agent-key.pub;
+                galaxyKey = ./hosts/galaxy/agent-key.pub;
+              };
+              claude-marketplace = callPackage ./modules/home/agents/claude-code/plugins/check.nix {
+                inherit mac;
+                inherit (inputs.self.darwinConfigurations.Patricks-MacBook-Pro.pkgs) claude-code;
+              };
+              darwin-system = inputs.self.darwinConfigurations.Patricks-MacBook-Pro.system;
+              formatters = callPackage ./modules/home/languages/format-task/check.nix {
+                inherit mac;
+                committed = ./.mise/formatters.json;
+              };
+              galaxy = evaluates "galaxy" galaxy.system.build.toplevel.drvPath;
+              home-linux =
+                evaluates "home-linux"
+                  inputs.self.homeConfigurations."patrick@linux".activationPackage.drvPath;
+              onepassword = callPackage ./modules/nixos/onepassword/check.nix {
+                inherit mac galaxy;
+              };
+              op-broker-agents = callPackage ./modules/home/darwin/op-broker/check.nix {
+                inherit mac galaxy;
+              };
+              orca-forge-cli = callPackage ./modules/home/agents/orca/check.nix { };
+              rex-forward = callPackage ./modules/home/darwin/rex/check.nix { inherit mac; };
+              rex-hook = callPackage ./modules/home/agents/rex/check.nix { inherit mac; };
+            };
+        in
+        lib.genAttrs [ "aarch64-darwin" "x86_64-linux" ] (
+          system:
           let
-            pkgs = inputs.nixpkgs.legacyPackages.aarch64-darwin;
-            drvPath = inputs.self.homeConfigurations."patrick@linux".activationPackage.drvPath;
+            localPkgs = localPkgsFor system;
+            inherit (localPkgs) callPackage;
           in
-          pkgs.writeText "home-linux-evaluates" (builtins.unsafeDiscardStringContext drvPath);
+          {
+            docker-credential-op = callPackage ./modules/home/containers/check.nix { };
+            git-files = callPackage ./.github/git-files/check.nix {
+              inherit (callPackage ./.github/git-files { }) files;
+              committed = {
+                ".gitattributes" = ./.gitattributes;
+                ".gitignore" = ./.gitignore;
+              };
+            };
+            inherit (localPkgs) gcloud-mcp kubernetes-mcp-server;
+            lib = callPackage ./lib/check.nix { };
+            md-lint = callPackage ./modules/home/agents/md-lint/check.nix { };
+            merge-json = localPkgs.merge-json.tests.fixtures;
+            merge-toml = localPkgs.merge-toml.tests.fixtures;
+            nu-launcher = callPackage ./pkgs/lib/nu-launcher/test.nix { };
+            # The package's own build runs the crate's tests.
+            inherit (localPkgs) op-broker;
+            op-broker-clippy = localPkgs.op-broker.tests.clippy;
+            release-binary-archive = callPackage ./pkgs/lib/release-binary/test-archive.nix { };
+            secret-cache = callPackage ./modules/home/secret-cache/check.nix { };
+            # Every plugin on the Mac; on Linux the one a NixOS host
+            # keeps its key in.
+            secret-cache-plugins = callPackage ./modules/home/secret-cache/check-plugins.nix {
+              only =
+                {
+                  aarch64-darwin = null;
+                  x86_64-linux = [ "age-plugin-tpm" ];
+                }
+                .${system};
+            };
+            themes = callPackage ./themes/check.nix {
+              inherit dracula;
+              files = themeFiles;
+            };
+          }
+          // lib.optionalAttrs (system == "aarch64-darwin") macChecks
+        );
 
-        merge-json = mergeJsonTests "aarch64-darwin";
-        release-binary-archive = releaseBinaryArchive "aarch64-darwin";
-        lib = libTests "aarch64-darwin";
-      };
-
-      # The same tests on Linux, which is where CI builds them.
-      checks.x86_64-linux.merge-json = mergeJsonTests "x86_64-linux";
-      checks.x86_64-linux.release-binary-archive = releaseBinaryArchive "x86_64-linux";
-      checks.x86_64-linux.lib = libTests "x86_64-linux";
+      # The generated theme files, by path under themes/: a file's text,
+      # or the value of a JSON one.
+      lib.themes = themeFiles;
     };
 }
