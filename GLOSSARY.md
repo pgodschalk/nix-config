@@ -1,347 +1,338 @@
 # nix-config
 
-One machine, declared end to end: the system, the user environment, every app's
-settings and the toolchain behind them.
+Every host Patrick works on, declared end to end: the system, the user
+environment, every app's settings and the toolchain behind them.
 
 ## Language
 
-### Layering
+### Hosts
 
 **Host**:\
-One configured machine, as the flake names it, running macOS or NixOS.\
-_Avoid_: machine, which is the hardware alone
+A real computer this configuration declares by name. It configures the user
+environment there always, and the system as well on a **Mac** or a **NixOS
+host**.\
+_Avoid_: machine, system, box
+
+**Mac**:\
+A **Host** running macOS.\
+_Avoid_: darwin host, macOS host
+
+**Linux host**:\
+A **Host** running Linux of any kind, always headless.
 
 **NixOS host**:\
-A dedicated, headless host running NixOS, reached remotely for development.
-
-**Ephemeral environment**:\
-A short-lived container or virtual machine that this repository configures
-through the portable half alone; the flake builds a configuration per user and
-system for it, but never names it as a host.\
-_Avoid_: ephemeral host, workspace, which is an Orca worktree
+A **Linux host** running NixOS, whose system this configuration declares as well
+as its user environment.\
+_Avoid_: server, dedicated server
 
 **Remote**:\
-A NixOS host or an ephemeral environment, as reached from the Mac.\
-_Avoid_: remote machine, server
+A **NixOS host** in its role toward a **Mac**, which reaches it over Rex and
+serves it what only the Mac holds.\
+_Avoid_: Rex host, Rex remote, remote host
+
+**Host data**:\
+The facts only one **Host** has, which no module shared between hosts can know.
+
+**Rex forward**:\
+A loopback port on a **Remote** that reaches a loopback port on a **Mac**, which
+the Mac holds open.\
+_Avoid_: forward
+
+**Throwaway configuration**:\
+A home configuration for a Linux computer that does not exist: it is evaluated,
+never put into effect, and is not a **Host**.
+
+### Modules
 
 **System module**:\
-A nix-darwin or NixOS module, bound to its platform by nature; a nix-darwin one
-lives under `modules/darwin/`, a NixOS one under `modules/nixos/`.
-
-**Shared system module**:\
-A system module both platforms import, for what every host configures alike; it
-lives under `modules/shared/`.\
-_Avoid_: common module, system module, for this one
+A nix-darwin or NixOS module: part of a **Host**'s system.\
+_Avoid_: darwin module
 
 **Home module**:\
-A home-manager module. Portable when it lives directly in `modules/home/` and
-must evaluate on Linux; host-only when it lives in `modules/home/host/`;
-macOS-only when it lives in `modules/home/darwin/`, and Linux-only in
-`modules/home/linux/`.
+A home-manager module: part of a **Host**'s user environment.
 
-**Portable half**:\
-Every home module that must evaluate on Linux and that every host and every
-ephemeral environment sees.\
-_Avoid_: half, for anything other than these three
+**Half**:\
+One of the four groups **Home modules** fall into by which **Hosts** take them:
+the portable half (every host), the Linux half (every **Linux host**), the NixOS
+half (every **NixOS host**) and the macOS half (every **Mac**). **System
+modules** belong to no half.\
+_Avoid_: Mac half, darwin half
 
-**Host-only module**:\
-A home module that must evaluate on Linux and that every host sees, but no
-ephemeral environment.\
-_Avoid_: portable, for these
+**Portable**:\
+Of a **Home module**: in the portable **Half**, so it has to evaluate on every
+**Host**.\
+_Avoid_: common, cross-platform
 
-**macOS half**:\
-Every module only macOS sees: the nix-darwin system modules and the macOS-only
-home modules.
+**Shared module**:\
+A **System module** that a **Mac** and a **NixOS host** both import.\
+_Avoid_: common module
 
-**NixOS half**:\
-Every module only a NixOS host sees: its system modules and any Linux-only home
-modules. A host sees the portable half, the host-only modules and exactly one
-platform half.
+**Twin**:\
+The **System module** that does the same job on the other platform.\
+_Avoid_: counterpart
+
+**Part**:\
+The platform-only side of a module whose rest is **Portable**: its macOS part or
+its NixOS part.\
+_Avoid_: half
+
+### Private inputs
+
+**Private input**:\
+A dependency only Patrick's computers hold: the **Work layer** or **Dracula
+Pro**.\
+_Avoid_: private tree
 
 **Work layer**:\
-The private employer configuration, a separate flake that adds modules to a
-host's configuration, never to an ephemeral environment's. This repository is
-nix-config, never its counterpart.\
-_Avoid_: work repository, work flake, work input, personal layer
+The private employer configuration, a separate flake that adds modules to this
+one's **Hosts**.\
+_Avoid_: private layer, another layer, work repository
 
 **Stub**:\
-The empty stand-in for the work layer, so everything else evaluates without it.
+An empty replacement for a **Private input**, so that everything else evaluates
+without it.\
+_Avoid_: stand-in, placeholder, mock
 
-**Registry**:\
-An option any module contributes to and one module renders, declared where both
-halves see it; the MCP server list is one.
+### Lifecycle
 
-### Applications
+**Switch**:\
+Putting a built configuration into effect on a **Host**.\
+_Avoid_: rebuild, apply, deploy
 
-**Package**:\
-Anything from nixpkgs or `pkgs/` installed into a user profile.
+**Install**:\
+Wiping a computer's drives and putting a **NixOS host**'s first system on it.\
+_Avoid_: installation, bootstrap, provision
+
+**First activation**:\
+The first **Switch** on a fresh **Mac**, which has none of this configuration's
+tools yet.\
+_Avoid_: installation, bootstrap
+
+### Languages and checks
+
+**Language**:\
+A kind of file, known by one name, that the **Editors** and **Agents** serve or
+the **Language checks** cover.
+
+**Language registry**:\
+Every **Language** and language server, declared once, from which the
+**Editors**', the **Agents**' and the **Format task**'s configuration is
+rendered.\
+_Avoid_: registry
+
+**Editors**:\
+Zed and Helix, the two this configuration serves; a single one is always named.\
+_Avoid_: the editor, IDE
+
+**Language check**:\
+A script that lints the files of the **Languages** assigned to it or checks
+their formatting, changing none, run by CI and by hand alike.
+
+**Flake check**:\
+A check the flake itself builds: a test kept beside what it tests, or the build
+or evaluation of a whole configuration.
+
+**Data file**:\
+The one file that assigns each **Language** its **Language checks** or an
+**Exemption**, and lists the files that are **Data**.
+
+**Data**:\
+A tracked file in no **Language**, listed in the **Data file** with the reason.
+
+**Exemption**:\
+The stated reason a **Language** has no **Language check** that formats it, or
+none that lints it.
+
+**Coverage guard**:\
+The check that every tracked file is **Data** or in a **Language** with
+**Language checks** that format and lint it, or an **Exemption** where it has
+none.\
+_Avoid_: guard, languages step
+
+**Formatter**:\
+The program that formats a **Language**'s files, shared by the **Editors** and
+the **Language checks** wherever both can run it.
+
+**Decline**:\
+Of a **Formatter**: to leave a file it is given unformatted.
+
+**Format task**:\
+The repository's command that formats a file as the **Editors** do on saving.\
+_Avoid_: formatter
+
+### Packages and pins
+
+**Package scope**:\
+The packages this configuration adds beside nixpkgs, as one set every module
+reaches by name; nixpkgs itself stays unchanged.\
+_Avoid_: overlay, local packages
 
 **Release binary**:\
-A prebuilt binary an upstream publishes, on its release page or in a registry
-such as PyPI, packaged rather than built.
+A binary its upstream publishes already built, packaged without building it from
+source.\
+_Avoid_: prebuilt
 
 **Cask**:\
-A Homebrew cask, unpacked into the store, for an app that is on neither the App
-Store nor in nixpkgs.
+An app taken from a Homebrew cask and unpacked into the store, with no Homebrew
+on the **Host**.
 
-**App Store app**:\
-An app installed from the Mac App Store, only ever from the Purchased list.\
-_Avoid_: mas app
+**Wrapper**:\
+A program around one tool that fixes its flags or environment, so every caller
+runs the tool the same way.\
+_Avoid_: shim
 
-**App**:\
-A GUI application, whatever its source.\
-_Avoid_: application, except in "Application Support"
+**Launcher**:\
+What turns one of this configuration's own Nushell scripts into a command.\
+_Avoid_: wrapper, shim
+
+**Pin**:\
+A version, revision or hash written into the tree by hand, which stays until an
+update bot or a person **Bumps** it.
+
+**Lock**:\
+What a tool's lockfile fixes, which only that tool changes.\
+_Avoid_: pin
+
+**Bump**:\
+Changing a **Pin** to a newer version, revision or hash.\
+_Avoid_: update, refresh, move
+
+### Settings
+
+**Merged settings**:\
+Declared settings written into a file an app owns and rewrites itself, leaving
+the app's other keys alone and taking back what is no longer declared.
 
 **GUI variable**:\
-A session variable launchd also exports to processes started from the Dock or by
-an app, so a CLI an app spawns behaves as in a shell.\
-_Avoid_: redirect, which is only the kind that moves state
+A session variable also exported to processes no shell starts: a **Mac**'s apps
+and a **Linux host**'s user units.
 
-### Profiles
+**Shell-only variable**:\
+A session variable kept out of the processes a **GUI variable** reaches, on
+purpose.
 
-**User profile**:\
-The Nix profile that holds the user's packages.\
-_Avoid_: profile, on its own, for any of the four
-
-**Commit profile**:\
-A set of commit-message rules and drafting context, selected by the directory a
-repository lives in.
-
-**Terminal profile**:\
-A Terminal.app profile.
-
-**fnox profile**:\
-fnox's own unit: a named set of secrets a tool reads at run time.
+**Commit-message profile**:\
+A set of commit-message rules, selected by the directory a repository lives in;
+the global profile holds where no other matches.\
+_Avoid_: profile
 
 ### Appearance
 
 **Appearance**:\
-The macOS light or dark setting, which every tool follows.\
-_Avoid_: theme, for the light or dark choice
-
-**Appearance state**:\
-One machine's record of the Mac's current Appearance, kept by exactly one writer
-on that machine and read by every tool there that follows the Appearance.\
-_Avoid_: mode, appearance file
-
-**Theme**:\
-Dracula Pro, the one theme, in two variants.
+The light-or-dark setting, taken from macOS, which tools on every **Host**
+follow.\
+_Avoid_: mode, side, theme
 
 **Variant**:\
-One of the theme's two faces: Dracula Pro, the dark one, and Alucard, the light
-one.\
-_Avoid_: Dark and Light as names, outside the file names an app forces
+The theme's palette for one **Appearance**: Dracula for dark, Alucard for light.
 
-**Variant variable**:\
-An environment variable whose value differs per Variant, set by the themed shell
-at each Appearance switch.\
-_Avoid_: path theme
+**Classic**:\
+The free edition of the Dracula theme, which every tool takes where **Dracula
+Pro** is absent.
 
-**Theme checkout**:\
-One of the Mac's two working copies, dracula-pro and dracula-pro-extras, that
-themes are linked from. A remote links from a read-only copy of each instead,
-and a machine with neither gets no theme.\
-_Avoid_: working copy
+**Dracula Pro**:\
+The paid edition of the Dracula theme, a **Private input**.
+
+**Appearance state**:\
+One **Host**'s record of the current **Appearance**, changed in one way only and
+by one writer on that host.
+
+**Appearance switch**:\
+Bringing a **Host**'s **Followers** in line with its **Appearance state**.
+
+**Appearance stream**:\
+The **Appearance state** of a **Mac** as it reaches a **Remote**: its value on
+connecting, then each change.
 
 **Follower**:\
-A tool that cannot follow the appearance itself, so a link is swapped under it
-when the appearance changes.
+A program that takes a theme file, which the **Appearance switch** keeps in the
+current **Variant** and which reloads it while running.
 
-**Watcher**:\
-The launchd job that polls the appearance and swaps the followers' links.
+**Swap**:\
+Turning a Dracula theme file into its Alucard counterpart, colour by colour.
 
-### State
+**Palette slot**:\
+One of the terminal palette's numbered colours, which the terminal fills per
+**Variant**.\
+_Avoid_: ANSI colour
 
-**User state**:\
-Anything a tool writes for the user: config, data, cache, history. It belongs
-under `~/Library`.
+**Role**:\
+The job a theme colour does, such as comment or error.
 
-**Dotfile**:\
-A file or directory a tool insists on placing in `~`, tolerated only when the
-tool hardcodes the name.
-
-**State version**:\
-The home-manager or nix-darwin release marker a configuration was written
-against.\
-_Avoid_: state
-
-### Checks
-
-**Linux eval**:\
-The evaluation of the throwaway Linux home configuration, the only check that
-catches a leak.
-
-**Leak**:\
-A macOS assumption that has reached the portable half or a host-only module.
-
-**Check script**:\
-One script under `.github/scripts/`, what CI runs and what can be run by hand.
-
-**Flake check**:\
-One of the flake's own checks: the system build, the Linux eval, merge-json's
-fixture tests, release-binary's archive-kind check and `lib/tests.nix`'s cases.
-
-### Pins
-
-**Pin**:\
-A version, revision or hash fixed by hand in the tree, always under an
-`@VERSION` line.
-
-**Lock**:\
-What a tool fixes for you: a `flake.lock`, `Gemfile.lock` or
-`package-lock.json`.\
-_Avoid_: pin, for what a lockfile holds
-
-**Cask pin**:\
-A cask's version, which moves only with the `brew-api` input.
-
-### Tooling
-
-**Editor**:\
-Zed, when unqualified: the reference whose formatter and language-server
-configuration the check scripts share. Helix is always named.
-
-**Wrapper**:\
-A script around one tool that fixes its flags or environment, so the editor, CI
-and the shell run it identically.\
-_Avoid_: shim, alias, which is a Nushell alias and a different thing
-
-**Passthrough wrapper**:\
-A wrapper that lets the tool's exit code and output reach the caller unchanged.
-
-**Secret**:\
-A value that is never on disk in this tree; it reaches a process at run time
-through fnox or `op` (on a remote, through the secrets broker), or, for four
-wrappers on the Mac (one each for the GitHub, Docker Hub and Cronometer MCP
-servers, and one Orca runs `gh` and `glab` through), from the login keychain.\
-_Avoid_: credential, outside a tool's own name
-
-**Session credential**:\
-A login an app or platform issues and holds itself, revocable where it was
-issued and never taken from a vault: Claude Code's `/login`, a codespace's
-`GITHUB_TOKEN`.\
-_Avoid_: secret, for these
-
-**Container engine**:\
-The daemon that builds and runs containers for a host: OrbStack on the Mac,
-rootless Docker on a NixOS host. An ephemeral environment uses whatever its
-platform brings.\
-_Avoid_: container runtime, which is the OCI runtime (runc, crun) beneath it;
-Docker, as the generic name
-
-**Link**:\
-A symlink to a file home-manager owns, the default way a setting reaches an app.
-A link into a theme checkout leaves the store.
-
-**Render**:\
-Writing a real file at activation, because the app rewrites it or a secret is
-spliced in.
-
-**Merge**:\
-Writing declared settings into a file the app owns and keeps rewriting, keeping
-what the app wrote outside the keys Nix replaces whole and taking back what is
-no longer declared.
-
-**Activation entry**:\
-One home-manager activation script, which is what renders or merges.
-
-**Hook**:\
-Always qualified: a **git hook** runs on commit, an **agent hook** is Claude
-Code's, a **shell hook** is Nushell's; nixpkgs setup hooks keep their names.\
-_Avoid_: hook, on its own
-
-**Language server**:\
-The program that serves a language to the editor and the agents.\
-_Avoid_: LSP, except for the protocol or inside a name
-
-**Formatter**:\
-A CLI the editor hands a buffer on stdin, shared with CI through the same
-wrapper or configuration.
-
-**Determinate Nix**:\
-The Nix distribution in use; it owns the Nix settings and garbage collection.
-Its daemon is written `determinate-nixd` in full.\
-_Avoid_: Determinate Nixd, nixd, for either
-
-**Target build**:\
-A remote's closure built on that remote, from derivations the Mac evaluated and
-copied there.\
-_Avoid_: remote build, which is Nix's builder delegation; deploy, which
-activates what was built
-
-**Install**:\
-Wiping a machine and putting a NixOS host's first generation on it, from the
-Mac.\
-_Avoid_: provision, bootstrap
-
-**Deploy**:\
-Activating a new generation on a remote, pushed from the Mac after its target
-build: a NixOS host's system, or an ephemeral environment's home configuration.\
-_Avoid_: rebuild, switch, which are one tool's commands
-
-**Break-glass**:\
-Recovering a NixOS host from its console when neither Tailscale SSH nor the
-agent forwarder reaches it.\
-_Avoid_: rescue, which is a provider's own boot image
-
-**nixd**:\
-The Nix language server, and nothing else.
+**Fixed colour**:\
+A colour a tool draws that follows no palette.\
+_Avoid_: truecolor
 
 ### Agents
 
 **Agent**:\
-An AI coding tool that reads instructions and skills.
+An AI coding tool that acts on a **Host** through what its **Harness** gives it.
 
-**Subagent**:\
-A dispatched agent defined by a Markdown file carrying tools and a model, never
-loaded as a skill.
+**Harness**:\
+A program that runs an **Agent** and hands it what every agent shares: MCP
+servers, skills, the **Agent environment** and **Agent hooks**.
 
-**Agent doc**:\
-One of the files under `docs/agents/` the engineering skills read.
+**Orca runtime**:\
+Orca's headless server on a **NixOS host**, a **Harness**.\
+_Avoid_: Orca server
 
-**SSH agent**:\
-Always qualified. Secretive is the one in use; 1Password's runs but is not.
+**Agent environment**:\
+The variables a **Harness** exports to every process it starts.
 
-**Agent forwarder**:\
-The Mac's one standing connection to a remote that carries the SSH agent to a
-fixed socket there, and the Mac's loopback forwards to that remote; nothing else
-forwards the agent.\
-_Avoid_: agent forwarding, which is the per-connection mechanism it replaces
+**Agent hook**:\
+A command a **Harness** runs on one of an **Agent**'s events.\
+_Avoid_: hook
 
-**Loopback forward**:\
-A port on a remote's loopback reached as the same port on the Mac's `localhost`,
-so the browser sees a local origin.\
-_Avoid_: tunnel, port forward, on their own
+**Guard**:\
+An **Agent hook** that refuses a tool call before it runs.\
+_Avoid_: block, gate
 
-**Secrets broker**:\
-The Mac-side daemon, one per remote, that runs `op` for that remote behind Touch
-ID and reads only the references that remote's configuration declares.\
-_Avoid_: op-forward, which is a different tool
-
-**Broker client**:\
-The only `op` on a remote: it sends each read to the secrets broker over the
-agent forwarder's connection.\
-_Avoid_: op shim, since a shim is a wrapper and this wraps nothing
+**Denied command**:\
+A command no **Agent** may run, which each **Harness** that keeps a deny list
+denies in its own form.\
+_Avoid_: blocked command
 
 **Instructions**:\
-A CLAUDE.md or AGENTS.md an agent loads: **global instructions** in the Claude
-Code config directory, **repository instructions** at a repository root.\
+The standing guidance a **Harness** loads into every session of an **Agent**:
+global instructions hold for every repository, repository instructions for one.\
 _Avoid_: memory, rules
 
-**Skill**:\
-A directory holding a `SKILL.md` an agent can invoke.
+**Agent doc**:\
+A document written for **Agents**, read when a task calls for it and not at
+every start.
 
-**Skill collection**:\
-An upstream repository of skills linked in wholesale.
+**Forge**:\
+A service that hosts repositories and their review: github.com, gitlab.com or
+the **Work layer**'s own.\
+_Avoid_: Git host
 
-**Plugin**:\
-A Claude Code plugin: a bundle of skills, subagents, MCP servers and hooks
-offered by a marketplace.\
-_Avoid_: plug-in
+**Local marketplace**:\
+The plugin marketplace this configuration ships, carrying its own plugins.
 
-**Marketplace**:\
-A catalogue of plugins. The **local marketplace** is the one this repository
-ships.
+### Secrets
 
-**MCP server**:\
-A tool server registered for every agent that reads a JSON config.
+**Secret**:\
+A value kept in the vault and never in the tree, which reaches a process at run
+time.\
+_Avoid_: credential
+
+**Login**:\
+A sign-in an app makes and holds itself, never read from the vault; a name and
+password kept there is a **Secret**.
+
+**Secret cache**:\
+A **Host**'s own copies of the few **Secrets** unattended work reads, encrypted
+to a key the host's hardware holds, so that reading one needs no prompt.
+
+**Warm**:\
+To fill a copy in the **Secret cache** without printing the **Secret**.
+
+**Secrets broker**:\
+The daemon on a **Mac** that reads the vault for one **Remote**: only what that
+remote's configuration declares, and each read approved by a person at the Mac.\
+_Avoid_: 1Password broker
+
+**Agents' key**:\
+The SSH key an **Agent**'s git authenticates with, which the **Host**'s SSH
+agent serves without asking anyone; each host has its own.\
+_Avoid_: agent key, unattended key, no-PIN key, no-prompt key

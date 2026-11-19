@@ -2,10 +2,10 @@
 
 ## Supported Versions
 
-This repository is not released or versioned. It describes one machine, and the
-only supported state is the current tip of the default branch; the `flake.lock`
-there is the set of inputs actually in use. Older commits are history rather
-than releases, and are not patched.
+This repository is not released or versioned. It describes the hosts Patrick
+works on, and the only supported state is the current tip of the default branch;
+the `flake.lock` there is the set of inputs actually in use. Older commits are
+history rather than releases, and are not patched.
 
 | Version        | Supported          |
 | -------------- | ------------------ |
@@ -36,20 +36,136 @@ be.
   a reference and never a value. A real secret found in the tree or its history
   _is_ a valid report, and an urgent one.
 
-  One exception is deliberate: four wrappers read their secrets from the login
-  keychain (one each for the GitHub, Docker Hub and Cronometer MCP servers, and
-  one Orca runs `gh` and `glab` through), so an agent session raises no Touch ID
-  prompt. Those items list `/usr/bin/security` as trusted, so any process
-  running as the user can read them without a prompt; Claude Code denies itself
-  the `security` commands that would.
+  One exception is deliberate: the secret cache. Work that starts unattended,
+  such as an MCP server or the `gh` and `glab` Orca runs, cannot answer a
+  prompt, so each host keeps its own copy of the few secrets such work reads. A
+  copy is fnox's `sync` entry, encrypted to a key the host's hardware holds: the
+  Secure Enclave on the Mac, the TPM on a NixOS host. One command,
+  `secret-cache <profile> <key>`, reads through: a key with no copy is fetched
+  from 1Password once, with approval, and cached. It answers only for the keys
+  modules list in `my.secretCache.keys` (on every host the MCP servers' tokens,
+  the forge CLIs' tokens, each container registry's user name and secret and the
+  API keys of a few tools; on the Mac also the Cronometer MCP server's user name
+  and password) and refuses any other. `secret-cache --warm` fills a copy
+  without printing it.
 
-- **The Secure Enclave SSH public keys** in `modules/home/ssh/authorized_keys`,
-  the authentication key in `modules/home/darwin/ssh.nix` and the signing key in
-  `modules/home/git.nix`. Public keys are public; the private halves cannot
-  leave the Secure Enclave.
-- **Pinned versions that have gone stale.** Open an ordinary issue. A pin
-  covering a known CVE is worth reporting privately.
-- **Anything requiring local access to an unlocked machine.** FileVault and the
-  login keychain are the boundary this configuration assumes.
+  The hardware key has no PIN and no access control, so anything running as the
+  user reads a cached copy without a prompt, agents included: an agent can run
+  `secret-cache` or `fnox` itself, and nothing in this configuration stops it.
+  The key cannot leave the host, so a copied cache is useless elsewhere. Agents
+  are instructed to prefer the MCP servers over a forge CLI, so that routine
+  work needs no approval; that is a working rule, not a control. Every harness
+  with a command deny list still refuses the six `security` commands that read
+  the login keychain, which this configuration no longer reads a secret from:
+  Claude Code and Xcode's Claude Agent, Zed's native agent and the work layer's
+  agy, omp and vibe.
+
+- **1Password on a remote.** galaxy has no 1Password of its own: its `op` is a
+  client of the secrets broker on the Mac, reached through a Rex forward. The
+  broker reads only the references galaxy's own configuration declares, and
+  every read raises a dialog on the Mac naming the host and the reference, then
+  Touch ID; a read not approved within 60 seconds fails. The broker listens on a
+  loopback port of the Mac, so a local process that reaches it looks like
+  galaxy; the dialog and Touch ID gate that read as well.
+- **Agents' git over SSH.** Under Claude Code (the CLI, Claude desktop's Code
+  tab and Orca's Claude profiles), Zed's claude-acp on the Mac and in a remote
+  project on galaxy, Zed's native agent, Xcode's Claude Agent, galaxy's Orca
+  runtime and the work layer's own harnesses (omp, Mistral Vibe and
+  Antigravity), an agent's git authenticates with a key of its own that needs no
+  approval: on the Mac a Secretive key without authentication, on galaxy a TPM
+  key without a PIN. It can fetch and push wherever that key is accepted, and it
+  accepts only pinned forge host keys: those of github.com and gitlab.com in
+  `modules/home/ssh/agents-known-hosts.nix`, and the ones the work layer adds
+  for its own forge through `my.agentSsh.extraKnownHosts`. The key authenticates
+  only: agents sign no commits. Git is pointed at it by
+  `ssh -F ~/.ssh/agents-config`, a link to that host's configuration in the
+  store. The key is for agents alone. Two harnesses export the command into
+  terminals as well: Zed through `terminal.env`, the only way its native agent
+  gets it, and galaxy's Orca runtime through its unit. A Nushell or zsh at a
+  prompt drops it at start-up (`modules/home/ssh/drop-agents-git.nu` and
+  `.zsh`), so Patrick's own git in those terminals runs his own `ssh` and asks
+  for Touch ID or the PIN as before, while an agent's command, which runs in a
+  shell given a command, keeps it. The one exception is a `!` command in Claude
+  Code: it runs in a shell that is not interactive, with Claude Code's
+  environment, cannot be told apart from the agent's own commands, and so uses
+  the agents' key. Like the sandbox's tag below, the drop is a default, not a
+  boundary: a person can set the variable again, and so can any process. Zed
+  also exports `terminal.env` into the terminals of a remote project on any
+  host, so there the command takes the configuration only where
+  `~/.ssh/agents-config` exists: on a host without it an agent's git falls back
+  to the user's own `ssh` and whatever keys that offers, which is fail-open, by
+  decision, over git failing on every such host. Xcode's Antigravity agent is
+  not wired to any of this: its git runs Patrick's own `ssh`, with his keys.
+
+  Inside Claude Code's Bash sandbox, `GIT_SSH_COMMAND` is replaced by the
+  sandbox's own proxy command, which names no `-F`, so git in a sandboxed
+  command reads `~/.ssh/config`. The first block there applies only where
+  `SANDBOX_RUNTIME` is set, as the sandbox sets it for every command it wraps,
+  and only to the hosts the agents' known-hosts file names. For those it sets
+  what `agents-config` sets, the agents' key alone, the pinned host keys and no
+  prompt, and it tags the connection, on which the default block, the one
+  holding Patrick's own key, stands aside. Any other host resolves in the
+  sandbox as it does outside it: to Patrick's key, which asks for Touch ID. The
+  variable and the tag are defaults, not a boundary: any process can set or
+  clear either, and all they select is a key that process reaches anyway. Unlike
+  `agents-config`, this path also reads what `-F` leaves out, the files on the
+  `Include` line above the block and the system configuration. A value one of
+  them sets for a forge or for every host is obtained before the block's, and an
+  `IdentityFile` there is offered as well. None sets one today, and no check
+  covers those files, which are maintained by hand.
+
+  For the agents' key to answer, the Mac's Claude Code user settings let a
+  sandboxed command connect to one Unix socket, Secretive's. Secretive serves
+  every key it holds on that socket: the agents' key, the authentication key,
+  the signing key and three ML-DSA keys, which OpenSSH cannot use and
+  `ssh-add -l` does not list. A sandboxed command can therefore ask for a
+  signature with any of them, as a command outside the sandbox already can.
+  Which keys sign unattended is Secretive's "Require Authentication" setting on
+  each key, which this repository can neither declare nor check. As set, two do,
+  both the agents': its ECDSA key and that key's ML-DSA counterpart. Every other
+  key asks for Touch ID at each use, and that prompt can now come from a
+  sandboxed command, a plain `git commit` included, since git on the Mac signs
+  by default.
+
+  A signature by the signing key therefore stays a step only Patrick takes. The
+  agents' key can sign as well as authenticate, and does so unattended:
+  `allowed_signers` does not name it, and whether a forge shows its signature as
+  verified depends on the key being registered there for authentication alone,
+  which nothing here checks either. Secretive's "Leave Unlocked", offered after
+  a Touch ID, is the other caveat: for as long as a key is left unlocked, any
+  command that reaches the socket, in the sandbox or outside it, signs with that
+  key unasked.
+
+  On galaxy the sandbox cannot be given one socket. The Linux sandbox refuses
+  every Unix socket or none, and every socket includes rootless Docker's, the
+  secrets broker's and the session bus, so `allowAllUnixSockets` is declared
+  false. A sandboxed git there reads the same block, reaches no SSH agent and
+  fails without a prompt. galaxy's Claude Code settings therefore name
+  `git fetch`, `git pull`, `git push`, `jj git fetch` and `jj git push`, the jj
+  two also with `--config signing.behavior=drop`, in `sandbox.excludedCommands`:
+  a call made of those alone runs with no sandbox at all, its file system and
+  network limits included, where `GIT_SSH_COMMAND` names the agents'
+  configuration. It still goes through the permission flow, and whatever such a
+  command starts, a hook or a transport helper, is outside the sandbox with it.
+  Every other command stays sandboxed, and so does a call that adds a `cd`, uses
+  `git -C` or chains a command no entry covers. The Mac's settings name one
+  entry there as well, `lab`, SnippetsLab's command-line tool, which cannot
+  reach the running app from inside the sandbox: a call made of it alone runs
+  outside the sandbox on the same terms.
+
+- **The SSH public keys** in `modules/home/ssh/authorized-keys.nix`, the
+  authentication key in `modules/home/ssh/secretive.pub`, the signing key in
+  `modules/home/git.nix` and the agents' keys in `hosts/Patricks-MacBook-Pro/`
+  and `hosts/galaxy/`. Public keys are public; the private keys cannot leave the
+  Secure Enclave or the TPM that holds them.
+- **Pins that have gone stale.** Open an ordinary issue. A pin covering a known
+  CVE is worth reporting privately.
+- **Anything requiring local access to an unlocked host.** On the Mac, FileVault
+  and the login keychain are the boundary this configuration assumes. On galaxy
+  it is LUKS on both drives, under one passphrase typed over SSH after every
+  boot, and the TPM, which holds the keys that cannot leave the host. The ESP is
+  not encrypted: it carries the initrd that takes the passphrase, with that
+  initrd's SSH host key, and this configuration sets up no Secure Boot, so
+  whoever holds the hardware can replace what asks for the passphrase.
 
 [advisories]: https://github.com/pgodschalk/nix-config/security/advisories/new

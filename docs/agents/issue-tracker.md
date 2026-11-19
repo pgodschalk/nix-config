@@ -1,94 +1,67 @@
----
-name: issue-tracker
-description:
-  Where issues live for this repository and how the engineering skills read and
-  write them.
----
-
 # Issue tracker: GitHub
 
-Issues and specs for this repository live as GitHub issues on
-`pgodschalk/nix-config`. Use the `gh` CLI for every operation; it infers the
-repository from `git remote -v` when run inside the clone.
+Issues and specs for this repo live as GitHub issues on `pgodschalk/nix-config`.
+Every operation goes through the `github` MCP server's tools, each called with
+`owner: pgodschalk` and `repo: nix-config`. Where the server has no tool for an
+operation, the entry names a `gh` command instead; run it through the `fnox-gh`
+MCP server's `exec`, where `gh` holds a token and infers the repo from the
+checkout.
 
 ## Conventions
 
-- Create an issue: `gh issue create --title "..." --body "..."`, with a heredoc
-  for a multi-line body.
-- Read an issue, body and comments together:
+- **Create an issue**: `issue_write` with `method: create`.
+- **Read an issue**: `issue_read` with `method: get` for the title, body, state,
+  labels and assignees, and `method: get_comments` for the comments.
+- **List issues**: `list_issues`, filtered by `state` and `labels`. Name the
+  `fields` you need: full bodies make the result large.
+- **Make an issue a sub-issue of a parent**: create it with
+  `parent_issue_number` set on `issue_write`. Attach an issue that already
+  exists with `gh issue edit <parent> --add-sub-issue <child>`, since
+  `sub_issue_write` takes the child's database id, which `issue_read` does not
+  return.
+- **Blocking**: GitHub's **native issue dependencies**, the canonical,
+  UI-visible representation. Add an edge with `issue_dependency_write`:
+  `method: add`, `type: blocked_by`, `issue_number` the blocked ticket and
+  `related_issue_number` its blocker, both plain issue numbers. A ticket is
+  unblocked when every blocker is closed.
+- **Count open blockers**: `issue_dependency_read` with `method: get_blocked_by`
+  lists each blocker with its `state`. Count the open ones; zero means
+  startable.
+- **Comment on an issue**: `add_issue_comment`.
+- **Apply / remove labels**: `issue_write` with `method: update` and `labels`,
+  which **replaces the whole set**. Send the labels `issue_read` returns, with
+  the change applied.
+- **Close**: post the explanation with `add_issue_comment`, then `issue_write`
+  with `method: update`, `state: closed` and a `state_reason`: `completed`,
+  `not_planned`, or `duplicate` together with `duplicate_of`.
 
-  ```sh
-  gh issue view <number> --json number,title,body,labels,comments
-  ```
+File issues only into this repo, whichever repo a skill came from.
 
-  Off a TTY, `gh issue view <number> --comments` prints only the comments.
+## Labels
 
-- List issues, with `--label` and `--state` filters as needed:
-
-  ```sh
-  gh issue list --state open \
-    --json number,title,body,labels,comments \
-    --jq '[.[] | {number, title, body,
-      labels: [.labels[].name], comments: [.comments[].body]}]'
-  ```
-
-- Make an issue a sub-issue of a parent: `gh issue create --parent <parent>`, or
-  `gh issue edit <parent> --add-sub-issue <child>` afterwards. Where sub-issues
-  are not enabled, put `Part of #<parent>` at the top of the child body.
-- Blocking: GitHub's native issue dependencies, the canonical and UI-visible
-  representation. Add an edge with `gh issue create --blocked-by <n>,<n>` or
-  `gh issue edit <child> --add-blocked-by <blocker>`. Where dependencies are not
-  available, fall back to a `Blocked by: #<n>, #<n>` line at the top of the
-  child body. A ticket is unblocked when every blocker is closed.
-- Count open blockers, where 0 means startable:
-
-  ```sh
-  gh api repos/{owner}/{repo}/issues/<n> \
-    --jq .issue_dependencies_summary.blocked_by
-  ```
-
-  `gh issue view <n> --json blockedBy` lists closed blockers too, so filter it
-  with `--jq '[.blockedBy.nodes[] | select(.state == "OPEN")] | length'`.
-
-- Comment: `gh issue comment <number> --body "..."`.
-- Apply or remove labels: `gh issue edit <number> --add-label "..."` or
-  `--remove-label "..."`.
-- Close: post the explanation with `gh issue comment <number> --body "..."`,
-  then `gh issue close <number>`. On an already-closed issue,
-  `gh issue close --comment` drops the comment and still exits 0.
-
-File issues only into `pgodschalk/nix-config`, never into `mattpocock/skills`,
-where these skills come from. Before the first `gh issue create` of a session,
-check the target with `gh repo view --json nameWithOwner`; this clone is no
-fork, so any other name means a wrong clone or an `-R`, and the write waits for
-Patrick to confirm it.
+`.github/labels.yml` declares every label, and `.github/workflows/labels.yml`
+syncs the tracker to it whenever the file changes on `main`, deleting any label
+the file leaves out. A label the tracker needs is an entry in that file.
 
 ## Pull requests as a triage surface
 
-**PRs as a request surface: no.** Set to `yes` if this repository treats
-external PRs as feature requests; `/triage` reads this flag.
+**PRs as a request surface: no.** _(Set to `yes` if this repo treats external
+PRs as feature requests; `/triage` reads this flag.)_
 
-When set to `yes`, PRs run through the same labels and states as issues, using
-the `gh pr` equivalents:
+When set to `yes`, PRs run through the same labels and states as issues:
 
-- Read a PR: `gh pr view <number>`, then `gh pr view <number> --comments`, which
-  off a TTY prints only the comments, and `gh pr diff <number>` for the diff.
-- List external PRs for triage, dropping any whose author is the owner, a member
-  or a collaborator:
-
-  ```sh
-  gh api --paginate 'repos/{owner}/{repo}/pulls?state=open' \
-    --jq '.[] | select(.author_association
-      | IN("OWNER", "MEMBER", "COLLABORATOR") | not)
-      | {number, title, author: .user.login, author_association,
-        labels: [.labels[].name]}'
-  ```
-
-- Comment, label, close: `gh pr comment`, `gh pr edit --add-label` or
-  `--remove-label`, `gh pr close`.
+- **Read a PR**: `pull_request_read` with `method: get`, then `get_comments`,
+  and `get_diff` for the diff.
+- **List external PRs for triage**: `search_pull_requests` with the query
+  `is:open` and `author_association` among its `fields`. The external ones carry
+  an association other than `OWNER`, `MEMBER` or `COLLABORATOR`.
+- **Comment / label / close**: `add_issue_comment` takes a PR's number as it
+  takes an issue's, and `update_pull_request` with `state: closed` closes one.
+  Label with `gh pr edit <number> --add-label <label>` or
+  `--remove-label <label>`, which `update_pull_request` cannot do.
 
 GitHub shares one number space across issues and PRs, so a bare `#42` may be
-either: resolve with `gh pr view 42` and fall back to `gh issue view 42`.
+either: try `pull_request_read` first and fall back to `issue_read`.
 
 ## When a skill says "publish to the issue tracker"
 
@@ -96,25 +69,25 @@ Create a GitHub issue.
 
 ## When a skill says "fetch the relevant ticket"
 
-Read it as in Conventions under "Read an issue".
+Read it as in **Read an issue** above.
 
 ## Wayfinding operations
 
-Used by `/wayfinder`. The map is a single issue with child issues as tickets.
+Used by `/wayfinder`. The **map** is a single issue with **child** issues as
+tickets.
 
-- Map: one issue labelled `wayfinder:map`, holding the Notes, Decisions-so-far
-  and Fog body. `gh issue create --label wayfinder:map`.
-- Child ticket: an issue linked to the map as a GitHub sub-issue, created with
-  `gh issue create --parent <map>` as in Conventions. Where sub-issues are not
-  enabled, add the child to a task list in the map body and put `Part of #<map>`
-  at the top of the child body. Labels: `wayfinder:<type>`, one of `research`,
-  `prototype`, `grilling` or `task`. Once claimed, the ticket is assigned to the
-  driving developer.
-- Blocking: as in Conventions under "Blocking".
-- Frontier query: list the map's open children (`gh issue list --state open`,
-  scoped to the map's sub-issues or task list), drop any with an open blocker
-  (as in Conventions under "Count open blockers", or an open issue in the
-  `Blocked by` line) or an assignee; first in map order wins.
-- Claim: `gh issue edit <n> --add-assignee @me`, the session's first write.
-- Resolve: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`,
-  then append a context pointer (gist plus link) to the map's Decisions-so-far.
+- **Map**: a single issue labelled `wayfinder:map`, holding the Notes /
+  Decisions-so-far / Fog body.
+- **Child ticket**: a sub-issue of the map (see **Make an issue a sub-issue of a
+  parent**), labelled `wayfinder:<type>`
+  (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is
+  assigned to the driving dev.
+- **Blocking**: see **Blocking** under Conventions.
+- **Frontier query**: list the map's children with `issue_read` and
+  `method: get_sub_issues`, keep the open ones, and drop any with an open
+  blocker (see **Count open blockers**) or an assignee; first in map order wins.
+- **Claim**: `issue_write` with `method: update` and `assignees` set to the
+  login `get_me` returns, the session's first write.
+- **Resolve**: `add_issue_comment` with the answer, then close the ticket as in
+  **Close**, then append a context pointer (gist + link) to the map's
+  Decisions-so-far.

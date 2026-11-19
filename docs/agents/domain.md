@@ -1,52 +1,43 @@
----
-name: domain
-description:
-  How the engineering skills consume this repository's domain documentation.
----
+# Domain Docs
 
-# Domain docs
-
-How the engineering skills consume this repository's domain documentation when
+How the engineering skills consume this repo's domain documentation when
 exploring the codebase.
 
 ## Before exploring, read these
 
-- `GLOSSARY.md` at the repository root, the glossary.
-- `docs/adr/`, reading the ADRs that touch the area you are about to work in.
+- **`GLOSSARY.md`** at the repo root.
+- **`docs/adr/`**: the ADRs that touch the area you're about to work in.
 
-If either does not exist, proceed silently. Do not flag the absence or suggest
-creating them upfront: `/domain-modeling`, reached through `/grill-with-docs`
-and `/improve-codebase-architecture`, creates them lazily when terms or
-decisions actually get resolved.
+Where either does not exist, **proceed silently**: carry on without flagging its
+absence or proposing to create it. The `/domain-modeling` skill (reached via
+`/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily,
+when a term or decision actually gets resolved.
 
-## Layout
+## File structure
 
-Single-context: one glossary and one ADR directory for the whole repository.
-There is no `GLOSSARY-MAP.md`; a multi-context layout only makes sense for a
-monorepo, which this is not.
+Single-context: one glossary and one ADR directory serve the whole repo.
 
 ```text
 /
 ├── GLOSSARY.md
-├── docs/adr/
-│   ├── 0001-<slug>.md
-│   └── 0002-<slug>.md
-└── docs/architecture.md   ← flake layout, imported by CLAUDE.md
+└── docs/adr/
+    ├── 0001-<slug>.md
+    └── 0002-<slug>.md
 ```
 
 ## Use the glossary's vocabulary
 
 When your output names a domain concept (in an issue title, a refactor proposal,
-a hypothesis, a test name), use the term as `GLOSSARY.md` defines it. Do not
-drift to synonyms the glossary explicitly avoids.
+a hypothesis, a test name), use the term as `GLOSSARY.md` defines it, in place
+of any synonym its `_Avoid_` line lists.
 
-If the concept you need is not in the glossary yet, that is a signal: either you
-are inventing language the project does not use (reconsider), or there is a real
+If the concept you need isn't in the glossary yet, that's a signal: either
+you're inventing language the project doesn't use (reconsider) or there's a real
 gap (note it for `/domain-modeling`).
 
 ## Flag ADR conflicts
 
 If your output contradicts an existing ADR, surface it explicitly rather than
-silently overriding it:
+silently overriding:
 
-> _Contradicts ADR-0003 (…), but worth reopening because…_
+> _Contradicts ADR-0007 (its title), but worth reopening because…_
