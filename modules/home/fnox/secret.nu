@@ -10,8 +10,11 @@
 def fnox-secret [profile: string, name: string]: nothing -> string {
     let key = $"($profile)/($name)"
     let cached = try {
-        stor open
-        | query db "SELECT value FROM fnox_secrets WHERE key = ?" --params [$key]
+        (
+            stor open
+            | query db "SELECT value FROM fnox_secrets WHERE key = ?"
+                --params [$key]
+        )
     } catch { [] }
     if ($cached | is-not-empty) {
         return $cached.0.value
@@ -20,9 +23,15 @@ def fnox-secret [profile: string, name: string]: nothing -> string {
     let value = ^'@fnox@' get --profile $profile $name | str trim
     if ($value | is-not-empty) {
         try {
-            stor create --table-name fnox_secrets --columns {key: str, value: str}
+            (
+                stor create --table-name fnox_secrets
+                    --columns {key: str, value: str}
+            )
         }
-        stor insert --table-name fnox_secrets --data-record {key: $key, value: $value}
+        (
+            stor insert --table-name fnox_secrets
+                --data-record {key: $key, value: $value}
+        )
     }
     $value
 }

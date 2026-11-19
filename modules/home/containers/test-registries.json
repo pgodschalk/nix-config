@@ -1,0 +1,30 @@
+{
+  "beneath.example": {
+    "profile": "beneath",
+    "scopeDirs": ["@parent@"]
+  },
+  "elsewhere.example": {
+    "profile": "elsewhere",
+    "scopeDirs": ["/nonexistent/elsewhere"]
+  },
+  "exact.example": {
+    "profile": "exact",
+    "scopeDirs": ["@directory@"]
+  },
+  "https://index.docker.io/v1/": {
+    "profile": "hub",
+    "scopeDirs": []
+  },
+  "plain.example": {
+    "profile": "plain",
+    "scopeDirs": []
+  },
+  "several.example": {
+    "profile": "several",
+    "scopeDirs": ["/nonexistent/elsewhere", "@directory@"]
+  },
+  "sibling.example": {
+    "profile": "sibling",
+    "scopeDirs": ["@sibling@"]
+  }
+}

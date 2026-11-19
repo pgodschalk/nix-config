@@ -1,10 +1,16 @@
 {
   lib,
+  localPkgs,
+  pkgs,
   ...
 }:
 {
   programs.gh = {
     enable = true;
+
+    # DO_NOT_TRACK=1 as well as `telemetry = "disabled"` below, which
+    # takes precedence over it.
+    package = localPkgs.doNotTrack pkgs.gh;
 
     settings = {
 
@@ -16,19 +22,30 @@
 
       color_labels = "enabled";
 
-      # Makes gh pick a 4-bit ANSI palette by terminal background
-      # instead of hardcoded truecolor, so it follows the appearance
-      # with no theme file.
+      # Makes gh draw in the terminal's palette instead of hardcoded
+      # truecolor. Its Markdown takes the style GLAMOUR_STYLE names, set
+      # in modules/home/glab.nix.
       accessible_colors = "enabled";
 
       telemetry = "disabled";
     };
   };
 
-  # fnox's global configuration, loaded everywhere including directories
-  # with no fnox.toml. Managed here rather than by
-  # `fnox provider add --global`, which cannot write to a store symlink.
-  xdg.configFile."fnox/config.toml".text = builtins.readFile ./gh/fnox.toml;
+  # A reference, not a value: it names a vault, an item id and a field,
+  # all useless without the vault.
+  #
+  # A named profile rather than `secrets`: fnox's shell activation
+  # resolves a default-profile secret on every shell start, and each
+  # resolution is an `op` round trip. A named profile is not loaded
+  # by activation but still resolves with `-P gh`.
+  my.fnox.settings.profiles.gh.secrets.GH_TOKEN = {
+    provider = "op-personal";
+    value = "op://Private/bhmimlus3gz3xfqr4xnbobbdje/token";
+  };
+
+  # The fnox-gh MCP server (modules/home/agents/mcp.nix) serves only a
+  # profile the secret cache keeps a copy of.
+  my.secretCache.keys.gh = [ "GH_TOKEN" ];
 
   # Resolves on first use and caches in the shell's environment, so a
   # shell that never runs gh pays nothing.

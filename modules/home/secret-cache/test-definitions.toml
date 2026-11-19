@@ -1,0 +1,16 @@
+#:schema https://fnox.jdx.dev/schema.json
+
+# The fnox definitions of test.nu and test-plugin.nu; the fake `op`
+# answers every reference.
+[providers.op-test]
+type = "1password"
+vault = "Test"
+account = "test.example"
+
+[profiles.demo.secrets]
+TOKEN = { provider = "op-test", value = "op://Test/item/token" }
+OTHER = { provider = "op-test", value = "op://Test/item/other" }
+UNLISTED = { provider = "op-test", value = "op://Test/item/unlisted" }
+
+[profiles.second.secrets]
+TOKEN = { provider = "op-test", value = "op://Test/second/token" }

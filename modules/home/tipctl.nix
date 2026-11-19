@@ -1,16 +1,24 @@
 {
   lib,
+  localPkgs,
   pkgs,
   substituteFile,
   ...
 }:
 let
-  tipctl = pkgs.callPackage ../../pkgs/tipctl.nix { };
-  op = lib.getExe' pkgs._1password-cli "op";
+  inherit (localPkgs) tipctl;
+  account = "my.1password.eu";
   item = "op://Private/r5z35lksmufbwflyzjqnudkhdq";
+  keyRef = "${item}/cli.key";
+  userRef = "${item}/username";
 in
 {
   home.packages = [ tipctl ];
+
+  my.onePassword.references = map (reference: { inherit account reference; }) [
+    keyRef
+    userRef
+  ];
 
   # TransIP authenticates with an RSA private key and tipctl reads it
   # only from its JSON config, so the wrapper writes one per shell
@@ -26,9 +34,9 @@ in
     substituteFile ./tipctl/tipctl.nu {
       tipctl = lib.getExe tipctl;
       coreutils = "${pkgs.coreutils}";
-      inherit op;
-      keyRef = lib.escapeShellArg "${item}/cli.key";
-      userRef = lib.escapeShellArg "${item}/username";
+      inherit account;
+      keyRef = lib.escapeShellArg keyRef;
+      userRef = lib.escapeShellArg userRef;
     }
   );
 }

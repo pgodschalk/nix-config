@@ -10,6 +10,11 @@
 #
 # `any` on the input side is what keeps `… | sentry-cli` working;
 # `nothing` makes Nushell reject a pipe into the wrapper at parse time.
-def --wrapped sentry-cli [...args: string]: any -> string {
-    with-env {SENTRY_AUTH_TOKEN: (fnox-secret sentry SENTRY_AUTH_TOKEN)} { ^sentry-cli ...$args }
+# On the output side `string` alone makes it reject a `-> nothing`
+# command that ends in `sentry-cli …`, and `nothing` alone
+# `sentry-cli … | from json`.
+def --wrapped sentry-cli [...args: string]: any -> oneof<string, nothing> {
+    with-env {SENTRY_AUTH_TOKEN: (fnox-secret sentry SENTRY_AUTH_TOKEN)} {
+        ^sentry-cli ...$args
+    }
 }

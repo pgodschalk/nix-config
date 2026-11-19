@@ -1,8 +1,10 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  localPkgs,
+  ...
+}:
 let
-  resend-cli = pkgs.callPackage ../../pkgs/resend-cli.nix { };
-
-  fnoxFragment = "\n" + builtins.readFile ./resend/fnox.toml;
+  inherit (localPkgs) resend-cli;
 in
 {
   home.packages = [ resend-cli ];
@@ -10,21 +12,23 @@ in
   home.sessionVariables = {
     # A strict `=== "1"` comparison in the binary, not truthiness.
     RESEND_NO_UPDATE_NOTIFIER = "1";
-
-    # Defence in depth: nothing here runs `resend login`, and the
-    # variable below outranks a stored profile, but the CLI's default
-    # store is a plaintext file.
-  }
-  // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-    RESEND_CREDENTIAL_STORE = "secure_storage";
   };
 
-  my.launchd.extraVariables = [
-    "RESEND_CREDENTIAL_STORE"
-    "RESEND_NO_UPDATE_NOTIFIER"
-  ];
+  my = {
+    agentSkills.storeSkills.resend-cli = "${resend-cli}/lib/resend-cli/skills/resend-cli";
 
-  xdg.configFile."fnox/config.toml".text = lib.mkAfter fnoxFragment;
+    environment.guiVariables = [ "RESEND_NO_UPDATE_NOTIFIER" ];
+
+    # A named profile, so it resolves on first use rather than on every
+    # shell start.
+    #
+    # The reference must not name the section the field sits in; adding
+    # it makes `op read` fail.
+    fnox.settings.profiles.resend.secrets.RESEND_API_KEY = {
+      provider = "op-personal";
+      value = "op://Private/hdl2ljecotkhdrw6gxkbq2uut4/cli";
+    };
+  };
 
   programs.nushell.extraConfig = lib.mkAfter (builtins.readFile ./resend/resend.nu);
 }

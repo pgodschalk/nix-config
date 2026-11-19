@@ -1,7 +1,7 @@
 # fnox's own `fnox activate nu`, less its `fnox deactivate` wrapper and
 # with the hook gated: fnox has no trust step, so a fnox.toml in any
-# checkout would otherwise load secrets into the shell from wherever
-# the prompt stands.
+# checkout would otherwise load secrets into the shell from wherever the
+# prompt stands.
 #
 # The store paths cannot be missing and `cd /` cannot fail, so neither
 # gets a `try`; `complete` is what keeps fnox's own failure from

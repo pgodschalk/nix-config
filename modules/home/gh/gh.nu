@@ -9,6 +9,8 @@
 
 # `any` on the input side is what keeps `… | gh` working; `nothing`
 # makes Nushell reject a pipe into the wrapper at parse time.
-def --wrapped gh [...args: string]: any -> string {
+# On the output side `string` alone makes it reject a `-> nothing`
+# command that ends in `gh …`, and `nothing` alone `gh … | from json`.
+def --wrapped gh [...args: string]: any -> oneof<string, nothing> {
     with-env {GH_TOKEN: (fnox-secret gh GH_TOKEN)} { ^gh ...$args }
 }

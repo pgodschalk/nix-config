@@ -6,7 +6,10 @@
 # nu-lint-ignore-file: remove_hat_not_builtin, string_may_be_bare
 # nu-lint-ignore-file: catch_builtin_error_try
 
-def --env --wrapped tipctl [...args: string]: any -> string {
+# On the output side `string` alone makes Nushell reject a `-> nothing`
+# command that ends in `tipctl …`, and `nothing` alone
+# `tipctl … | from json`.
+def --env --wrapped tipctl [...args: string]: any -> oneof<string, nothing> {
     if ($env.TIPCTL_DIR? | is-empty) or (
         not ($env.TIPCTL_DIR? | default "/nonexistent" | path exists)
     ) {
@@ -33,14 +36,14 @@ def --env --wrapped tipctl [...args: string]: any -> string {
             | str trim
         )
         let config = $"($dir)/cli-config.json"
-        let account = "my.1password.eu"
+        let account = "@account@"
 
-        # Written here rather than by `tipctl setup`, which takes the key
-        # on its command line, where every process can read it.
+        # Written here rather than by `tipctl setup`, which takes the
+        # key on its command line, where every process can read it.
         {
             apiUrl: "https://api.transip.nl/v6"
-            loginName: (^@op@ read --account $account @userRef@ | str trim)
-            apiPrivateKey: (^@op@ read --account $account @keyRef@)
+            loginName: (^op read --account $account @userRef@ | str trim)
+            apiPrivateKey: (^op read --account $account @keyRef@)
             apiUseWhitelist: false
             showConfigFilePermissionWarning: true
         }
