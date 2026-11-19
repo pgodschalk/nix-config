@@ -1,8 +1,8 @@
 {
   config,
   lib,
+  localPkgs,
   pkgs,
-  substituteFile,
   ...
 }:
 let
@@ -12,8 +12,8 @@ let
   inherit (home.home) sessionVariables homeDirectory;
 
   # The names home-manager sets itself. Every module here declares its
-  # own beside its setter, in my.launchd.extraVariables or
-  # my.launchd.shellOnlyVariables.
+  # own beside its setter, in my.environment.guiVariables or
+  # my.environment.shellOnlyVariables.
   upstreamGuiNames = [
     "XDG_BIN_HOME"
     "XDG_CACHE_HOME"
@@ -24,15 +24,27 @@ let
   upstreamShellOnlyNames = [ "TERMINFO_DIRS" ];
 
   guiVariables = lib.getAttrs (builtins.filter (n: sessionVariables ? ${n}) (
-    lib.unique (upstreamGuiNames ++ home.my.launchd.extraVariables)
+    lib.unique (upstreamGuiNames ++ home.my.environment.guiVariables)
   )) sessionVariables;
 
-  # mr-boxington's Cargo shim, first, as modules/home/rust.nix puts it
-  # in shells, so a GUI-spawned `cargo` also goes through mbx.
-  mbx = pkgs.callPackage ../../pkgs/mbx.nix { };
+  # mr-boxington's Cargo shim, first, as
+  # modules/home/languages/rust.nix puts it in shells, so a GUI-spawned
+  # `cargo` also goes through mbx.
+  inherit (localPkgs) mbx;
 
   envVariables = {
-    PATH = "${dirOf mbx.cargoShim}:/etc/profiles/per-user/${user}/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+    # In search order.
+    PATH = lib.concatStringsSep ":" [
+      (dirOf mbx.cargoShim)
+      "/etc/profiles/per-user/${user}/bin"
+      "/run/current-system/sw/bin"
+      "/nix/var/nix/profiles/default/bin"
+      "/usr/local/bin"
+      "/usr/bin"
+      "/bin"
+      "/usr/sbin"
+      "/sbin"
+    ];
     # nixpkgs' claude-code wrapper hands this bundle to Node as
     # NODE_EXTRA_CA_CERTS; without it a GUI-spawned `claude` cannot
     # verify api.anthropic.com.
@@ -51,7 +63,7 @@ let
     ) envVariables
   );
 
-  shellOnlyNames = upstreamShellOnlyNames ++ home.my.launchd.shellOnlyVariables;
+  shellOnlyNames = upstreamShellOnlyNames ++ home.my.environment.shellOnlyVariables;
 
   unclassified = builtins.filter (
     name:
@@ -60,13 +72,12 @@ let
     && !(builtins.elem name shellOnlyNames)
   ) (builtins.attrNames sessionVariables);
 
-  setEnv = pkgs.writeShellApplication {
+  setEnv = localPkgs.nuLauncher {
     name = "launchd-session-env";
-    text = substituteFile ./launchd-env/set-env.sh {
-      envFile = "${pkgs.writeText "launchd-session-env" (
-        lib.concatLines (lib.mapAttrsToList (name: value: "${name}=${value}") envVariables)
-      )}";
-    };
+    script = ./launchd-env/set-env.nu;
+    runtimeEnv.ENV_FILE = pkgs.writeText "launchd-session-env.json" (
+      builtins.toJSON (lib.mapAttrs (_: value: "${value}") envVariables)
+    );
   };
 in
 {
@@ -74,13 +85,15 @@ in
     {
       assertion = notLiteral == [ ];
       message =
-        "GUI variables must be literal, with no ', $ or newline: " + lib.concatStringsSep ", " notLiteral;
+        "GUI variables must be literal, "
+        + "with no ', $ or newline: "
+        + lib.concatStringsSep ", " notLiteral;
     }
     {
       assertion = unclassified == [ ];
       message =
         "Session variables under the home directory must be in "
-        + "my.launchd.extraVariables or my.launchd.shellOnlyVariables: "
+        + "my.environment.guiVariables or my.environment.shellOnlyVariables: "
         + lib.concatStringsSep ", " unclassified;
     }
   ];

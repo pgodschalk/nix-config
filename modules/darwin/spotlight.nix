@@ -8,10 +8,10 @@ let
   home = config.home-manager.users.${config.system.primaryUser}.home.homeDirectory;
   appSupport = "${home}/Library/Application Support";
 
-  # Tool stores and app caches that churn and that nobody searches;
-  # XDG data, config and state all point into Application Support on
-  # this Mac (home/patrick/darwin.nix). Alphabetical: no reference
-  # orders them.
+  # Tool stores and app caches that churn and that nobody searches; XDG
+  # data, config and state all point into Application Support on this
+  # Mac (home/patrick/darwin.nix). Alphabetical: no reference orders
+  # them.
   excluded = map (name: "${appSupport}/${name}") [
     "amie-desktop"
     "aube"
@@ -19,6 +19,7 @@ let
     "cargo"
     "Claude"
     "claude-code"
+    "claude-code-url-handler"
     "claude-marketplace"
     "discord"
     "go"
@@ -26,8 +27,8 @@ let
     "jouet"
     "Linear"
     "mise"
+    "omp"
     "orca"
-    "pi"
     "pitchfork"
     "rustup"
     "uv"

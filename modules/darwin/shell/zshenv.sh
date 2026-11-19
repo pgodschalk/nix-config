@@ -1,4 +1,5 @@
 # shellcheck shell=bash
+
 # Spliced into /etc/zshenv, inside an `if [[ -o rcs ]]` guard and after
 # nix-darwin's own set-environment. /etc/zshenv is read before any user
 # file, so no ~/.zshenv is needed to set ZDOTDIR.

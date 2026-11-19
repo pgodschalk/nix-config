@@ -10,13 +10,14 @@
   # from plutil and each write is confirmed by reading the list back.
   printf >&2 'configuring Spotlight exclusions...\n'
   if ! /usr/bin/plutil -lint "$plist" >/dev/null 2>&1; then
-    printf >&2 'warning: cannot read %s; Spotlight exclusions unchanged\n' "$plist"
+    printf >&2 \
+      'warning: cannot read %s; Spotlight exclusions unchanged\n' "$plist"
     exit 0
   fi
 
   listed() {
-    # PlistBuddy prints each element indented by four spaces. The
-    # Search Privacy pane may record the Data volume's own path.
+    # PlistBuddy prints each element indented by four spaces. The Search
+    # Privacy pane may record the Data volume's own path.
     grep --quiet --line-regexp --fixed-strings \
       --regexp="    $1" --regexp="    /System/Volumes/Data$1" <<<"$2"
   }

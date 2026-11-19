@@ -15,6 +15,12 @@ _: {
 
       # Keeps Mac App Store apps current; nothing else does.
       "/Library/Preferences/com.apple.commerce".AutoUpdate = true;
+
+      # Claude desktop reads its policy from this file itself, not
+      # through CFPreferences. Nix updates the app, a brew-nix cask. The
+      # name is quoted inside, because nix-darwin hands it to the shell
+      # unquoted and the space would split it.
+      "'/Library/Managed Preferences/com.anthropic.claudefordesktop'".disableAutoUpdates = true;
     };
 
     # No published reference orders these, so domains and keys are
@@ -96,8 +102,8 @@ _: {
       };
 
       # Siri's voice. This domain is iCloud-synced, so a rebuild may
-      # restore it before activation runs, and the voice asset itself
-      # is a download the preference does not fetch.
+      # restore it before activation runs, and the voice asset itself is
+      # a download the preference does not fetch.
       "com.apple.assistant.backedup" = {
         "Output Voice" = {
           Custom = 1;

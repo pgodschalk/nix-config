@@ -1,46 +1,48 @@
-{
-  apps,
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ config, ... }:
 {
   imports = [
     ../../modules/home/darwin/amie.nix
     ../../modules/home/darwin/android-studio.nix
     ../../modules/home/darwin/appearance.nix
+    ../../modules/home/darwin/languages/applescript.nix
+    ../../modules/home/darwin/apps.nix
     ../../modules/home/darwin/betterdisplay.nix
-    ../../modules/home/darwin/c-cpp.nix
-    ../../modules/home/darwin/claude-desktop.nix
+    ../../modules/home/darwin/languages/c-cpp.nix
+    ../../modules/home/darwin/agents/clauth.nix
+    ../../modules/home/darwin/agents/claude-url-handler.nix
+    ../../modules/home/darwin/agents/claude-desktop.nix
+    ../../modules/home/darwin/color-picker.nix
+    ../../modules/home/darwin/diff.nix
     ../../modules/home/darwin/finbar.nix
     ../../modules/home/darwin/fonts.nix
     ../../modules/home/darwin/ghostty.nix
+    ../../modules/home/darwin/grep.nix
     ../../modules/home/darwin/mas.nix
-    ../../modules/home/darwin/mcp.nix
-    ../../modules/home/darwin/metal.nix
+    ../../modules/home/darwin/agents/mcp.nix
+    ../../modules/home/darwin/languages/metal.nix
+    ../../modules/home/darwin/onepassword.nix
+    ../../modules/home/darwin/op-broker.nix
     ../../modules/home/darwin/orbstack.nix
-    ../../modules/home/darwin/orca.nix
-    ../../modules/home/darwin/python-lsps.nix
+    ../../modules/home/darwin/agents/orca.nix
+    ../../modules/home/darwin/pitchfork.nix
     ../../modules/home/darwin/rectangle-pro.nix
+    ../../modules/home/darwin/rex-forward.nix
     ../../modules/home/darwin/rex.nix
+    ../../modules/home/darwin/secret-cache.nix
     ../../modules/home/darwin/setapp.nix
+    ../../modules/home/darwin/skopeo.nix
     ../../modules/home/darwin/snippetslab.nix
     ../../modules/home/darwin/ssh.nix
-    ../../modules/home/darwin/swift.nix
+    ../../modules/home/darwin/languages/swift.nix
     ../../modules/home/darwin/tableplus.nix
     ../../modules/home/darwin/update.nix
     ../../modules/home/darwin/wallpaper.nix
+    ../../modules/home/darwin/agents/xcode.nix
+    ../../modules/home/darwin/languages/xcode.nix
     ../../modules/home/darwin/xcode.nix
+    ../../modules/home/darwin/agents/zed.nix
     ../../modules/home/darwin/zed.nix
   ];
-
-  # Portable modules guard their theme symlinks on these, so a host
-  # without the checkouts gets untinted tools.
-  my.theme.dracula = {
-    pro = "${config.home.homeDirectory}/Developer/github.com/dracula-pro/dracula-pro";
-    extras = "${config.home.homeDirectory}/Developer/github.com/pgodschalk/dracula-pro-extras";
-  };
 
   # Apple's file-system hierarchy instead of ~/.config, ~/.local and
   # ~/.cache. macOS has no separate state directory, so config, data and
@@ -70,7 +72,7 @@
     XDG_VIDEOS_DIR = "${config.home.homeDirectory}/Movies";
   };
 
-  my.launchd.shellOnlyVariables = [
+  my.environment.shellOnlyVariables = [
     "XDG_DESKTOP_DIR"
     "XDG_DOWNLOAD_DIR"
     "XDG_MUSIC_DIR"
@@ -78,22 +80,4 @@
     "XDG_PUBLICSHARE_DIR"
     "XDG_VIDEOS_DIR"
   ];
-
-  # Suppresses login(1)'s "Last login: …" banner. A dotfile in $HOME on
-  # the same grounds as ~/.ssh: login(1) hardcodes the name and looks
-  # for it in the home directory only.
-  home.file.".hushlogin".text = "";
-
-  #  Packages that should be installed to the user profile.
-  home.packages =
-    apps.darwinPackages pkgs
-    # Casks are unpacked into the store and cannot self-update, so new
-    # versions arrive with `nix flake update brew-api` and in-app
-    # auto-update is turned off for each.
-    #
-    # `lowPrio` because a cask that also ships a command-line binary
-    # must never win a collision against a package installed
-    # deliberately: the Claude desktop app ships `bin/claude`, which
-    # collides with claude-code's and otherwise fails the profile build.
-    ++ map (token: lib.lowPrio pkgs.brewCasks.${token}) apps.casks;
 }
