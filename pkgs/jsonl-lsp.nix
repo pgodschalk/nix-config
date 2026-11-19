@@ -1,23 +1,22 @@
-# Language server for JSON Lines: per-record diagnostics, formatting,
-# a record outline and hover. Not in nixpkgs.
+# Language server for JSON Lines: per-record diagnostics, formatting, a
+# record outline and hover. Not in nixpkgs.
 #
-# The server's only dependency is jsonl-core, which has none, so the
-# two npm tarballs are fetched directly. The binary name matters: Zed's
-# jsonl-lsp extension resolves `worktree.which("jsonl-lsp")` before
-# npm.
+# The server's only dependency is jsonl-core, which has none, so the two
+# npm tarballs are fetched directly. The binary name matters: Zed's
+# jsonl-lsp extension resolves `worktree.which("jsonl-lsp")` before npm.
 {
   lib,
   stdenvNoCC,
   fetchurl,
   nodejs,
   makeWrapper,
-  substituteFile ? (import ../lib lib).substituteFile,
+  substituteFile,
 }:
 
 let
-  # Bumping this means bumping the version and hash of `core` too;
-  # the two are released together.
-  # @VERSION https://www.npmjs.com/package/@sarvagnan/jsonl-core
+  # Bumping this means bumping the version and hash of `core` too; the
+  # two are released together.
+  # renovate: datasource=npm depName=@sarvagnan/jsonl-core
   core = fetchurl {
     url = "https://registry.npmjs.org/@sarvagnan/jsonl-core/-/jsonl-core-0.2.0.tgz";
     hash = "sha512-wzdJgrv+2HZPquMHz680BwYKgZSozbzKMNbeXKvoxU0fiH47pmomBZOKfsgDGlURLHvBIoXLrDVYyWOifvJ+gg==";
@@ -25,7 +24,7 @@ let
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "jsonl-lsp";
-  # @VERSION https://www.npmjs.com/package/@sarvagnan/jsonl-lsp
+  # renovate: datasource=npm depName=@sarvagnan/jsonl-lsp
   version = "0.2.0";
 
   src = fetchurl {

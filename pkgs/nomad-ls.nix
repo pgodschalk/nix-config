@@ -7,19 +7,24 @@
 # precedence.
 #
 # The asset name is the one the extension constructs.
-{ lib, callPackage }:
+{ lib, releaseBinary }:
 
 let
-  # @VERSION https://github.com/loczek/nomad-ls/releases
-  version = "0.0.8";
+  # renovate: datasource=github-releases depName=loczek/nomad-ls
+  version = "0.0.9";
 in
-callPackage ./lib/release-binary.nix { } {
+releaseBinary {
   pname = "nomad-ls";
   inherit version;
 
   assets.aarch64-darwin = {
     url = "https://github.com/loczek/nomad-ls/releases/download/v${version}/nomad-ls_darwin_arm64.tar.gz";
-    hash = "sha256-FKC4odJXgOagLwjSce7MMHZnzIxtoRkeQyMM2DMvUow=";
+    hash = "sha256-ACN2MQDGDiB9ZLqfu5BSJbAUdH2U3g1DDsEe+S7GGPc=";
+  };
+
+  assets.x86_64-linux = {
+    url = "https://github.com/loczek/nomad-ls/releases/download/v${version}/nomad-ls_linux_amd64.tar.gz";
+    hash = "sha256-1e9uSR2IUM+XJuG2yK7FKQqpzupLXCQd2YCbt/33+qY=";
   };
 
   meta = {

@@ -2,30 +2,24 @@
 # fetches at run time and Helix has no equivalent for.
 #
 # buildNpmPackage with a lockfile rather than the pinned tarballs the
-# rest of pkgs/ uses, because the closure is 61 packages. The lockfile
-# is generated here rather than upstream's, which publishes none: a lock
-# generated against the exact version being built cannot go stale and
-# make `npm ci` re-resolve inside the sandbox.
+# rest of pkgs/ uses, because the closure is too large to pin tarball
+# by tarball. The lockfile is generated here rather than upstream's,
+# which publishes none: a lock generated against the exact version
+# being built cannot go stale and make `npm ci` re-resolve inside the
+# sandbox.
 #
-# To bump: change the version in markdownlint-lsp/package.json, run
-#   npm install --package-lock-only --ignore-scripts
-# in that directory, then set npmDepsHash to what the build reports.
+# Dependabot bumps package.json and its lockfile; on its branch the
+# renovate-hashes workflow sets npmDepsHash.
 {
   lib,
   buildNpmPackage,
   nodejs,
   makeWrapper,
-  # Defaulted rather than required, so a `callPackage` that does not
-  # know about the helper still works. It is pure Nix, so importing it
-  # here costs nothing.
-  substituteFile ? (import ../lib lib).substituteFile,
+  substituteFile,
 }:
 buildNpmPackage {
   pname = "markdownlint-lsp";
-  # @VERSION https://www.npmjs.com/package/markdownlint-lsp
-  # Bumping this means bumping ./markdownlint-lsp/package.json and its
-  # lockfile too -- JSON takes no comment, so the reminder lives here.
-  version = "0.11.1";
+  version = (lib.importJSON ./markdownlint-lsp/package.json).dependencies.markdownlint-lsp;
 
   # The pin wrapper rather than upstream's source: package.json names
   # the one dependency and package-lock.json pins its closure.
@@ -33,7 +27,7 @@ buildNpmPackage {
 
   nativeBuildInputs = [ makeWrapper ];
 
-  npmDepsHash = "sha256-9GUYqLRmbWR07Md1T5Kr7i7BFgNoVX0pP56Kk3a1CLk=";
+  npmDepsHash = "sha256-y3wZ2SfUJ2I2UkpkKJsp/G7RsOjUt1N6zHZOHJ06iaM=";
 
   # A pure dependency fetch; without this npm looks for a `build` script
   # and fails.

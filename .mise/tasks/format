@@ -1,103 +1,169 @@
-#!/usr/bin/env bash
-#MISE description="Format files with CI's formatters, or Zed's global ones; --stdin PATH formats stdin as PATH"
-#USAGE arg "<path>..." help="Files to rewrite, or --stdin and the one path stdin stands for"
-# Formats files with the flags CI's .github/scripts pass. A language CI
-# does not check gets the formatter Zed is given globally. A file of no
-# listed language passes through unchanged.
+#!/usr/bin/env nu
+#MISE description="Format files as the editors do"
+#USAGE arg "<path>..." help="Files to format, or --stdin and one path"
+# Formats files with the language registry's formatters, from the
+# table in ../formatters.json, which `mise run generate:formatters`
+# writes from the registry and the formatters check holds to it. A file
+# takes the language of the longest of the table's patterns its path
+# matches, else of its whole name, else of its extension, else of the
+# interpreter its shebang names, as ../format-table.nu reads them; the
+# language takes the formatter Zed gives it, or Helix where Zed has no
+# such language. A file of no language with a formatter passes through
+# unchanged, as does one whose formatter this host lacks, such as
+# clang-format-xcode off the Mac, and one the repository's
+# .prettierignore lists, which the editors leave alone as well.
 #
 #   format PATH...        rewrites each PATH that formatting changes
 #   format --stdin PATH   formats stdin as PATH onto stdout (Orca)
-set -euo pipefail
+#
+# The caret marks each external; open, save and cd fail with Nushell's
+# own error; a formatter's output always ends in `complete`; a helper
+# takes the path as an argument, as main holds it.
+# nu-lint-ignore-file: remove_hat_not_builtin, catch_builtin_error_try
+# nu-lint-ignore-file: unhandled_external_error, positional_to_pipeline
 
-# Orca runs its formatter without the login shell's PATH.
-PATH="/etc/profiles/per-user/${USER:-patrick}/bin:${PATH}"
+# nu-lint-ignore: nu_parse_error
+use ../format-table.nu [formatter-for ignored read-table]
 
-usage="usage: format PATH... | format --stdin PATH"
-# The repository of the (first) path, wherever this runs from.
-if [[ ${1-} == --stdin ]]; then first=${2-.}; else first=${1-.}; fi
-root=$(git -C "$(dirname "${first}")" rev-parse --show-toplevel 2>/dev/null || git rev-parse --show-toplevel)
+const USAGE = "usage: format PATH... | format --stdin PATH"
 
-# Prints the path of $1 relative to the repository root, without
-# resolving a symlinked file. The directory need not exist yet.
-relative_path() {
-  local directory
-  if [[ $1 == /* ]]; then
-    directory=$(dirname "$1")
-  else
-    directory="$(pwd -P)/$(dirname "$1")"
-  fi
-  directory=$(cd "${directory}" 2>/dev/null && pwd -P || printf '%s\n' "${directory}")
-  if [[ ${directory} == "${root}" ]]; then
-    printf '%s\n' "$(basename "$1")"
-  else
-    printf '%s\n' "${directory#"${root}"/}/$(basename "$1")"
-  fi
+# The repository of `path`, wherever this runs from.
+def repository-root [path: string]: nothing -> string {
+    let directory = $path | path dirname | default --empty .
+    let found = do { ^git -C $directory rev-parse --show-toplevel } | complete
+    if $found.exit_code == 0 {
+        $found.stdout | str trim --right --char "\n"
+    } else {
+        ^git rev-parse --show-toplevel | str trim --right --char "\n"
+    }
 }
 
-# Prints the formatter for a root-relative path, or none.
-formatter_for() {
-  case $1 in
-    *.nix) echo nixfmt ;;
-    *.sh | *.zsh) echo shfmt ;;
-    *.cjs | *.cts | *.js | *.mjs | *.mts | *.ts) echo oxfmt_default ;;
-    *.ini | *.prefs) echo ini ;;
-    *.jq) echo jq ;;
-    *.md) echo prettier_md ;;
-    *.json | *.jsonc | *.yaml | *.yml) echo oxfmt ;;
-    *.toml) echo tombi ;;
-    *.nu) echo nufmt ;;
-    *.py) echo ruff ;;
-    *.svg | *.xml) echo xmllint ;;
-    *) echo none ;;
-  esac
+# The path of `path` relative to `root`, without resolving a symlinked
+# file. The directory need not exist yet.
+def relative-path [root: string, path: string]: nothing -> string {
+    let parent = $path | path dirname | default --empty .
+    let directory = if ($path | str starts-with /) {
+        $parent
+    } else {
+        $env.PWD | path join $parent
+    }
+    let physical = if ($directory | path exists) {
+        $directory | path expand
+    } else {
+        $directory
+    }
+    let name = $path | path basename
+    let prefix = $"($root)/"
+    if $physical == $root {
+        $name
+    } else if ($physical | str starts-with $prefix) {
+        $"($physical | str substring ($prefix | str length)..)/($name)"
+    } else {
+        $"($physical)/($name)"
+    }
 }
 
-fmt_nixfmt() { nixfmt --filename="$1"; }
-fmt_shfmt() { shfmt --indent 2 --binary-next-line --case-indent --filename "$1"; }
-fmt_oxfmt_default() { oxfmt --stdin-filepath "$1"; }
-fmt_ini() { prettier-ini; }
-fmt_jq() { jqfmt-1nl; }
-fmt_prettier_md() { prettier-md --stdin-filepath "$1"; }
-fmt_oxfmt() { oxfmt -c modules/home/oxc/oxfmtrc.json --stdin-filepath "$1"; }
-fmt_tombi() { tombi format --stdin-filename "$1" -; }
-fmt_nufmt() { nufmt --stdin; }
-fmt_ruff() { ruff format --config ruff.toml --stdin-filename "$1" -; }
-fmt_xmllint() { xmllint --format -; }
-fmt_none() { cat; }
-
-# Formats stdin as the root-relative path $1 onto stdout, from the root,
-# where prettier finds .prettierignore as CI does.
-format_stdin() {
-  "fmt_$(formatter_for "$1")" "$1"
+# The command line that formats the root-relative `path` with
+# `formatter`, or passes it through unchanged without one or where the
+# host lacks the command.
+def command-line [
+    formatter: oneof<record, nothing> # the table's entry, if any
+    path: string # relative to the repository's root
+]: nothing -> list<string> {
+    if $formatter == null or (which $formatter.command | is-empty) {
+        return [cat]
+    }
+    let arguments = $formatter.args
+    | each {|argument| $argument | str replace --all "{path}" $path }
+    [$formatter.command ...$arguments]
 }
 
-if [[ ${1-} == --stdin ]]; then
-  if [[ $# -ne 2 ]]; then
-    echo "${usage}" >&2
-    exit 2
-  fi
-  path=$(relative_path "$2")
-  cd "${root}"
-  format_stdin "${path}"
-  exit
-fi
+# Whether `formatter` said it does not format the file, as oxfmt does
+# one of a type it does not know.
+def declined [
+    formatter: oneof<record, nothing> # the table's entry, if any
+    stderr: string # what the formatter wrote to stderr
+]: nothing -> bool {
+    let message = $formatter.declined?
+    # The message is text rather than a regular expression.
+    # nu-lint-ignore: contains_to_regex_op
+    $message != null and ($stderr | str contains $message)
+}
 
-if [[ $# -eq 0 ]]; then
-  echo "${usage}" >&2
-  exit 2
-fi
+def --wrapped main [
+    ...arguments: string # PATH..., or --stdin and one PATH
+]: nothing -> nothing {
 
-paths=()
-for argument in "$@"; do
-  paths+=("$(relative_path "${argument}")")
-done
-cd "${root}"
+    # Orca runs its formatter without the login shell's PATH.
+    let user = $env.USER? | default patrick
+    $env.PATH = $env.PATH | prepend $"/etc/profiles/per-user/($user)/bin"
 
-formatted=$(mktemp "${TMPDIR:-/tmp}/format.XXXXXX")
-trap 'rm -f "${formatted}"' EXIT
-for path in "${paths[@]}"; do
-  [[ $(formatter_for "${path}") == none ]] && continue
-  # shellcheck disable=SC2094 # The first ${path} only names the file.
-  format_stdin "${path}" <"${path}" >"${formatted}"
-  cmp -s "${formatted}" "${path}" || cat "${formatted}" >"${path}"
-done
+    let stdin = ($arguments | get --optional 0) == "--stdin"
+    if ($stdin and ($arguments | length) != 2) or ($arguments | is-empty) {
+        print --stderr $USAGE
+        exit 2
+    }
+
+    let paths = if $stdin {
+        $arguments | skip 1
+    } else {
+        $arguments
+    }
+    let root = repository-root ($paths | first)
+    let relative = $paths | each {|path| relative-path $root $path }
+
+    let table = read-table
+
+    # From the root, where prettier finds .prettierignore as CI does.
+    cd $root
+    let skipped = ignored ...$relative
+
+    for path in $relative {
+
+        # A directory has no shebang to read, and no language.
+        if not $stdin and ($path | path type) == dir {
+            continue
+        }
+        let original = if $stdin {
+            let read = ^cat | complete
+            if $read.exit_code != 0 {
+                print --stderr --raw --no-newline $read.stderr
+                exit $read.exit_code
+            }
+            $read.stdout
+        } else {
+            open --raw $path
+        }
+        let formatter = if $path in $skipped {
+            null
+        } else {
+            $original | formatter-for $table $path
+        }
+        if $formatter == null and not $stdin {
+            continue
+        }
+        let command = command-line $formatter $path
+        let result = (
+            $original | ^($command | first) ...($command | skip 1) | complete
+        )
+        let declined = declined $formatter $result.stderr
+        if not $declined {
+            print --stderr --raw --no-newline $result.stderr
+            let success = $formatter.successCodes? | default [0]
+            if $result.exit_code not-in $success {
+                exit $result.exit_code
+            }
+        }
+        # An empty result leaves the file as it was rather than empty.
+        let formatted = if $declined or ($result.stdout | is-empty) {
+            $original
+        } else {
+            $result.stdout
+        }
+        if $stdin {
+            print --raw --no-newline $formatted
+        } else if $formatted != $original {
+            $formatted | save --force --raw $path
+        }
+    }
+}

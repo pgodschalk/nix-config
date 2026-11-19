@@ -45,7 +45,8 @@ printf '#!%s\nset -euo pipefail\n%s "$@" | %s "$@"\n' \
 chmod +x "$out/bin/prettier-awk"
 
 makeWrapper @prettier@ "$out/bin/prettier-ini" \
-  --add-flags "--plugin=$out/lib/node_modules/prettier-plugin-ini/src/plugin.js \
+  --add-flags \
+  "--plugin=$out/lib/node_modules/prettier-plugin-ini/src/plugin.js \
   --parser=ini"
 
 makeWrapper @prettier@ "$out/bin/prettier-jinja" \
@@ -57,20 +58,28 @@ makeWrapper @prettier@ "$out/bin/prettier-jinja" \
 # entry file comes from `exports["."]`. The Cucumber language server
 # advertises formatting and then does nothing.
 makeWrapper @prettier@ "$out/bin/prettier-gherkin" \
-  --add-flags "--plugin=$out/lib/node_modules/prettier-plugin-gherkin/dist/index.js \
+  --add-flags \
+  "--plugin=$out/lib/node_modules/prettier-plugin-gherkin/dist/index.js \
   --parser=gherkin"
 
 # Astro, likewise ESM with an `exports` map and no `main`.
 makeWrapper @prettier@ "$out/bin/prettier-astro" \
-  --add-flags "--plugin=$out/lib/node_modules/prettier-plugin-astro/dist/index.js \
+  --add-flags \
+  "--plugin=$out/lib/node_modules/prettier-plugin-astro/dist/index.js \
   --parser=astro"
 
 makeWrapper @prettier@ "$out/bin/prettier-json5" --add-flags "--parser=json5"
 
+# The command-line prettier: prettier.nu behind its launcher, which
+# reads the Astro plugin's path from the environment.
+makeWrapper @prettierLauncher@ "$out/bin/prettier" \
+  --set PRETTIER_WRAPPER_ASTRO_PLUGIN \
+  "$out/lib/node_modules/prettier-plugin-astro/dist/index.js"
+
 # `--prose-wrap=always` is the load-bearing flag: Prettier's default
-# preserves, and oxfmt has no prose-wrap or print-width option at all,
-# so without it a long paragraph is not reflowed. The width matches the
-# Markdown wrap guide in modules/home/darwin/zed.nix.
+# preserves, so without it a long paragraph is not reflowed. The width
+# matches the global wrap guide in modules/home/darwin/zed.nix, which
+# Markdown takes.
 makeWrapper @prettier@ "$out/bin/prettier-md" \
   --add-flags "--parser=markdown --prose-wrap=always --print-width=80"
 

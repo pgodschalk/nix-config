@@ -1,0 +1,10 @@
+{
+  "$schema": "https://www.schemastore.org/package.json",
+  "name": "gh-actions-language-server-pinned",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Lockfile pin for buildNpmPackage; see ../gh-actions-language-server.nix",
+  "dependencies": {
+    "gh-actions-language-server": "0.0.3"
+  }
+}

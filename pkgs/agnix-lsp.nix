@@ -10,13 +10,18 @@
 # short-circuits the extension.
 #
 # x86_64-darwin is absent because upstream publishes no such asset.
-{ lib, callPackage }:
+{
+  lib,
+  doNotTrack,
+  releaseBinary,
+}:
 
 let
-  # @VERSION https://github.com/agent-sh/agnix/releases
-  version = "0.61.0";
+  # renovate: datasource=github-releases depName=agent-sh/agnix
+  version = "0.62.0";
 in
-callPackage ./lib/release-binary.nix { } {
+# DO_NOT_TRACK=1 turns off agnix's telemetry (lib/do-not-track.nix).
+doNotTrack (releaseBinary {
   pname = "agnix-lsp";
   inherit version;
 
@@ -26,31 +31,31 @@ callPackage ./lib/release-binary.nix { } {
     aarch64-darwin = [
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-lsp-aarch64-apple-darwin.tar.gz";
-        hash = "sha256-rl7W7jUe6xECAuNwLhUDXvU1FGyJF0MC0+l6m3sFYeI=";
+        hash = "sha256-+0ZC0YZTFndL/WUWnXouZqEXI6XH+6/TlFKSMyVn/oU=";
       }
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-aarch64-apple-darwin.tar.gz";
-        hash = "sha256-+16jdS/7/ktuGd4iVUAyNx07JA7kBx7DuK9POkBkFR4=";
+        hash = "sha256-3ImpJGX49iRIpuwDVk3Xp+UEVNnEGWAZZBEffDcQjD0=";
       }
     ];
     aarch64-linux = [
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-lsp-aarch64-unknown-linux-gnu.tar.gz";
-        hash = "sha256-IZu206Fq7Xowh2ksFBXFbJf6LP/yZu5GmkzjEfxy2V8=";
+        hash = "sha256-IJCBTRkWxqXMGP0qfVEfptf0Zd32c9H9IP/dZQHIfoA=";
       }
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-aarch64-unknown-linux-gnu.tar.gz";
-        hash = "sha256-Ku41lIUFYGfamRmouPOjV8+5ls8bKz+GQ4DEuKQyF6k=";
+        hash = "sha256-Wdf4s11ZubZRnryQ2ZQdBfKDHomp0h4WKXqKG2xADRM=";
       }
     ];
     x86_64-linux = [
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-lsp-x86_64-unknown-linux-gnu.tar.gz";
-        hash = "sha256-ee5JzLwAme1GNNQ/oQdF25QrprLKjEXLBoJsfe1U0/s=";
+        hash = "sha256-k2OWFTK8qpuELyqnpzZ2LWopCI/ETY6tjUfTxea1SS8=";
       }
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-x86_64-unknown-linux-gnu.tar.gz";
-        hash = "sha256-z8j0xaUdAju8h0L7hPQgsS09SbYhyMz7c4LF9zlErQk=";
+        hash = "sha256-PdN8NQz8IR5QuhdxiJTtLWLwXYgDj9jO8jaqCCpKDnU=";
       }
     ];
   };
@@ -61,11 +66,14 @@ callPackage ./lib/release-binary.nix { } {
   ];
 
   meta = {
-    description = "Linter for agent configuration (skills, hooks, memory, MCP), as a CLI and a language server";
+    description = lib.concatStrings [
+      "Linter for agent configuration (skills, hooks, memory, MCP), "
+      "as a CLI and a language server"
+    ];
     homepage = "https://github.com/agent-sh/agnix";
     license = with lib.licenses; [
       mit
       asl20
     ];
   };
-}
+})

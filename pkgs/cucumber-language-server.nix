@@ -2,25 +2,21 @@
 # Gherkin `.feature` files. Not in nixpkgs.
 #
 # The Zed extension's npm fallback hardcodes a `bin/*.cjs` path that
-# 2.0.0 no longer ships, so `lsp.cucumber.binary` points here instead.
+# 2.0.0 does not ship, so `lsp.cucumber.binary` points here instead.
 #
-# To bump: change the version in cucumber-language-server/package.json,
-# run
-#   npm install --package-lock-only --ignore-scripts
-# in that directory, then set npmDepsHash to what the build reports.
+# Dependabot bumps package.json and its lockfile; on its branch the
+# renovate-hashes workflow sets npmDepsHash.
 {
   lib,
   buildNpmPackage,
   nodejs,
   makeWrapper,
-  substituteFile ? (import ../lib lib).substituteFile,
+  substituteFile,
 }:
 buildNpmPackage {
   pname = "cucumber-language-server";
-  # @VERSION https://www.npmjs.com/package/@cucumber/language-server
-  # Bumping this means bumping ./cucumber-language-server/package.json
-  # and its lockfile too -- JSON takes no comment.
-  version = "2.0.0";
+  version =
+    (lib.importJSON ./cucumber-language-server/package.json).dependencies."@cucumber/language-server";
 
   src = ./cucumber-language-server;
 

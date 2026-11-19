@@ -16,7 +16,7 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "cssmodules-language-server";
-  # @VERSION https://github.com/antonk52/cssmodules-language-server/releases
+  # renovate: datasource=github-releases depName=antonk52/cssmodules-language-server
   version = "1.5.2";
 
   src = fetchFromGitHub {

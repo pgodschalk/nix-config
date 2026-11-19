@@ -1,0 +1,29 @@
+#!/usr/bin/env nu
+#MISE description="Write the format task's table from the registry"
+# Writes ../../formatters.json, the format task's table, from the
+# language registry of the macOS configuration, formatted as the format
+# task formats JSON. The stubs of the two private inputs stand in for
+# them, since the table depends on neither.
+#
+# cd, save and mv fail with Nushell's own error.
+# nu-lint-ignore-file: catch_builtin_error_try
+
+const ROOT = path self ../../..
+const TABLE = ".mise/formatters.json"
+const SYSTEM = ".#darwinConfigurations.Patricks-MacBook-Pro"
+const HOME = $"($SYSTEM).config.home-manager.users.patrick"
+
+def main []: nothing -> nothing {
+    cd $ROOT
+    let table = (
+        nix eval --json
+        --override-input work path:./stubs/work
+        --override-input dracula-pro path:./stubs/dracula-pro
+        $"($HOME).my.formatTask.table"
+    )
+    # The format task reads the table it is rewriting, so the new one is
+    # written beside it first.
+    let written = $"($TABLE).new"
+    $table | .mise/tasks/format --stdin $TABLE | save --force --raw $written
+    mv --force $written $TABLE
+}

@@ -1,25 +1,25 @@
-# djls, the Django language server. Not in nixpkgs, and PyPI ships it
-# as a Rust binary inside a wheel with no Python in it, so the wheel
-# is unpacked as a release binary rather than installed as a package.
-{ lib, callPackage }:
+# djls, the Django language server. Not in nixpkgs, and PyPI ships it as
+# a Rust binary inside a wheel with no Python in it, so the wheel is
+# unpacked as a release binary rather than installed as a package.
+{ lib, releaseBinary }:
 
 let
-  # @VERSION https://pypi.org/project/django-language-server/#history
+  # renovate: datasource=pypi depName=django-language-server
   version = "6.1.1";
 in
-callPackage ./lib/release-binary.nix { } {
+releaseBinary {
   pname = "django-language-server";
   inherit version;
 
   # The binary is `djls`, not the package name: the wheel ships
-  # `…data/scripts/djls` and the Zed extension looks for exactly
-  # that, so any other name leaves this copy unused.
+  # `…data/scripts/djls` and the Zed extension looks for exactly that,
+  # so any other name leaves this copy unused.
   binaries = [ "djls" ];
 
   # PyPI's name-based path, which redirects to the file itself, so a
   # bump changes only `version` and the hashes. x86_64-darwin is left
-  # out because nixpkgs does not support it, and the musl wheels
-  # because NixOS is glibc.
+  # out because nixpkgs does not support it, and the musl wheels because
+  # NixOS is glibc.
   assets = {
     aarch64-darwin = {
       url = "https://files.pythonhosted.org/packages/py3/d/django-language-server/django_language_server-${version}-py3-none-macosx_11_0_arm64.whl";

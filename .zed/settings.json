@@ -1,5 +1,28 @@
 {
-  "file_types": {
-    "ini": ["**/*.prefs"]
+  "context_servers": {
+    "nixos": {
+      "command": "nix",
+      "args": ["run", "--inputs-from", ".", "nixpkgs#mcp-nixos"]
+    }
+  },
+  "lsp": {
+    "lemminx": {
+      "settings": {
+        "xml": {
+          "validation": {
+            "filters": [
+              {
+                "pattern": "**/android-studio/tests/*/*/options/*.xml",
+                "noGrammar": "ignore"
+              },
+              {
+                "pattern": "**/themes/ulysses/Theme.xml*",
+                "noGrammar": "ignore"
+              }
+            ]
+          }
+        }
+      }
+    }
   }
 }

@@ -13,7 +13,7 @@
 
 buildGoModule (finalAttrs: {
   pname = "pgfmt";
-  # @VERSION https://github.com/middle-management/pgfmt/releases
+  # renovate: datasource=github-releases depName=middle-management/pgfmt
   version = "0.4.0";
 
   src = fetchFromGitHub {

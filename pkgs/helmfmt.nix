@@ -14,7 +14,7 @@
 
 buildGoModule (finalAttrs: {
   pname = "helmfmt";
-  # @VERSION https://github.com/digitalstudium/helmfmt/releases
+  # renovate: datasource=github-releases depName=digitalstudium/helmfmt
   version = "0.7.0";
 
   src = fetchFromGitHub {

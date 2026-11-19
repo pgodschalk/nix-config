@@ -1,4 +1,5 @@
 # shellcheck shell=bash
+
 # The server imports `@sarvagnan/jsonl-core` by package name, so both
 # sit in one node_modules for Node's resolution to find.
 #

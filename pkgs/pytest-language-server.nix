@@ -1,20 +1,20 @@
 # The pytest language server. Not in nixpkgs, and PyPI ships it as a
 # Rust binary inside a wheel with no Python in it, so the wheel is
 # unpacked as a release binary rather than installed as a package.
-{ lib, callPackage }:
+{ lib, releaseBinary }:
 
 let
-  # @VERSION https://pypi.org/project/pytest-language-server/#history
+  # renovate: datasource=pypi depName=pytest-language-server
   version = "0.26.1";
 in
-callPackage ./lib/release-binary.nix { } {
+releaseBinary {
   pname = "pytest-language-server";
   inherit version;
 
   # PyPI's name-based path, which redirects to the file itself, so a
   # bump changes only `version` and the hashes. x86_64-darwin is left
-  # out because nixpkgs does not support it, and the musl wheels
-  # because NixOS is glibc.
+  # out because nixpkgs does not support it, and the musl wheels because
+  # NixOS is glibc.
   assets = {
     aarch64-darwin = {
       url = "https://files.pythonhosted.org/packages/py3/p/pytest-language-server/pytest_language_server-${version}-py3-none-macosx_11_0_arm64.whl";

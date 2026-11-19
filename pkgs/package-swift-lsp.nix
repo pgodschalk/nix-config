@@ -10,23 +10,23 @@
 #
 # It reaches github.com, raw.githubusercontent.com and
 # swiftpackageindex.com, with no token setting, so GitHub is queried
-# unauthenticated at 60 requests an hour and the symptom of hitting
-# that is completions going quiet rather than an error.
+# unauthenticated at 60 requests an hour and the symptom of hitting that
+# is completions going quiet rather than an error.
 #
 # x86_64-darwin is skipped, since Rosetta is ruled out.
 {
   lib,
   stdenv,
-  callPackage,
   curl,
   sqlite,
+  releaseBinary,
 }:
 
 let
-  # @VERSION https://github.com/kattouf/package-swift-lsp/releases
+  # renovate: datasource=github-releases depName=kattouf/package-swift-lsp
   version = "1.6.1";
 in
-callPackage ./lib/release-binary.nix { } {
+releaseBinary {
   pname = "package-swift-lsp";
   inherit version;
 

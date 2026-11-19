@@ -5,28 +5,28 @@
 #
 # The repository is `lmn451/css-lsp-rust`, which is the name of neither
 # the extension nor the binary.
-{ lib, callPackage }:
+{ lib, releaseBinary }:
 
 let
-  # @VERSION https://github.com/lmn451/css-lsp-rust/releases
-  version = "0.3.8";
+  # renovate: datasource=github-releases depName=lmn451/css-lsp-rust
+  version = "0.3.9";
 in
-callPackage ./lib/release-binary.nix { } {
+releaseBinary {
   pname = "css-variable-lsp";
   inherit version;
 
   assets = {
     aarch64-darwin = {
       url = "https://github.com/lmn451/css-lsp-rust/releases/download/v${version}/css-variable-lsp-macos-aarch64.tar.gz";
-      hash = "sha256-D/o8RoWq+3qI/sAI/6Wvj4r8H08i6kzAkniDUS5famc=";
+      hash = "sha256-oSRXUOLSOPllgg6QDurTI4h83t8gVsgBYBhkz9n/ZOg=";
     };
     aarch64-linux = {
       url = "https://github.com/lmn451/css-lsp-rust/releases/download/v${version}/css-variable-lsp-linux-aarch64.tar.gz";
-      hash = "sha256-vH2goLJYhieA8h0o9tMnO+CRC3iVSoJS3TKNr6yZje8=";
+      hash = "sha256-zf2mUn6rWUNa4YnKpPymjDCMBn1whkazCbhmKQoi0u8=";
     };
     x86_64-linux = {
       url = "https://github.com/lmn451/css-lsp-rust/releases/download/v${version}/css-variable-lsp-linux-x86_64.tar.gz";
-      hash = "sha256-GH6Y/tpNt4+vXX7bWMaVn0gF3sfLbu61YOzSR/6iZFE=";
+      hash = "sha256-B4ve3BhTPCyuCkpJKrAuOzj2HhFRuAVprSwKNe+dJ7M=";
     };
   };
 

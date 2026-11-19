@@ -1,107 +1,196 @@
 {
   config,
+  dracula,
+  inputs,
   lib,
   pkgs,
-  substituteFile,
   ...
 }:
 let
-  jdtlsSettings = pkgs.callPackage ../../pkgs/jdtls-settings.nix { };
+  toml = pkgs.formats.toml { };
 
-  extras = config.my.theme.dracula.extras;
-  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
-
-  # `builtins.getFlake` will not take /etc/nix-darwin, which is a
-  # symlink, so the real checkout is named.
-  flake = ''(builtins.getFlake "${config.home.homeDirectory}/Developer/github.com/pgodschalk/nix-config")'';
-  # The inside of a TOML basic string: JSON escapes it the same way,
-  # and the template supplies the quotes.
-  tomlString = s: lib.removePrefix "\"" (lib.removeSuffix "\"" (builtins.toJSON s));
-  host = "${flake}.darwinConfigurations.Patricks-MacBook-Pro";
-  linuxHome = ''${flake}.homeConfigurations."${config.home.username}@linux"'';
-  systemKind = if isDarwin then "nix-darwin" else "nixos";
-  nixd = config.my.nixd.settings;
-
-  astroTsdk = pkgs.callPackage ../../pkgs/astro-tsdk.nix { };
-
-  mkConfig = theme: substituteFile ./helix/config.toml { inherit theme; };
-in
-{
-  options.my.nixd.settings = lib.mkOption {
-    inherit (pkgs.formats.json { }) type;
-    readOnly = true;
-    default = {
-      nixpkgs.expr = "import ${flake}.inputs.nixpkgs { }";
-      options = {
-        # Linux has a standalone home configuration and no system
-        # one, so its system entry is empty.
-        ${systemKind}.expr = if isDarwin then "${host}.options" else "{ }";
-        home-manager.expr =
-          if isDarwin then
-            "${host}.options.home-manager.users.type.getSubOptions [ ]"
-          else
-            "${linuxHome}.options";
+  mkConfig =
+    theme:
+    toml.generate "helix-config-${theme}.toml" {
+      inherit theme;
+      editor = {
+        # The off-by-one against Zed's `wrap_guides = [72, 80]` is
+        # deliberate: Zed counts characters and draws the guide after
+        # the 80th, where Helix highlights the numbered column itself.
+        # Helix's own bundled git-commit config pairs `text-width = 72`
+        # with `rulers = [51, 73]`.
+        rulers = [
+          73
+          81
+        ];
+        # Helix has no per-language form of this, so it also trims
+        # the files Zed exempts: AppleScript, logs, CSV and TSV,
+        # .strings, Xcode projects and diffs.
+        trim-trailing-whitespace = true;
+        # Global rather than per-language, which Helix has no form for,
+        # so it applies to any server configured to send them.
+        lsp.display-inlay-hints = true;
       };
     };
-    description = "nixd's settings for this machine: the expressions it evaluates for nixpkgs and for the system and home-manager options, as plain strings. Helix, Zed and the LSP plugin send them.";
+
+  # The registry's languages and servers as Helix's languages.toml.
+  serverRef =
+    ref:
+    if lib.isString ref then
+      ref
+    else
+      {
+        inherit (ref) name;
+      }
+      // lib.optionalAttrs (ref.exceptFeatures != [ ]) { except-features = ref.exceptFeatures; };
+
+  builtinNames = lib.genAttrs (map (lang: lang.name) config.my.helix.builtinLanguages.language) (
+    _: true
+  );
+
+  languageTable =
+    name: lang:
+    let
+      inherit (lang) formatter indent;
+      args = lib.toFunction formatter.args "%{buffer_name}";
+      table =
+        lib.filterAttrs (_: value: value != null) {
+          file-types = lang.fileTypes;
+          comment-token = lang.commentToken;
+          indent =
+            if indent == null then
+              null
+            else
+              {
+                tab-width = indent.width;
+                unit = if indent.tabs then "\t" else lib.strings.replicate indent.width " ";
+              };
+          language-servers = if lang.servers == null then null else map serverRef lang.servers;
+          formatter =
+            if formatter == null then
+              null
+            else
+              { inherit (formatter) command; } // lib.optionalAttrs (args != [ ]) { inherit args; };
+          rulers = if lang.guides == null then null else map (column: column + 1) lang.guides;
+          inherit (lang) roots;
+        }
+        // removeAttrs lang.helix [
+          "enable"
+          "queries"
+        ];
+      # Helix formats on saving per language, where Zed does
+      # editor-wide; a language Helix lacks and the registry gives no
+      # table is not defined by a switch alone.
+      withAutoFormat =
+        if table != { } || builtinNames ? ${name} then
+          { auto-format = lang.formatOnSave; } // table
+        else
+          table;
+    in
+    lib.optional (lang.helix.enable && withAutoFormat != { }) ({ inherit name; } // withAutoFormat);
+
+  serverTable =
+    _: server:
+    let
+      inherit (server) initializationOptions;
+      settings =
+        if initializationOptions == null then
+          server.config
+        else
+          lib.recursiveUpdate (lib.defaultTo { } server.config) initializationOptions;
+    in
+    lib.optionalAttrs server.helix.enable (
+      lib.optionalAttrs (!server.helix.builtin) (
+        lib.filterAttrs (_: value: value != [ ]) { inherit (server) command args; }
+      )
+      // lib.optionalAttrs (settings != null) { config = settings; }
+      // removeAttrs server.helix [
+        "builtin"
+        "enable"
+      ]
+    );
+
+  languages = {
+    language = lib.concatLists (lib.mapAttrsToList languageTable config.my.languages);
+    language-server = lib.filterAttrs (_: table: table != { }) (
+      lib.mapAttrs serverTable config.my.languageServers
+    );
   };
 
-  config = {
-    home.packages = [ pkgs.helix ];
+  # Helix loads a language's queries from its runtime directory by the
+  # language's name.
+  queries = lib.concatMapAttrs (
+    name: lang:
+    lib.mapAttrs' (
+      query: value:
+      lib.nameValuePair "helix/runtime/queries/${name}/${query}.scm" (
+        if lib.isString value then { text = value; } else { source = value; }
+      )
+    ) lang.helix.queries
+  ) config.my.languages;
 
-    # This overrides a value already set: nix-darwin's
-    # `environment.variables.EDITOR` is nano, exported from
-    # set-environment and picked up by /etc/zshenv, and home-manager's
-    # session variables are read afterwards.
-    #
-    # The absolute store path rather than a bare `hx`, because $EDITOR
-    # is consumed by processes that may not have the user profile on
-    # PATH. VISUAL is left unset so tools fall through to this.
-    home.sessionVariables.EDITOR = lib.getExe pkgs.helix;
+  # No `bg` on ui.background, in both Variants, so the terminal's
+  # translucent background shows through.
+  translucentBackground."ui.background".fg = "foreground";
 
-    my.launchd.shellOnlyVariables = [ "EDITOR" ];
+  # The bundled `dracula`, with that one change.
+  draculaTheme = toml.generate "dracula-translucent.toml" (
+    { inherits = "dracula"; } // translucentBackground
+  );
 
-    xdg.configFile = {
-      # Out-of-store symlinks, so editing a theme in the working copy
-      # takes effect in the next `hx` without a rebuild.
-      "helix/themes/dracula-pro.toml" = lib.mkIf (extras != null) {
-        source = config.lib.file.mkOutOfStoreSymlink "${extras}/src/helix/dracula-pro.toml";
-      };
-      "helix/themes/alucard.toml" = lib.mkIf (extras != null) {
-        source = config.lib.file.mkOutOfStoreSymlink "${extras}/src/helix/alucard.toml";
-      };
+  # The same file swapped. Its palette's off-spec entries take the same
+  # blend of Alucard's role into Alucard's background.
+  alucardTheme =
+    let
+      swapped = fromTOML (
+        dracula.toAlucard {
+          overrides = {
+            # darker, the statusline: ui.dark at 70%.
+            "#222430" = "#DCDACD";
+            # cursorline: ui.light at 47%.
+            "#2D303E" = "#F0EDDE";
+            # selection: selection at 50%.
+            "#363848" = "#E7E5E5";
+            # indent: foreground at 24%.
+            "#56596A" = "#C9C6BA";
+            # whitespace: comment at 84%.
+            "#586693" = "#847E65";
+            # grey, the matching bracket: foreground at 30%.
+            "#666771" = "#BBB9AD";
+          };
+        } (builtins.readFile "${inputs.helix}/runtime/themes/dracula.toml")
+      );
+    in
+    assert lib.assertMsg (
+      swapped."ui.background" ? bg
+    ) "helix.nix: dracula's ui.background no longer sets bg";
+    toml.generate "alucard.toml" (swapped // translucentBackground);
+in
+{
+  home.packages = [ pkgs.helix ];
 
-      "helix/languages.toml".source = pkgs.replaceVars ./helix/languages.toml {
-        nixpkgsExpr = tomlString nixd.nixpkgs.expr;
-        systemOptions = tomlString nixd.options.${systemKind}.expr;
-        homeManagerOptions = tomlString nixd.options.home-manager.expr;
-        inherit systemKind jdtlsSettings astroTsdk;
-        oxfmtConfig = ./oxc/oxfmtrc.json;
-        # The Xcode wrappers exist only on macOS.
-        clangFormat = if isDarwin then "clang-format-xcode" else "clang-format";
-        swiftFormat = if isDarwin then "swift-format-xcode" else "swift-format";
-        terraform = pkgs.terraform;
-        mbxCargo = (pkgs.callPackage ../../pkgs/mbx.nix { }).cargoShim;
-        golangciLintLangserver = "${pkgs.golangci-lint-langserver}/bin/golangci-lint-langserver";
-        # pkgs/path-server.nix fetches the macOS binary only.
-        pathServer =
-          if isDarwin then
-            "${pkgs.callPackage ../../pkgs/path-server.nix { }}/bin/path-server"
-          else
-            "path-server";
-      };
+  # This overrides a value already set: nix-darwin's
+  # `environment.variables.EDITOR` is nano, exported from
+  # set-environment and picked up by /etc/zshenv, and home-manager's
+  # session variables are read afterwards.
+  #
+  # The absolute store path rather than a bare `hx`, because $EDITOR
+  # is consumed by processes that may not have the user profile on
+  # PATH. VISUAL is left unset so tools fall through to this.
+  home.sessionVariables.EDITOR = lib.getExe pkgs.helix;
 
-      # config.toml itself is a symlink
-      # modules/home/darwin/appearance.nix owns, so it is not
-      # declared here -- home-manager and the watcher must not both
-      # claim one path.
-      "helix/config-dark.toml".text = mkConfig "dracula-pro";
-      "helix/config-light.toml".text = mkConfig "alucard";
-    }
-    # Elsewhere there is no appearance to follow, so config.toml is a
-    # plain file rather than a symlink.
-    // lib.optionalAttrs (!isDarwin) {
-      "helix/config.toml".text = mkConfig "dracula-pro";
-    };
+  my.environment.shellOnlyVariables = [ "EDITOR" ];
+
+  xdg.configFile = queries // {
+    "helix/themes/dracula-translucent.toml".source = draculaTheme;
+    "helix/themes/alucard.toml".source = alucardTheme;
+
+    "helix/languages.toml".source = toml.generate "languages.toml" languages;
+
+    # config.toml itself is a symlink the Appearance switch
+    # (modules/home/appearance.nix) owns, so it is not declared here:
+    # home-manager and the switch must not both claim one path.
+    "helix/config-dark.toml".source = mkConfig "dracula-translucent";
+    "helix/config-light.toml".source = mkConfig "alucard";
   };
 }

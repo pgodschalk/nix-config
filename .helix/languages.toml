@@ -1,0 +1,10 @@
+# Replaces the user configuration's lemminx `config` table rather than
+# merging into it. Android Studio's test fixtures and Ulysses themes
+# have no DTD or schema to bind.
+[[language-server.lemminx.config.xml.validation.filters]]
+pattern = "**/android-studio/tests/*/*/options/*.xml"
+noGrammar = "ignore"
+
+[[language-server.lemminx.config.xml.validation.filters]]
+pattern = "**/themes/ulysses/Theme.xml*"
+noGrammar = "ignore"

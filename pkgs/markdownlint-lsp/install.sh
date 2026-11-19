@@ -1,7 +1,8 @@
 # shellcheck shell=bash
-# `npm install` would put the tree under lib/node_modules/<pname>,
-# which is not where the server lives -- the entry point is the
-# dependency's own lib/index.mjs. `--stdio` is mandatory.
+
+# `npm install` would put the tree under lib/node_modules/<pname>, which
+# is not where the server lives -- the entry point is the dependency's
+# own lib/index.mjs. `--stdio` is mandatory.
 #
 # `$out` is the build's output path, set by Nix.
 # shellcheck disable=SC2154
