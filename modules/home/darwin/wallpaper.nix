@@ -13,15 +13,18 @@ let
   # `variant.solar` altitude/azimuth pair.
   #
   # Method from
-  # https://gist.github.com/pdfux/5659724021e584313c00b843312e909d,
-  # as one jq pass rather than the gist's sequential plutil calls.
+  # https://gist.github.com/pdfux/5659724021e584313c00b843312e909d, as
+  # one jq pass rather than the gist's sequential plutil calls.
   goldenGateId = "67512508-D33E-4CBC-8A9E-BE55CEE35C4C";
 
-  systemCatalog = "/System/Library/ExtensionKit/Extensions/WallpaperAerialsExtension.appex/Contents/Resources/entries.json";
+  systemCatalog =
+    "/System/Library/ExtensionKit/Extensions/WallpaperAerialsExtension.appex"
+    + "/Contents/Resources/entries.json";
 
   # Where macOS keeps it, not an XDG directory: the preference below
   # names it, and that is the only link between the two.
-  customDir = "${config.home.homeDirectory}/Library/Application Support/com.apple.wallpaper/aerials/custom";
+  customDir =
+    config.home.homeDirectory + "/Library/Application Support/com.apple.wallpaper/aerials/custom";
   catalog = "${customDir}/entries.json";
 
   # Golden Gate has no separate Morning video, so Sunset stands in for

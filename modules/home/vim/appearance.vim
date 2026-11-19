@@ -1,27 +1,31 @@
-" Dracula Pro / Alucard for Vim, following the macOS appearance.
+" Dracula / Alucard for Vim, following the Appearance state.
 "
-" The colourschemes themselves are upstream, in dracula-pro/themes/vim:
-" `dracula-pro` is the dark one and `dracula-pro-alucard` the light
-" one. This file is only the glue that picks between them, which
-" upstream does not do.
+" The colourschemes themselves are upstream's: `@darkScheme@` is the
+" dark one and `@lightScheme@` the light one. This file is only the glue
+" that picks between them, which upstream does not do.
 
-" Sourced files inherit the caller's 'cpoptions', and a 'compatible'
-" vim has line continuation and <> notation switched off -- which
-" fails at parse time with a misleading E10, not where the mistake
-" looks like it is. Every vim runtime file opens this way for that
-" reason.
+" Sourced files inherit the caller's 'cpoptions', and a 'compatible' vim
+" has line continuation and <> notation switched off -- which fails at
+" parse time with a misleading E10, not where the mistake looks like it
+" is. Every vim runtime file opens this way for that reason.
 let s:save_cpo = &cpoptions
 set cpoptions&vim
 
-" How often to re-check the appearance. A check is cheap enough to be
-" frequent.
+" How often to re-read the state. A read is cheap enough to be frequent.
 let s:INTERVAL = 2000
 
+" The Appearance state: `light` or `dark`, where anything else, a
+" missing file included, means dark.
+let s:STATE = '@stateFile@'
+
 function! s:Ask() abort
-  " macOS leaves AppleInterfaceStyle unset in Light Mode, so the exit
-  " status is the signal rather than the output.
-  call system('defaults read -g AppleInterfaceStyle')
-  return v:shell_error == 0 ? 'dark' : 'light'
+  if filereadable(s:STATE)
+    let l:lines = readfile(s:STATE, '', 1)
+    if !empty(l:lines) && trim(l:lines[0]) ==# 'light'
+      return 'light'
+    endif
+  endif
+  return 'dark'
 endfunction
 
 function! s:ForceBackground(bg) abort
@@ -60,24 +64,24 @@ let s:TRANSPARENT_GROUPS = [
       \ ]
 
 function! s:ClearBackgrounds() abort
-  if !get(g:, 'dracula_pro_transparent', 1)
+  if !get(g:, 'dracula_transparent', 1)
     return
   endif
   for l:group in s:TRANSPARENT_GROUPS
     if hlexists(l:group)
-      " Naming only the background leaves every other attribute alone
-      " -- :highlight is additive unless told to clear.
+      " Naming only the background leaves every other attribute alone --
+      " :highlight is additive unless told to clear.
       execute 'highlight' l:group 'ctermbg=NONE guibg=NONE'
     endif
   endfor
 endfunction
 
 function! s:Set(want) abort
-  let g:dracula_pro_variant = a:want
+  let g:dracula_variant = a:want
   if a:want ==# 'light'
-    colorscheme dracula-pro-alucard
+    colorscheme @lightScheme@
   else
-    colorscheme dracula-pro
+    colorscheme @darkScheme@
   endif
   call s:ForceBackground(a:want)
   " Last, because both :colorscheme and a 'background' change rebuild
@@ -85,18 +89,11 @@ function! s:Set(want) abort
   call s:ClearBackgrounds()
 endfunction
 
-function! DraculaProApply(ask) abort
-  " a:ask -- 0 trusts $APPEARANCE if it is set, 1 always asks macOS.
-  " Startup trusts it; anything later cannot, because a process's
-  " environment does not change while it runs.
-  if !a:ask && !empty($APPEARANCE)
-    let l:want = $APPEARANCE
-  else
-    let l:want = s:Ask()
-  endif
+function! DraculaApply() abort
+  let l:want = s:Ask()
   " Reapply when the variant differs, and also when the colour scheme
   " has gone missing underneath us -- see s:Poll for how that happens.
-  if l:want ==# get(g:, 'dracula_pro_variant', '') && exists('g:colors_name')
+  if l:want ==# get(g:, 'dracula_variant', '') && exists('g:colors_name')
     return
   endif
   call s:Set(l:want)
@@ -112,17 +109,17 @@ function! s:Poll(...) abort
   " some launches and not others. So treat it purely as damage to
   " repair, and repair it from 'background' rather than waiting for the
   " check below, since that is both instant and free.
-  if exists('g:dracula_pro_variant') && !exists('g:colors_name')
+  if exists('g:dracula_variant') && !exists('g:colors_name')
     call s:Set(&background)
   endif
 
   " The authoritative check. Polling is the only option left: vim 9.1
   " does not understand the terminal's in-band push notification (DEC
   " mode 2031, which Ghostty does emit -- `CSI ? 997 ; 1 n` dark,
-  " `; 2 n` light), and teaching it that sequence means binding it as
-  " a raw key, which drops stray bytes into a buffer in any mode the
+  " `; 2 n` light), and teaching it that sequence means binding it as a
+  " raw key, which drops stray bytes into a buffer in any mode the
   " mapping misses. Not worth that for a colour scheme.
-  call DraculaProApply(1)
+  call DraculaApply()
 endfunction
 
 " The palettes are 24-bit; without this vim quantises them to 256
@@ -131,20 +128,21 @@ if has('termguicolors')
   set termguicolors
 endif
 
-call DraculaProApply(0)
+call DraculaApply()
 
 " FocusGained catches coming back to the terminal after switching
 " appearance elsewhere. It needs 'nocompatible': vim does not enable
 " focus reporting in compatible mode, and `vim -u <file>` leaves
 " compatible on -- so a test invoked that way shows no focus events
 " while real use works fine.
-augroup DraculaProAppearance
+augroup DraculaAppearance
   autocmd!
-  autocmd FocusGained * call DraculaProApply(1)
+  autocmd FocusGained * call DraculaApply()
 augroup END
 
-" ...and the poll, for the appearance flipping while vim itself is
-" focused, which is what the automatic sunset switch does.
+" ...and the poll, for the state changing while vim itself is focused,
+" which is what the automatic sunset switch does, and what a remote sees
+" whenever its state follows the Mac.
 if has('timers') && !exists('s:timer')
   let s:timer = timer_start(s:INTERVAL, function('s:Poll'), {'repeat': -1})
 endif

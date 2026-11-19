@@ -1,103 +1,71 @@
 {
   config,
   lib,
+  localPkgs,
   pkgs,
-  substituteFile,
   ...
 }:
 let
-  inherit (config.my.theme.dracula) extras pro;
+  cfg = config.my.appearance;
 
-  # The exceptions: tools that can follow neither the appearance nor an
-  # environment variable, so a symlink has to move underneath them.
-  # Anything that can use a variable is handled far more cheaply by the
-  # nushell theme hook.
-  links = [
-    {
-      path = "${config.xdg.configHome}/helix/config.toml";
-      dark = "${config.xdg.configHome}/helix/config-dark.toml";
-      light = "${config.xdg.configHome}/helix/config-light.toml";
-    }
-  ]
-  ++ lib.optionals (extras != null) [
-    {
-      # glab takes the glamour style from its own config key and ignores
-      # GLAMOUR_STYLE, so that key names a stable path and the path
-      # moves.
-      path = "${config.xdg.configHome}/glamour/style.json";
-      dark = "${extras}/src/glamour/dracula-pro.json";
-      light = "${extras}/src/glamour/alucard.json";
-    }
-    {
-      # tlrc has no environment variable for either the palette or the
-      # config path; `--config <FILE>` is the only override.
-      path = "${config.xdg.configHome}/tlrc/config.toml";
-      dark = "${extras}/src/tlrc/dracula-pro.toml";
-      light = "${extras}/src/tlrc/alucard.toml";
-    }
-  ]
-  ++ lib.optionals (pro != null) [
-    {
-      # aichat takes its theme from a file named for the mode, and
-      # chooses which by a config key with no environment override, so
-      # the config stays on "dark" and the file moves underneath it.
-      path = "${config.xdg.configHome}/aichat/dark.tmTheme";
-      dark = "${pro}/themes/sublime/dracula-pro.tmTheme";
-      light = "${pro}/themes/sublime/dracula-pro-alucard.tmTheme";
-    }
-  ];
+  inherit (localPkgs) nuLauncher;
 
-  applyOne =
-    l:
-    substituteFile ./appearance/apply-link.sh {
-      light = lib.escapeShellArg l.light;
-      dark = lib.escapeShellArg l.dark;
-      path = lib.escapeShellArg l.path;
-      dir = lib.escapeShellArg (dirOf l.path);
-    };
-
-  # Claude Code is a JSON key rather than a file, so it cannot join
-  # `links` above. Its `-ansi` presets hand every colour to the
-  # terminal's palette, which is wrong anywhere but Ghostty, and `auto`
-  # picks among the built-in literal palettes rather than the custom
-  # themes modules/home/claude-code.nix links.
-  applyClaudeTheme = substituteFile ./appearance/apply-claude-theme.sh {
-    settings = lib.escapeShellArg "${config.xdg.configHome}/claude-code/settings.json";
-    jq = lib.getExe pkgs.jq;
-    getTheme = "${./appearance/get-theme.jq}";
-    setTheme = "${./appearance/set-theme.jq}";
+  watch = nuLauncher {
+    name = "appearance-watch";
+    script = ./appearance/watch.nu;
+    runtimeInputs = [ cfg.set ];
   };
 
-  switchScript = pkgs.writeShellScript "appearance-apply" (
-    substituteFile ./appearance/switch.sh {
-      inherit applyClaudeTheme;
-      applyLinks = lib.concatMapStrings applyOne links;
-    }
-  );
-
-  # Polling, because the appearance change is a distributed notification
-  # that no shell tool can wait on and it writes nothing to disk:
-  # cfprefsd keeps the value in memory, which also rules out launchd's
-  # WatchPaths.
-  watchScript = pkgs.writeShellScript "appearance-watch" (
-    substituteFile ./appearance/watch.sh { switchScript = "${switchScript}"; }
-  );
+  stream = nuLauncher {
+    name = "appearance-stream";
+    script = ./appearance/stream.nu;
+    # cat, which the stream needs to notice a client that has gone.
+    runtimeInputs = [ pkgs.coreutils ];
+    runtimeEnv = {
+      STATE_FILE = cfg.stateFile;
+      HEARTBEAT = "30";
+    };
+  };
 in
 {
-  launchd.agents.appearance = {
-    enable = true;
-    config = {
-      ProgramArguments = [ "${watchScript}" ];
-      RunAtLoad = true;
-      KeepAlive = true;
-      StandardErrorPath = "${config.xdg.cacheHome}/appearance-watch.log";
-    };
+  # Read by modules/home/darwin/ssh.nix, which forwards it to each
+  # remote.
+  options.my.appearance.streamPort = lib.mkOption {
+    type = lib.types.port;
+    readOnly = true;
+    default = 7301;
+    description = lib.concatStrings [
+      "The loopback port on which this Mac serves its Appearance state, "
+      "one line per change."
+    ];
   };
 
-  # The agent only starts at login, so without this the symlinks would
-  # be missing between a switch and the next login -- and a missing
-  # config is a silently unthemed tool rather than an error.
-  home.activation.appearanceApply = lib.hm.dag.entryAfter [ "linkGeneration" ] (
-    substituteFile ./appearance/apply.sh { switchScript = "${switchScript}"; }
-  );
+  config = {
+    launchd.agents = {
+      appearance = {
+        enable = true;
+        config = {
+          ProgramArguments = [ (lib.getExe watch) ];
+          RunAtLoad = true;
+          KeepAlive = true;
+          StandardErrorPath = "${config.xdg.cacheHome}/appearance-watch.log";
+        };
+      };
+
+      appearance-stream = {
+        enable = true;
+        config = {
+          ProgramArguments = [
+            (lib.getExe pkgs.socat)
+            "TCP-LISTEN:${toString cfg.streamPort},bind=127.0.0.1,reuseaddr,fork"
+            "EXEC:${lib.getExe stream}"
+          ];
+          RunAtLoad = true;
+          KeepAlive = true;
+          ProcessType = "Background";
+          StandardErrorPath = "${config.xdg.cacheHome}/appearance-stream.log";
+        };
+      };
+    };
+  };
 }

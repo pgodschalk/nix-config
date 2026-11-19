@@ -18,11 +18,13 @@ else
     if ! cmp -s "$wpTmp" "$wpDest" 2>/dev/null; then
       run mkdir -p @customDir@
       run cp "$wpTmp" "$wpDest"
-      run /usr/bin/killall WallpaperAgent WallpaperAerialsExtension 2>/dev/null || true
+      run /usr/bin/killall WallpaperAgent WallpaperAerialsExtension \
+        2>/dev/null || true
     fi
   else
-    # Apple changed the catalog's shape; leave whatever is there alone
-    # rather than writing something the wallpaper engine cannot parse.
+    # A catalog of a shape the filter does not know; leave whatever is
+    # there alone rather than writing something the wallpaper engine
+    # cannot parse.
     printf >&2 'warning: could not build the Golden Gate solar wallpaper\n'
     printf >&2 'catalog; leaving it unchanged\n'
   fi

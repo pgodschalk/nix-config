@@ -18,8 +18,8 @@ import sys
 
 # pyobjc populates these namespaces at import time through
 # `objc.loadBundle`, so no static checker can see their members.
-from AppKit import NSFont  # ty: ignore[unresolved-import]
-from Foundation import NSKeyedArchiver  # ty: ignore[unresolved-import]
+from AppKit import NSFont  # ty: ignore[import-not-found]
+from Foundation import NSKeyedArchiver  # ty: ignore[import-not-found]
 
 DOMAIN = "com.apple.Terminal"
 

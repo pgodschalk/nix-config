@@ -28,8 +28,8 @@ import sys
 # path, which is how an editor checks this file; given an interpreter
 # that has it, ty reaches the member lines inside the parentheses
 # instead and reports there.
-from AppKit import NSFont  # ty: ignore[unresolved-import]
-from Foundation import (  # ty: ignore[unresolved-import]
+from AppKit import NSFont  # ty: ignore[import-not-found]
+from Foundation import (  # ty: ignore[import-not-found]
     NSArchiver,
     NSData,
     NSUnarchiver,

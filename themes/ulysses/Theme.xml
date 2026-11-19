@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<theme version="3" displayName="Dracula" author="Colours: @zenorocha | Stylesheet: @defective_bit">
+  <!-- This theme is MIT licenced. For licence details and versions for
+      other editors, see https://github.com/zenorocha/dracula-theme.
+     Thanks to Götz from the Soulmen for helping me understand the
+     format used by Ulysses themes. In short, you give a light and dark
+     version of a foreground and background colour below, then you give
+     11 accent colours and select them from the palette within Ulysses.
+  -->
+  <palette version="2" mode="light">
+    <color identifier="foreground" value="1f1f1fff"/>
+    <color identifier="background" value="fffbebff"/>
+    <color value="fffbebff"/>
+    <color value="cfcfdeff"/>
+    <color value="6c664bff"/>
+    <color value="1f1f1fff"/>
+    <color value="036a96ff"/>
+    <color value="14710aff"/>
+    <color value="a34d14ff"/>
+    <color value="a3144dff"/>
+    <color value="644ac9ff"/>
+    <color value="cb3a2aff"/>
+    <color value="846e15ff"/>
+  </palette>
+  <palette version="2" mode="dark">
+    <color identifier="foreground" value="f8f8f2ff"/>
+    <color identifier="background" value="282a36ff"/>
+    <color value="282a36ff"/>
+    <color value="44475aff"/>
+    <color value="6272a4ff"/>
+    <color value="f8f8f2ff"/>
+    <color value="8be9fdff"/>
+    <color value="50fa7bff"/>
+    <color value="ffb86cff"/>
+    <color value="ff79c6ff"/>
+    <color value="bd93f9ff"/>
+    <color value="ff5555ff"/>
+    <color value="f1fa8cff"/>
+  </palette>
+  <item scope="heading" colorsLight=";;" colorsDark=";;" traits=""/>
+  <item scope="paragraph" colorsLight=";;" colorsDark=";;" traits=""/>
+  <item scope="grouping" colorsLight=";;" colorsDark=";;" traits=""/>
+  <item scope="text" colorsLight=";;" colorsDark=";;" traits=""/>
+  <item scope="attributedText" colorsLight=";;" colorsDark=";;" traits=""/>
+  <item scope="object" colorsLight=";;" colorsDark=";;" traits=""/>
+  <item definition="filename" colorsLight="4097,4;4097,4;2,-5" colorsDark="3,-5;3,-5;9,-5" traits=""/>
+  <item definition="heading1" colorsLight="8,0;8,0;" colorsDark="8,0;8,0;" traits="bold"/>
+  <item definition="heading2" colorsLight="8,0;8,0;" colorsDark="8,0;8,0;" traits="bold"/>
+  <item definition="heading3" colorsLight="8,0;8,0;" colorsDark="8,0;8,0;" traits="bold"/>
+  <item definition="heading4" colorsLight="8,0;8,0;" colorsDark="8,0;8,0;" traits="bold"/>
+  <item definition="heading5" colorsLight="8,0;8,0;" colorsDark="8,0;8,0;" traits=""/>
+  <item definition="heading6" colorsLight="8,0;8,0;" colorsDark="8,0;8,0;" traits=""/>
+  <item definition="codeblock" colorsLight="5,0;5,0;" colorsDark="5,0;5,0;" traits=""/>
+  <item definition="comment" colorsLight="2,0;2,0;" colorsDark="2,0;2,0;" traits=""/>
+  <item definition="divider" colorsLight=";7,0;" colorsDark=";7,0;" traits=""/>
+  <item definition="nativeblock" colorsLight="5,0;5,0;" colorsDark="5,0;5,0;" traits=""/>
+  <item definition="blockquote" colorsLight="2,0;2,0;" colorsDark="2,0;2,0;" traits="bold"/>
+  <item definition="orderedList" colorsLight=";7,0;" colorsDark=";7,0;" traits="bold"/>
+  <item definition="unorderedList" colorsLight=";7,0;" colorsDark=";7,0;" traits="bold"/>
+  <item definition="cite" colorsLight=";;" colorsDark=";;" traits=""/>
+  <item definition="code" colorsLight="5,0;5,0;" colorsDark="5,0;5,0;" traits=""/>
+  <item definition="delete" colorsLight="9,0;9,0;" colorsDark="9,0;9,0;" traits="strikethrough"/>
+  <item definition="emph" colorsLight="10,0;10,0;" colorsDark="10,0;10,1;" traits="bold,italic"/>
+  <item definition="inlineComment" colorsLight="2,0;2,0;" colorsDark="2,0;2,0;" traits=""/>
+  <item definition="inlineNative" colorsLight="5,0;5,0;" colorsDark="5,0;5,0;" traits=""/>
+  <item definition="mark" colorsLight="4,0;4,0;" colorsDark="4,0;4,0;" traits=""/>
+  <item definition="strong" colorsLight="6,0;6,0;" colorsDark="6,0;6,0;" traits="bold"/>
+  <item definition="annotation" colorsLight="4,0;2,0;" colorsDark="4,0;2,0;" traits=""/>
+  <item definition="link" colorsLight="4,0;;" colorsDark="4,0;;" traits="bold"/>
+  <item definition="footnote" colorsLight="1,1;7,0;2,0" colorsDark="1,-1;7,0;2,0" traits=""/>
+  <item definition="image" colorsLight="1,1;7,0;2,0" colorsDark="1,-1;7,0;2,0" traits=""/>
+  <item definition="video" colorsLight="1,1;7,0;2,0" colorsDark="1,-1;7,0;2,0" traits=""/>
+</theme>
