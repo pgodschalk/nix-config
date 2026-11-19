@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<application>
+  <component name="ProjectManager">
+    <defaultProject>
+      <component name="PropertiesComponent">{"keyToString": {"a": "b"}}</component>
+      <component name="FormatOnSaveOptions">
+        <option name="myRunOnSave" value="true"/>
+      </component>
+    </defaultProject>
+  </component>
+</application>

@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<application>
+  <component name="EditorSettings">
+    <option name="IS_CARET_BLINKING" value="false"/>
+    <option name="NOTE" value="a &amp; &quot;b&quot;&#10;c"/>
+  </component>
+  <component name="Logs.Categories"><![CDATA[{"a": "<b>"}]]></component>
+</application>

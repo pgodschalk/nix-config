@@ -1,0 +1,10 @@
+{
+  "options/a.xml": {
+    "application": {
+      "@a": "1"
+    },
+    "project": {
+      "@b": "2"
+    }
+  }
+}

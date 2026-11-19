@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<application>
+  <component name="LafManager">
+    <laf themeId="chosen"/>
+    <preferred-light-laf themeId="new-light"/>
+  </component>
+</application>

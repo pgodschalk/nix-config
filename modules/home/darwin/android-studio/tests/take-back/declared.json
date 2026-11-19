@@ -1,0 +1,20 @@
+{
+  "options/updates.xml": {
+    "application": {
+      "component[name=UpdatesConfigurable]": {
+        "option[name=CHECK_NEEDED]": {
+          "@value": "false"
+        }
+      }
+    }
+  },
+  "options/laf.xml": {
+    "application": {
+      "component[name=LafManager]": {
+        "preferred-light-laf": {
+          "@themeId": "new-light"
+        }
+      }
+    }
+  }
+}

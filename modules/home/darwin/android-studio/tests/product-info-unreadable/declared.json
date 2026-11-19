@@ -1,0 +1,11 @@
+{
+  "options/updates.xml": {
+    "application": {
+      "component[name=UpdatesConfigurable]": {
+        "option[name=CHECK_NEEDED]": {
+          "@value": "false"
+        }
+      }
+    }
+  }
+}

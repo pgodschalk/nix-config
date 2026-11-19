@@ -1,0 +1,4 @@
+<application>
+  <!-- kept by hand -->
+  <component name="EditorSettings" />
+</application>

@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<code_scheme name="Default">
+  <option name="RIGHT_MARGIN" value="100"/>
+</code_scheme>

@@ -1,0 +1,11 @@
+{
+  "options/editor.xml": {
+    "application": {
+      "component[name=EditorSettings]": {
+        "option[name=SOFT_WRAP_FILE_MASKS]": {
+          "@value": "*.log; *.md"
+        }
+      }
+    }
+  }
+}

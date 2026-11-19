@@ -1,0 +1,45 @@
+{
+  "options/updates.xml": {
+    "application": {
+      "component[name=UpdatesConfigurable]": {
+        "option[name=CHECK_NEEDED]": {
+          "@value": "false"
+        },
+        "option[name=SHOW_WHATS_NEW_EDITOR]": {
+          "@value": "false"
+        }
+      }
+    }
+  },
+  "options/laf.xml": {
+    "application": {
+      "component[name=LafManager]": {
+        "@autodetect": "true",
+        "preferred-light-laf": {
+          "@themeId": "old-light"
+        },
+        "preferred-dark-laf": {
+          "@themeId": "old-dark"
+        }
+      }
+    }
+  },
+  "options/editor.xml": {
+    "application": {
+      "component[name=EditorSettings]": {
+        "option[name=STRIP_TRAILING_SPACES]": {
+          "@value": "Whole"
+        }
+      }
+    }
+  },
+  "options/terminal.xml": {
+    "application": {
+      "component[name=TerminalOptionsProvider]": {
+        "option[name=useOptionAsMetaKey]": {
+          "@value": "true"
+        }
+      }
+    }
+  }
+}

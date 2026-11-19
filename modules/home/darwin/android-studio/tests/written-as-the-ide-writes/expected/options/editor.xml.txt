@@ -1,0 +1,8 @@
+<application>
+  <component name="EditorSettings">
+    <option name="IS_CARET_BLINKING" value="false" />
+    <option name="NOTE" value="a &amp; &quot;b&quot;&#10;c" />
+    <option name="SOFT_WRAP_FILE_MASKS" value="*.log; *.md" />
+  </component>
+  <component name="Logs.Categories">{&quot;a&quot;: &quot;&lt;b&gt;&quot;}</component>
+</application>

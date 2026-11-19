@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<application>
+  <component name="UpdatesConfigurable">
+    <option name="LAST_TIME_CHECKED" value="1"/>
+    <option name="PLUGINS_AUTO_UPDATE" value="false"/>
+    <option name="CHECK_NEEDED" value="false"/>
+  </component>
+</application>

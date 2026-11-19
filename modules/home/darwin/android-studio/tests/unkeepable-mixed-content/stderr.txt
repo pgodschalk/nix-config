@@ -1,0 +1,1 @@
+holds content the merger cannot keep (an element mixing text with elements); not merged

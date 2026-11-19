@@ -1,0 +1,11 @@
+{
+  "options/editor.xml": {
+    "application": {
+      "component[name=EditorSettings]": {
+        "option[name=X]": {
+          "@value": "1"
+        }
+      }
+    }
+  }
+}

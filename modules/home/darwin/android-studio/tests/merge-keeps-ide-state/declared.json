@@ -1,0 +1,40 @@
+{
+  "options/updates.xml": {
+    "application": {
+      "component[name=UpdatesConfigurable]": {
+        "option[name=CHECK_NEEDED]": {
+          "@value": "false"
+        },
+        "option[name=PLUGINS_AUTO_UPDATE]": {
+          "@value": "false"
+        }
+      }
+    }
+  },
+  "options/laf.xml": {
+    "application": {
+      "component[name=LafManager]": {
+        "@autodetect": "true",
+        "preferred-light-laf": {
+          "@themeId": "light-theme"
+        },
+        "preferred-dark-laf": {
+          "@themeId": "dark-theme"
+        }
+      }
+    }
+  },
+  "options/project.default.xml": {
+    "application": {
+      "component[name=ProjectManager]": {
+        "defaultProject": {
+          "component[name=FormatOnSaveOptions]": {
+            "option[name=myRunOnSave]": {
+              "@value": "true"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+<application xmlns:x="urn:x">
+  <x:component name="EditorSettings" />
+</application>

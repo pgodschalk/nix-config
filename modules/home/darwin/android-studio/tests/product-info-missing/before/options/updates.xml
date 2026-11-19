@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<application>
+  <component name="UpdatesConfigurable">
+    <option name="CHECK_NEEDED" value="true"/>
+  </component>
+</application>

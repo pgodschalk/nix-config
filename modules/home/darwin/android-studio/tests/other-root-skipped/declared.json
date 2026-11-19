@@ -1,0 +1,9 @@
+{
+  "options/scheme.xml": {
+    "application": {
+      "component[name=X]": {
+        "@a": "b"
+      }
+    }
+  }
+}

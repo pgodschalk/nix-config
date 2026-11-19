@@ -1,0 +1,1 @@
+product-info.json is not a JSON object; nothing merged

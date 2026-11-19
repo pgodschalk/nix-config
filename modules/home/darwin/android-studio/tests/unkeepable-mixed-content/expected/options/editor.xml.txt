@@ -1,0 +1,3 @@
+<application>
+  <component name="EditorSettings">text<option name="A" value="b" /></component>
+</application>

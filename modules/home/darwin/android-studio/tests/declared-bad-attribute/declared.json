@@ -1,0 +1,9 @@
+{
+  "options/a.xml": {
+    "application": {
+      "component[name=X]": {
+        "@1bad": "v"
+      }
+    }
+  }
+}
