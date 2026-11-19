@@ -1,13 +1,13 @@
 # The Kubernetes MCP server, from the upstream release binary. The npm
 # package of the same name is a node shim that spawns this binary.
-{ lib, callPackage }:
+{ lib, releaseBinary }:
 
 let
-  # @VERSION https://github.com/containers/kubernetes-mcp-server/releases
+  # renovate: datasource=github-releases depName=containers/kubernetes-mcp-server
   version = "0.1.3";
   base = "https://github.com/containers/kubernetes-mcp-server/releases/download/v${version}";
 in
-callPackage ./lib/release-binary.nix { } {
+releaseBinary {
   pname = "kubernetes-mcp-server";
   inherit version;
 

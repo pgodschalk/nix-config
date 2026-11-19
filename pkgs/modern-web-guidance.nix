@@ -10,16 +10,16 @@
 # this build on PATH. SKILL.md's `--skill-version` must keep matching
 # `skill-version.txt` in the same tarball, or the CLI tells the agent to
 # have the skill updated.
-{ lib, callPackage }:
+{ lib, bunPackage }:
 
 let
-  # @VERSION https://www.npmjs.com/package/modern-web-guidance
-  version = "1.0.1";
+  # renovate: datasource=npm depName=modern-web-guidance
+  version = "1.0.2";
 in
-callPackage ./lib/bun-package.nix { } {
+bunPackage {
   pname = "modern-web-guidance";
   inherit version;
-  hash = "sha256-cT09NE1vrVySZ/se2Nr/Xdct9GNOmtayvTsMoX+EOKM=";
+  hash = "sha256-jDRt8XjJYoSmUWkg4YL3B4nUZB8PuKyyITZCWVNsUA0=";
   entry = "skills/modern-web-guidance/modern-web.mjs";
   copy = [
     "skills"

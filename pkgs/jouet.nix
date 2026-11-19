@@ -4,13 +4,13 @@
 #
 # Linux takes the static musl builds, which need no patching.
 # x86_64-darwin is absent because upstream publishes no such asset.
-{ lib, callPackage }:
+{ lib, releaseBinary }:
 
 let
-  # @VERSION https://github.com/jdx/jouet/releases
-  version = "0.0.5";
+  # renovate: datasource=github-releases depName=jdx/jouet
+  version = "0.0.6";
 in
-callPackage ./lib/release-binary.nix { } {
+releaseBinary {
   pname = "jouet";
   inherit version;
 
@@ -18,15 +18,15 @@ callPackage ./lib/release-binary.nix { } {
   assets = {
     aarch64-darwin = {
       url = "https://github.com/jdx/jouet/releases/download/v${version}/jouet-aarch64-apple-darwin.tar.gz";
-      hash = "sha256-g+4f2WCK1RXb3UmXH+uX6ZvICqBpiACUlR0AycSbhJs=";
+      hash = "sha256-NRS7m751iPS3OTcqbhB4R590ow92v0siBajhVnksYcw=";
     };
     aarch64-linux = {
       url = "https://github.com/jdx/jouet/releases/download/v${version}/jouet-aarch64-unknown-linux-musl.tar.gz";
-      hash = "sha256-dVUBovwBcoVwq/Af/IDOHH4kPLDgO3TAndnl005QJrc=";
+      hash = "sha256-luO6XRMhlcCz0CZZcvmYjWRI3ojS9SiZjthg7tZy5F0=";
     };
     x86_64-linux = {
       url = "https://github.com/jdx/jouet/releases/download/v${version}/jouet-x86_64-unknown-linux-musl.tar.gz";
-      hash = "sha256-2u5BH9O94nH4VATLnXrgSF28X27ZbpndIB5oLTLAszE=";
+      hash = "sha256-maz6c4f6op44i+Lq4e8Eu4TE6EjrlOtkCjsmNOi63F0=";
     };
   };
 
@@ -36,6 +36,18 @@ callPackage ./lib/release-binary.nix { } {
   ];
 
   postInstall = ./jouet/post-install.sh;
+
+  completions = {
+    jouet = [
+      "jouet"
+      "completion"
+    ];
+    joue = [
+      "jouet"
+      "completion"
+      "--joue"
+    ];
+  };
 
   meta = {
     description = "Wind-up tools for coding agents";

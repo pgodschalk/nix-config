@@ -1,13 +1,13 @@
 # shellcheck shell=bash
 
-# `$out`, `$pname` and `$binary` are set by Nix.
+# `$out` and `$pname` are set by Nix.
 # shellcheck disable=SC2154
 
 # Usage telemetry is on unless DISABLE_TELEMETRY is 1 or true, and that
 # variable cannot be set for the session: Claude Code reads the same
 # name (see modules/home/telemetry.nix). The wrapper sets it for this
 # CLI alone.
-wrapProgram "$out/bin/$binary" --set DISABLE_TELEMETRY 1
+wrapProgram "$out/bin/$pname" --set DISABLE_TELEMETRY 1
 
 # The guides and the CLI's own output tell the agent to run an unpinned
 # copy through npx, past the wrapper above. Each is pointed at this

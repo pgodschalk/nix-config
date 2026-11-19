@@ -12,16 +12,14 @@
   fetchFromGitHub,
   makeWrapper,
   nodejs_22,
-  # Defaulted rather than required, so a `callPackage` that does not
-  # know about it -- the work layer has two -- still works. The helper
-  # is pure Nix, so it costs nothing to import here.
-  substituteFile ? (import ../lib lib).substituteFile,
-  writeShellScriptBin,
+  substituteFile,
+  # The host's `my.secretCache.package`.
+  secretCache,
+  nuLauncher,
 }:
 let
-  # @VERSION https://github.com/docker/hub-mcp/tags
+  # renovate: datasource=github-tags depName=docker/hub-mcp extractVersion=^dockerhub-mcp/v(?<version>.+)$
   version = "0.19.0";
-  service = "dockerhub-mcp-server";
 
   server = buildNpmPackage (finalAttrs: {
     pname = "dockerhub-mcp-server";
@@ -38,11 +36,12 @@ let
 
     # Not the default nodejs, which is 24: its npm 11 rejects upstream's
     # lockfile outright, `npm ci` reporting it out of sync with a list
-    # of `Missing: @esbuild/<platform>` entries. The lockfile was
-    # generated on a machine where only darwin-arm64 resolved, and npm
-    # 11 wants every optional platform recorded where npm 10 does not.
-    # Upstream's own floor is `engines.node >= 22`, so this is npm's
-    # constraint rather than the server's.
+    # of `Missing: @esbuild/<platform>` entries. The lockfile records
+    # darwin-arm64's optional platform alone; npm 11 wants every one
+    # recorded, npm 10 does not. Upstream's own floor is
+    # `engines.node >= 22`, so this is npm's constraint rather than the
+    # server's.
+    # @VERSION https://nodejs.org/en/about/previous-releases
     nodejs = nodejs_22;
 
     npmDepsHash = "sha256-di/EDkHKQrUySc5wtyK2z/nqwAT1UEymx69bVPf+oaM=";
@@ -69,35 +68,23 @@ let
     };
   });
 in
-# The credential comes from the macOS login keychain rather than `op`,
-# so an agent starting a session raises no Touch ID prompt and nothing
-# lands in the generated JSON.
+# The credential comes from the secret cache rather than `op`, so an
+# agent starting a session raises no Touch ID prompt and nothing lands
+# in the generated JSON. It is the item the registry helper in
+# modules/home/containers.nix reads: the username `--username` needs and
+# the PAT.
 #
-# One item carries both values: the account is the Docker Hub username
-# that `--username` needs, and the password is the PAT. Matched on the
-# service alone: the GitHub item's account is the literal `$USER`, so
-# an `-a "$USER"` lookup misses it.
+# Unlike the GitHub server this does not exit when the read fails:
+# `HUB_PAT_TOKEN` is optional upstream, so a missing credential degrades
+# to public read-only content.
 #
-# Unlike the GitHub server this does not exit when the lookup fails:
-# `HUB_PAT_TOKEN` is optional upstream, so a missing or locked keychain
-# degrades to public read-only content.
-#
-# This is a second copy of the credential; the registry helper in
-# modules/home/containers.nix resolves the same PAT from 1Password, so
-# rotating it means updating both.
-#
-# `substituteFile` rather than `builtins.readFile (replaceVars …)`,
-# which would be import-from-derivation and take out the Linux eval
-# check.
-(writeShellScriptBin "dockerhub-mcp-server-keychain" (
-  substituteFile ./dockerhub-mcp-server/wrapper.sh {
-    serviceArg = lib.escapeShellArg service;
-    server = lib.getExe server;
-    inherit service;
-  }
-)).overrideAttrs
-  (old: {
-    meta = old.meta // {
-      platforms = lib.platforms.darwin;
-    };
-  })
+# The store paths reach the script in the environment, which keeps it
+# free of placeholders nu cannot parse.
+nuLauncher {
+  name = "dockerhub-mcp-server";
+  script = ./dockerhub-mcp-server/wrapper.nu;
+  runtimeEnv = {
+    MCP_WRAPPER_SECRET_CACHE = lib.getExe secretCache;
+    MCP_WRAPPER_SERVER = lib.getExe server;
+  };
+}

@@ -8,7 +8,7 @@
 # and httpcore2 than nixpkgs has, which share one monorepo. Drop this
 # file once nixpkgs' mcp reaches what cronometer-mcp asks for.
 { lib }:
-self: super:
+self: _:
 let
   wheel =
     {
@@ -38,7 +38,7 @@ in
 {
   httpcore2 = wheel {
     pname = "httpcore2";
-    # @VERSION https://pypi.org/project/httpcore2/#history
+    # renovate: datasource=pypi depName=httpcore2
     version = "2.16.2";
     hash = "sha256-FgUa4qQvd2AHVD8y3pNJoxeyPSy7ThRWtLrA6IuHQZo=";
     dependencies = with self; [
@@ -53,7 +53,7 @@ in
   # Must match httpcore2's version: httpx2 pins it exactly.
   httpx2 = wheel {
     pname = "httpx2";
-    # @VERSION https://pypi.org/project/httpx2/#history
+    # renovate: datasource=pypi depName=httpx2
     version = "2.16.2";
     hash = "sha256-8FwTqt5MRdvxyQYGR6EFjwrK1iOY+tludBJp7bM9RvU=";
     dependencies = with self; [
@@ -69,7 +69,7 @@ in
   # Must match mcp's version: mcp pins it exactly.
   mcp-types = wheel {
     pname = "mcp-types";
-    # @VERSION https://pypi.org/project/mcp-types/#history
+    # renovate: datasource=pypi depName=mcp-types
     version = "2.3.0";
     hash = "sha256-lo79va7fqwatrkDTeKNDlfEJDFkh1L48nN4oOq922R0=";
     dependencies = with self; [
@@ -82,7 +82,7 @@ in
 
   mcp = wheel {
     pname = "mcp";
-    # @VERSION https://pypi.org/project/mcp/#history
+    # renovate: datasource=pypi depName=mcp
     version = "2.3.0";
     hash = "sha256-3QxEwInRZFPorjGjh3oAVNeiMUyqqB9eBUG5sXNLI3c=";
     dependencies =

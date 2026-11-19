@@ -2,11 +2,9 @@
   lib,
   python3,
   fetchPypi,
-  writeShellScriptBin,
-  # Defaulted rather than required, so a `callPackage` that does not
-  # know about the helper still works. It is pure Nix, so importing it
-  # here costs nothing.
-  substituteFile ? (import ../lib lib).substituteFile,
+  # The host's `my.secretCache.package`.
+  secretCache,
+  nuLauncher,
 }:
 let
   # An interpreter of its own whose package set carries MCP SDK 2;
@@ -23,7 +21,7 @@ let
   # account, and a change to the web app can break it without warning.
   server = python3Packages.buildPythonApplication rec {
     pname = "cronometer-mcp";
-    # @VERSION https://github.com/cphoskins/cronometer-mcp/releases
+    # renovate: datasource=pypi depName=cronometer-mcp
     version = "2.4.3";
     pyproject = true;
 
@@ -48,14 +46,10 @@ let
       mainProgram = "cronometer-mcp";
     };
   };
-
-  service = "cronometer-mcp-server";
 in
-# The login is an email and password, read from the login keychain at
-# start-up: one item under this service, with the email as the account
-# and the password as the secret, matched on the service alone.
-# Upstream's README puts both in the client's `env` block, which would
-# leave the password in plain text.
+# The login is an email and password, read from the secret cache at
+# start-up. Upstream's README puts both in the client's `env` block,
+# which would leave the password in plain text.
 #
 # The server persists a pickled session cookie at
 # `$CRONOMETER_DATA_DIR/.session_cookies`, so that is a live session
@@ -66,17 +60,13 @@ in
 # Unlike the Docker Hub server this one can do nothing without a login,
 # so a missing credential is an error rather than a warning.
 #
-# `substituteFile` rather than `builtins.readFile (replaceVars …)`,
-# which would be import-from-derivation.
-(writeShellScriptBin "cronometer-mcp-server" (
-  substituteFile ./cronometer-mcp-server/wrapper.sh {
-    serviceArg = lib.escapeShellArg service;
-    server = lib.getExe server;
-    inherit service;
-  }
-)).overrideAttrs
-  (old: {
-    meta = old.meta // {
-      platforms = lib.platforms.darwin;
-    };
-  })
+# The store paths reach the script in the environment, which keeps it
+# free of placeholders nu cannot parse.
+nuLauncher {
+  name = "cronometer-mcp-server";
+  script = ./cronometer-mcp-server/wrapper.nu;
+  runtimeEnv = {
+    MCP_WRAPPER_SECRET_CACHE = lib.getExe secretCache;
+    MCP_WRAPPER_SERVER = lib.getExe server;
+  };
+}

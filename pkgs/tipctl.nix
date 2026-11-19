@@ -11,15 +11,12 @@
   fetchurl,
   php,
   makeWrapper,
-  # Defaulted rather than required, so a `callPackage` that does not
-  # know about the helper still works. It is pure Nix, so importing it
-  # here costs nothing.
-  substituteFile ? (import ../lib lib).substituteFile,
+  substituteFile,
 }:
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "tipctl";
-  # @VERSION https://github.com/transip/tipctl/releases
+  # renovate: datasource=github-releases depName=transip/tipctl
   version = "6.35.0";
 
   src = fetchurl {

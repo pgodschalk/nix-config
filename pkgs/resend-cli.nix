@@ -3,18 +3,18 @@
 # Built from the published npm tarball rather than from source, since
 # upstream ships a single bundled `dist/cli.cjs` and rebuilding it would
 # mean a lockfile to pin for no benefit. Run by bun.
-{ lib, callPackage }:
+{ lib, bunPackage }:
 
 let
-  # @VERSION https://www.npmjs.com/package/resend-cli
-  version = "2.28.2";
+  # renovate: datasource=npm depName=resend-cli
+  version = "2.30.1";
 in
-callPackage ./lib/bun-package.nix { } {
+bunPackage {
   pname = "resend-cli";
   inherit version;
-  hash = "sha256-g8nVrdM5fnAE/CnqiRxCS6+1KK51bIrT6ASirS1QUII=";
+  hash = "sha256-bEa30ndaOJdAL1rL5/x2mvS3dEZxAKuUhU+gY0/3Kgc=";
   entry = "dist/cli.cjs";
-  binary = "resend";
+  binaries = [ "resend" ];
   copy = [
     "dist"
     "skills"
