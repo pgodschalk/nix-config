@@ -20,11 +20,11 @@
     "brew-api": {
       "flake": false,
       "locked": {
-        "lastModified": 1795957230,
-        "narHash": "sha256-+Ajk4+y8l9/g9L+2go7/6sRYhUJoFCvUCSK7GadcKr4=",
+        "lastModified": 1796008173,
+        "narHash": "sha256-GJPiJeMkm/TFE45SUFb45fEN2U2PGUy79msBc9NTn10=",
         "owner": "BatteredBunny",
         "repo": "brew-api",
-        "rev": "17d17eac07a597eb00c0bc74d6611106c795a7a4",
+        "rev": "b5bc5a843b5f197880251e89075d73470473f004",
         "type": "github"
       },
       "original": {
@@ -188,11 +188,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795168368,
-        "narHash": "sha256-D35n2Q2v1KrlF9LS/pFl8Z3EBMJW6qvPw5q4HMbXXLg=",
+        "lastModified": 1796026689,
+        "narHash": "sha256-D95UsazXHYGv3cCKoiKAdkWttY+IewbtrCy1IB/b7rQ=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "44761d4f745b95e037458a0e57133c5700c8e320",
+        "rev": "b4b178f363e2e301a6137d734414b1c0182690aa",
         "type": "github"
       },
       "original": {
@@ -628,11 +628,11 @@
     "glamour": {
       "flake": false,
       "locked": {
-        "lastModified": 1795683120,
-        "narHash": "sha256-Ht1Z2LVEPNqA1YRRQhtbBwM+PX0FIaPBpqhYTfwJ3QE=",
+        "lastModified": 1796026208,
+        "narHash": "sha256-dglHZQfU6F6OItzLuq20hYVrwCh2iI90AOvuDJdBMQE=",
         "owner": "charmbracelet",
         "repo": "glamour",
-        "rev": "796d313ae2fa5066d6c7bb36615137833e7b561e",
+        "rev": "0edb652e0044570fa5b7cdeb189e45585aa5d710",
         "type": "github"
       },
       "original": {
@@ -821,11 +821,11 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1795926646,
-        "narHash": "sha256-dWGDjjYTf48022O6ABGHb724GG7S3qDf/BiYEHSw5lU=",
+        "lastModified": 1795959198,
+        "narHash": "sha256-HunDlGCH5bjca3BHwRWYAEysLtHazGhqteeKXWH04Pk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "ebe7efa7572dcf8cac6afe2bba35317d69a76aa6",
+        "rev": "d9479961b0aad699cf4ab2f6b5b4d8751dabeaea",
         "type": "github"
       },
       "original": {
@@ -862,11 +862,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1795978445,
-        "narHash": "sha256-I94H7OQM4CqXbn/mJB/7O/vXkOn+Ti6/GPLDc1efTMk=",
+        "lastModified": 1796033350,
+        "narHash": "sha256-wXJmLgSdGhaMIH6Se3RhSgrXYcqCNnIBmJ9W7koka6E=",
         "owner": "can1357",
         "repo": "oh-my-pi",
-        "rev": "0f39f8c9aba68e0acd19b4fef8642b303986074c",
+        "rev": "09697b6277646918602399adeaf3cb6eee4f0341",
         "type": "github"
       },
       "original": {
@@ -1046,10 +1046,10 @@
         "ubiops-skill": "ubiops-skill"
       },
       "locked": {
-        "lastModified": 1795981567,
-        "narHash": "sha256-ufXpvAgpwTgxjc1+O/UCrsMngAiuaCl9jzmF9NMzUuQ=",
-        "rev": "d4f2f62db2b77d7bb0acafa6e9f9ab2da9cb467f",
-        "revCount": 76,
+        "lastModified": 1796036793,
+        "narHash": "sha256-jpClUzyTR0XH9kMyM45YyTBcBMMMslJLR7zBX2AQd1U=",
+        "rev": "77788f670ae3be3fe8ec9c85f094f001a14c3a78",
+        "revCount": 93,
         "type": "git",
         "url": "file:///Users/patrick/Developer/git.dutchanalytics.net/patrick.godschalk/ubiops-nix-config"
       },
