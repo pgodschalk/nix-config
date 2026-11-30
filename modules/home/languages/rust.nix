@@ -111,6 +111,8 @@ in
         "${config.xdg.cacheHome}/mbx"
         "${config.xdg.dataHome}/cargo/registry"
         "${config.xdg.dataHome}/cargo/git"
+        # Where `cargo deny` keeps the advisory databases it clones.
+        "${config.xdg.dataHome}/cargo/advisory-dbs"
       ];
       sandboxDomains = [
         # crates.io's sparse index and its downloads.

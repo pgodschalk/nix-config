@@ -20,6 +20,26 @@
   xdg.configFile."go/telemetry/mode".text = "off\n";
 
   my = {
+    # Both caches, the build cache at Go's default, and the hosts a
+    # module download reaches: the module proxy, which also serves the
+    # toolchains GOTOOLCHAIN=auto fetches, and the checksum database.
+    # GOPATH stays read-only: its bin is on PATH.
+    claudeCode = {
+      sandboxWritePaths = [
+        config.home.sessionVariables.GOMODCACHE
+        (
+          if pkgs.stdenv.hostPlatform.isDarwin then
+            "${config.home.homeDirectory}/Library/Caches/go-build"
+          else
+            "${config.xdg.cacheHome}/go-build"
+        )
+      ];
+      sandboxDomains = [
+        "proxy.golang.org"
+        "sum.golang.org"
+      ];
+    };
+
     languages = {
       # golangci-lint is per repository: a repository that pins it
       # through mise turns the editors' golangci-lint server on in its
