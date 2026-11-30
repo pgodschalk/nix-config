@@ -34,8 +34,8 @@ in
     # servers go into the plugin too.
     #
     # The import is a button, so it is imperative, and Xcode copies the
-    # plugin when it imports it; xcodeAgentPlugin below keeps that copy
-    # current.
+    # plugin for each agent it imports it into; xcodeAgentPlugin below
+    # keeps those copies current.
     #
     # `xcode` is left out: that entry is the bridge into Xcode, whose
     # tools it already injects, so registering it would point the agent
@@ -89,9 +89,9 @@ in
     strategies.permissions.deny = "union";
   };
 
-  # Xcode's copy of the plugin takes neither a skill nor a subagent
-  # added after the import, and its links name the generation it was
-  # imported from. After every entry that writes into the plugin.
+  # Xcode's copies of the plugin take neither a skill nor a subagent
+  # added after the import, and their links name the generation they
+  # were imported from. After every entry that writes into the plugin.
   home.activation.xcodeAgentPlugin =
     lib.hm.dag.entryAfter
       [
@@ -102,7 +102,7 @@ in
         substituteFile ./xcode/refresh-plugin.sh {
           rsync = lib.getExe pkgs.rsync;
           src = lib.escapeShellArg pluginDir;
-          copy = lib.escapeShellArg "${codingAssistant}/AgentPlugins/nix-agents";
+          codingAssistant = lib.escapeShellArg codingAssistant;
         }
       );
 }
