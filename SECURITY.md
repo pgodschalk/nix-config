@@ -191,13 +191,16 @@ be.
   The build caches a sandboxed command writes are shared with builds outside it:
   Cargo's registry, Go's module and build caches, uv's and bun's. A sandboxed
   command can therefore poison what a later build, rust-analyzer's included,
-  compiles or links. What runs from the user's PATH, mise's installs and shims,
-  `CARGO_HOME/bin` and `GOPATH`, stays read-only, and so do the credentials the
-  modules list in `my.claudeCode.sandboxDenyRead`: a sandboxed command reaches
-  hosts that take uploads, GitHub among them. The Mac's settings name one entry
-  there as well, `lab`, SnippetsLab's command-line tool, which cannot reach the
-  running app from inside the sandbox: a call made of it alone runs outside the
-  sandbox on the same terms.
+  compiles or links. mise's cache is writable too, and the binary paths it
+  caches for each tool tell mise outside the sandbox what to run, so a sandboxed
+  command can point a later `mise x` or task at a program of its own. What runs
+  from the user's PATH, mise's installs and shims, `CARGO_HOME/bin` and
+  `GOPATH`, stays read-only, and so do the credentials the modules list in
+  `my.claudeCode.sandboxDenyRead`: a sandboxed command reaches hosts that take
+  uploads, GitHub among them. The Mac's settings name one entry there as well,
+  `lab`, SnippetsLab's command-line tool, which cannot reach the running app
+  from inside the sandbox: a call made of it alone runs outside the sandbox on
+  the same terms.
 
 - **The SSH public keys** in `modules/home/ssh/authorized-keys.nix`, the
   authentication key in `modules/home/ssh/secretive.pub`, the signing key in
