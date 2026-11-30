@@ -43,7 +43,11 @@ in
   # systemctl, journalctl and loginctl otherwise add fixed 256-colour
   # values to the palette's 16, which do not follow the Appearance.
   # The grey rule under a table's rows is a constant and stays.
-  environment.sessionVariables.SYSTEMD_COLORS = "16";
+  # For shells alone, which all read /etc/zshenv: the variable forces
+  # colour into pipes as well, and through PAM it would reach every user
+  # unit. Rootless Docker's runc reads its UID from `busctl --user
+  # status` and fails to parse a coloured one, so no container starts.
+  environment.variables.SYSTEMD_COLORS = "16";
 
   # Some of nano's bundled syntaxes draw fixed 256-colour values, so
   # nano reads copies whose colours are palette slots instead.
