@@ -4,11 +4,13 @@
 # after the last switch. Each declared directory must take a new file
 # and each declared file must open for appending; each credential must
 # show nothing, whether the sandbox refuses it or mounts an empty one
-# over it; each path that decides what later runs outside the sandbox
-# must refuse a new file.
+# over it, while a directory read again inside one must list; each path
+# that decides what later runs outside the sandbox must refuse a new
+# file.
 writable=(@writable@)
 files=(@files@)
 unreadable=(@unreadable@)
+readable=(@readable@)
 readOnly=(@readOnly@)
 
 status=0
@@ -30,6 +32,10 @@ for path in "${unreadable[@]}"; do
   elif [ -s "$path" ] && head -c 1 -- "$path" >/dev/null 2>&1; then
     wrong "can read $path"
   fi
+done
+for dir in "${readable[@]}"; do
+  [ -d "$dir" ] || continue
+  ls -- "$dir" >/dev/null 2>&1 || wrong "cannot list $dir"
 done
 for dir in "${readOnly[@]}"; do
   [ -d "$dir" ] || continue

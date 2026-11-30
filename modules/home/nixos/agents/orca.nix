@@ -15,6 +15,17 @@ let
   inherit (localPkgs.orca-server) skills;
 in
 {
+  # The runtime's keys, daemon token and session state, all of its
+  # directory but the attachment and scratch directories it hands its
+  # agents.
+  my.claudeCode = {
+    sandboxDenyRead = [ "${config.xdg.configHome}/orca" ];
+    sandboxAllowRead = map (name: "${config.xdg.configHome}/orca/${name}") [
+      "agent-session-attachments"
+      "chat-scratch"
+    ];
+  };
+
   my.agentSkills.storeSkills = lib.genAttrs skills.names (name: "${skills}/${name}");
   my.agentSkills.appSkills = skills.names;
 

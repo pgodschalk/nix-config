@@ -152,6 +152,14 @@ be.
   sandboxed, as a call that adds a `cd`, uses `git -C` or chains a command no
   entry covers does.
 
+  That does not close the way out. The sandbox keeps a repository's
+  `.git/config` and `.git/hooks` read-only but not the rest of `.git`, nor jj's
+  `.jj/repo/store/git_target`. A sandboxed command can therefore write a
+  `.git/commondir` or a `git_target` that points at a git directory of its own,
+  whose configuration names the helper, and the next excluded fetch runs that
+  helper outside the sandbox. This is open: until a fix lands, every excluded
+  git or jj command is a way out of the sandbox for whatever ran in it before.
+
   galaxy's settings also run `mise run test`, `mise run e2e` and
   `mise run chaos`, bare or through `jouet test --cmd --`, outside the sandbox
   in every repository, since those tasks reach a compose stack's Postgres or

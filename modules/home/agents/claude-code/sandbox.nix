@@ -54,6 +54,15 @@ in
       '';
     };
 
+    sandboxAllowRead = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = ''
+        Absolute directories inside a `sandboxDenyRead` entry that a
+        sandboxed command may read again.
+      '';
+    };
+
     sandboxWritePaths = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -88,6 +97,7 @@ in
           writable = lib.escapeShellArgs cfg.sandboxWritePaths;
           files = lib.escapeShellArgs cfg.sandboxWriteFiles;
           unreadable = lib.escapeShellArgs (lib.unique cfg.sandboxDenyRead);
+          readable = lib.escapeShellArgs (lib.unique cfg.sandboxAllowRead);
           readOnly = lib.escapeShellArgs (
             map (path: "${config.home.homeDirectory}/${path}") [
               ".config"
@@ -114,7 +124,6 @@ in
         ".config/glab-cli"
         ".config/op"
         ".docker/config.json"
-        ".ssh/google_compute_engine"
       ]
       ++ [ "${config.home.sessionVariables.CLAUDE_CONFIG_DIR}/.credentials.json" ];
 
@@ -162,11 +171,15 @@ in
           }
           // lib.optionalAttrs (cfg.sandboxDenyRead != [ ]) {
             denyRead = map tilde (lib.unique cfg.sandboxDenyRead);
+          }
+          // lib.optionalAttrs (cfg.sandboxAllowRead != [ ]) {
+            allowRead = map tilde (lib.unique cfg.sandboxAllowRead);
           };
       };
       strategies.sandbox = {
         excludedCommands = "union";
         filesystem = {
+          allowRead = "replace";
           allowWrite = "replace";
           denyRead = "replace";
         };
