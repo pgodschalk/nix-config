@@ -40,6 +40,13 @@ in
     description = "The PKCS#11 library through which ssh reaches the PIN-protected TPM key.";
   };
 
+  options.my.host.pinKey = lib.mkOption {
+    type = lib.types.path;
+    description =
+      "Public half of the host's PIN-protected TPM key, "
+      + "as tpm-pin-setup writes it to ~/.ssh/tpm-pin.pub.";
+  };
+
   config = {
     environment.systemPackages = [
       tpmPinSetup

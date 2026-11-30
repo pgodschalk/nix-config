@@ -60,6 +60,7 @@
     ];
 
     agentKey = ./agent-key.pub;
+    pinKey = ./pin-key.pub;
 
     forwardPorts = (import ./remote.nix).ports;
   };

@@ -136,6 +136,24 @@ be.
   command that reaches the socket, in the sandbox or outside it, signs with that
   key unasked.
 
+  On galaxy git signs nothing, and jj signs at `jj git push` and `jj sign`,
+  through `modules/home/nixos/jujutsu/ssh-sign.sh`: with the signing key while a
+  Mac forwards Secretive, which asks for Touch ID, and otherwise with galaxy's
+  PIN-protected TPM key. For that key the script starts a throwaway agent on a
+  socket in a directory of its own under the runtime directory, loads the key
+  after asking for the PIN on the controlling terminal, signs, and stops the
+  agent. While it runs, which is the time it takes to type the PIN and make one
+  signature, any process of Patrick's outside the sandbox that finds the socket
+  can ask it for signatures too, as it can of Secretive's socket; the sandbox
+  reaches no Unix socket on galaxy. With no controlling terminal the fallback
+  fails at once rather than waiting on a prompt nobody sees; a process that has
+  one, such as an agent harness's own child, gets the prompt on it, and each
+  wrong PIN counts toward the TPM's lockout. The TPM key is also the key
+  Patrick's own ssh falls back to for logging in, so galaxy's `allowed_signers`
+  names it for the `git` namespace alone, beside the signing key, and `jj log`
+  and `git log --show-signature` show its signatures as good ones there. A forge
+  shows them as verified only once the key is registered there for signing.
+
   On galaxy the sandbox cannot be given one socket. The Linux sandbox refuses
   every Unix socket or none, and every socket includes rootless Docker's, the
   secrets broker's and the session bus, so `allowAllUnixSockets` is declared
@@ -183,9 +201,10 @@ be.
 
 - **The SSH public keys** in `modules/home/ssh/authorized-keys.nix`, the
   authentication key in `modules/home/ssh/secretive.pub`, the signing key in
-  `modules/home/git.nix` and the agents' keys in `hosts/Patricks-MacBook-Pro/`
-  and `hosts/galaxy/`. Public keys are public; the private keys cannot leave the
-  Secure Enclave or the TPM that holds them.
+  `modules/home/git/signing-key.pub`, the agents' keys in
+  `hosts/Patricks-MacBook-Pro/` and `hosts/galaxy/`, and galaxy's PIN-protected
+  TPM key in `hosts/galaxy/pin-key.pub`. Public keys are public; the private
+  keys cannot leave the Secure Enclave or the TPM that holds them.
 - **Pins that have gone stale.** Open an ordinary issue. A pin covering a known
   CVE is worth reporting privately.
 - **Anything requiring local access to an unlocked host.** On the Mac, FileVault

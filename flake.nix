@@ -456,6 +456,7 @@
               };
             };
             inherit (localPkgs) gcloud-mcp kubernetes-mcp-server;
+            jj-ssh-sign = callPackage ./modules/home/nixos/jujutsu/check.nix { };
             lib = callPackage ./lib/check.nix { };
             md-lint = callPackage ./modules/home/agents/md-lint/check.nix { };
             merge-json = localPkgs.merge-json.tests.fixtures;

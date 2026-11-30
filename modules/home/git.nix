@@ -39,9 +39,10 @@ let
   # from that app with an error about keys rather than permissions.
   # git's `key::` form reads no file at all.
   #
-  # Rotating the key means editing this string and nothing else --
-  # allowed_signers below is generated from it.
-  signingPublicKey = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBHcdZdHJb/yrDtBpVxG9z1tqu4JmAb+TRm3s2jQXj96cB2sOUjpMLiFaa15fh0EG8j3CZZxejTkMWyEfD0nRb9Q=";
+  # Rotating the key means editing git/signing-key.pub and nothing else
+  # -- allowed_signers below and a NixOS host's jj signing
+  # (modules/home/nixos/jujutsu.nix) are generated from it.
+  signingPublicKey = lib.trim (builtins.readFile ./git/signing-key.pub);
 
   # Each pair's left side must occur in the text, so an upstream edit
   # fails evaluation instead of silently dropping a replacement.
@@ -312,8 +313,10 @@ in
       }
       # The key lives in the Mac's Secure Enclave. A NixOS host reaches
       # it only while a Mac forwards Secretive, and a signing key there
-      # would fail every commit and push made without that forward, so
-      # its commits stay unsigned, and jj's signing follows this key.
+      # would fail every commit made without that forward, so its git
+      # commits stay unsigned. jj's signing follows this key on the
+      # Mac; a NixOS host's jj signs at push
+      # (modules/home/nixos/jujutsu.nix).
       // lib.optionalAttrs isDarwin { signingkey = "key::${signingPublicKey}"; };
     };
   };

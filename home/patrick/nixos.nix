@@ -7,6 +7,7 @@
     ../../modules/home/nixos/agents/clauth.nix
     ../../modules/home/nixos/onepassword.nix
     ../../modules/home/nixos/agents/orca.nix
+    ../../modules/home/nixos/jujutsu.nix
     ../../modules/home/nixos/pitchfork.nix
     ../../modules/home/nixos/secret-cache.nix
     ../../modules/home/nixos/ssh.nix
