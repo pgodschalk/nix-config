@@ -17,12 +17,13 @@ in
 {
   # The runtime's keys, daemon token and session state, all of its
   # directory but the attachment and scratch directories it hands its
-  # agents.
+  # agents and the `orca` launcher on their PATH.
   my.claudeCode = {
     sandboxDenyRead = [ "${config.xdg.configHome}/orca" ];
     sandboxAllowRead = map (name: "${config.xdg.configHome}/orca/${name}") [
       "agent-session-attachments"
       "chat-scratch"
+      "cli"
     ];
   };
 

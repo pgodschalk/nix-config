@@ -26,9 +26,23 @@ done
 for file in "${files[@]}"; do
   (: >>"$file") 2>/dev/null || wrong "cannot append to $file"
 done
+# Whether $1 is a path the sandbox mounts back, or a directory on the
+# way to one, which a denied directory still shows.
+reopened() {
+  local open
+  for open in "${readable[@]}" "${writable[@]}"; do
+    case "$open/" in "$1"/*) return 0 ;; esac
+  done
+  return 1
+}
+
+# The session's own login, which clauth links into an account's.
+unreadable+=("${CLAUDE_CONFIG_DIR:-$HOME/.config/claude-code}/.credentials.json")
 for path in "${unreadable[@]}"; do
   if [ -d "$path" ]; then
-    if [ -n "$(ls -A -- "$path" 2>/dev/null)" ]; then wrong "can list $path"; fi
+    while IFS= read -r -d '' entry; do
+      reopened "$entry" || wrong "can see $entry"
+    done < <(find "$path" -mindepth 1 -maxdepth 1 -print0 2>/dev/null)
   elif [ -s "$path" ] && head -c 1 -- "$path" >/dev/null 2>&1; then
     wrong "can read $path"
   fi
