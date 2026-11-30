@@ -5,7 +5,9 @@
 # `lsp.gh-actions-language-server.binary` points here instead.
 #
 # Dependabot bumps package.json and its lockfile; on its branch the
-# renovate-hashes workflow sets npmDepsHash.
+# renovate-hashes workflow sets npmDepsHash. package.json's `overrides`
+# lift transitive dependencies to patched releases that upstream's
+# ranges exclude; drop one once upstream's own range admits the fix.
 {
   lib,
   buildNpmPackage,
@@ -22,7 +24,11 @@ buildNpmPackage {
 
   nativeBuildInputs = [ makeWrapper ];
 
-  npmDepsHash = "sha256-Flcl37IhppwXFVi85U0aRyL8xIJ1Q0CxVhAQVzB8hc4=";
+  # The @octokit/rest override makes `npm ci` read that package's
+  # registry metadata, which only the second fetcher caches; offline in
+  # the sandbox the first fails with ENOTCACHED.
+  npmDepsFetcherVersion = 2;
+  npmDepsHash = "sha256-cUOTIFz9sIEP2JBf0kyU+Qf8Pt9gyJiTP0LjgvpOFwE=";
 
   dontNpmBuild = true;
 
