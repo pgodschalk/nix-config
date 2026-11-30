@@ -34,13 +34,16 @@ let
     ];
   };
 
-  # Dracula Pro ships no Alucard for JetBrains, so the light side is
-  # Classic's on both branches.
+  # Its Alucard is the light side whenever it is installed, so Classic's
+  # serves only without Dracula Pro.
   draculaProPlugin = localPkgs.jetbrainsPlugin {
     pname = "dracula-pro";
     src = "${draculaPro}/jetbrains/dracula-pro.zip";
-    id = "com.draculatheme.idea";
-    themeIds = [ themes.draculaPro ];
+    id = "com.draculatheme.pro";
+    themeIds = [
+      themes.draculaPro
+      themes.alucardPro
+    ];
   };
 
   # The agent's IDE integration: Claude Code started from the IDE, or
@@ -65,10 +68,12 @@ let
   themes = {
     dracula = "371dce76-a3c5-4429-91af-41cf86094744";
     alucard = "f8c76d9a-2c8d-4e4f-a327-d7b5c1ce6d3e";
-    draculaPro = "171dce76-a3c5-4429-91af-41cf86094740";
+    draculaPro = "6d30bf2a-1dd5-5f9e-a778-47459034a886";
+    alucardPro = "e81f345e-a8ea-5ab9-ae90-0eb32d385d45";
   };
 
   darkTheme = if draculaPro != null then themes.draculaPro else themes.dracula;
+  lightTheme = if draculaPro != null then themes.alucardPro else themes.alucard;
 
   plugins = [
     draculaClassic
@@ -166,7 +171,7 @@ let
     "options/laf.xml".application = component "LafManager" {
       "@autodetect" = "true";
       preferred-dark-laf."@themeId" = darkTheme;
-      preferred-light-laf."@themeId" = themes.alucard;
+      preferred-light-laf."@themeId" = lightTheme;
     };
 
     # The default project's settings are what a new project starts
