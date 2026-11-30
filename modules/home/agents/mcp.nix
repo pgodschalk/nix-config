@@ -184,7 +184,7 @@ in
 
           context7.secrets.CONTEXT7_API_KEY = {
             provider = "op-personal";
-            value = "op://Private/t7uhvov2kgiiwsivkc2rgehjn4/credential";
+            value = "op://Private/t7uhvov2kgiiwsivkc2rgehjn4/api token";
           };
 
           github-mcp.secrets.GITHUB_PERSONAL_ACCESS_TOKEN = {
