@@ -8,8 +8,6 @@
     "gh-actions-language-server": "0.0.3"
   },
   "overrides": {
-    "gh-actions-language-server": {
-      "@octokit/rest": "20.1.2"
-    }
+    "@octokit/rest@^19": "20.1.2"
   }
 }
