@@ -45,9 +45,16 @@ def main [
         }
     }
 
-    hide-env --ignore-errors ...(
-        $env | columns | where $it not-in [HOME PWD TMPDIR]
-    )
+    # Nushell refuses to hide the variables it keeps itself, such as PWD,
+    # CURRENT_FILE and config, and --ignore-errors does not cover that.
+    # A closure's environment is its own, so trying each name in one
+    # finds those that can go without hiding anything here.
+    # `$it` exists only in a row condition, not in this closure.
+    # nu-lint-ignore: where_closure_drop_parameter
+    let hideable = $env | columns | where {|name|
+        try { hide-env $name; true } catch { false }
+    }
+    hide-env ...($hideable | where $it not-in [HOME TMPDIR])
     # nu-lint's language server misreads this call: it cannot
     # resolve the `use` that imports the command.
     # nu-lint-ignore: spread_list_to_external
