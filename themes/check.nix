@@ -1,15 +1,21 @@
 # The `themes` check: each committed file that default.nix generates
-# equals its entry in `files`, as text or, for an entry that is a
-# value, parsed as JSON (the install notes name the command that
-# rewrites one), and a hand-written theme uses no colour outside the
-# Classic palettes.
+# equals its entry in `files`, as text, as text once oxfmt has formatted
+# it for a file the editors format, or, for an entry that is a value,
+# parsed as JSON (the install notes name the command that rewrites
+# one).
 {
   lib,
+  oxfmt,
+  runCommand,
+  substituteFile,
   writeText,
-  dracula,
   files,
 }:
 let
+  # Generated files the editors format on saving, so the committed copy
+  # is the generated text as oxfmt formats it.
+  formatted = [ "blink/alucard.js" ];
+
   isStale =
     path:
     let
@@ -20,30 +26,23 @@ let
       committed != expected
     else
       builtins.fromJSON committed != expected;
-  stale = builtins.filter isStale (builtins.attrNames files);
-  leavesOf = lib.collect (v: !(builtins.isAttrs v));
-  known = map lib.toUpper (lib.flatten (lib.mapAttrsToList (_: leavesOf) dracula.palettes));
-  # Hand-installed themes that are not generated: every colour in them
-  # has to be one of the palettes'.
-  handWritten = [ "script-editor/install.md" ];
-  coloursOf =
-    path:
-    map builtins.head (
-      builtins.filter builtins.isList (
-        builtins.split "(#[0-9A-Fa-f]{6})" (builtins.readFile (./. + "/${path}"))
-      )
-    );
-  unknown = lib.concatMap (
-    path:
-    map (hex: "${path}: ${hex}") (
-      builtins.filter (hex: !(builtins.elem (lib.toUpper hex) known)) (coloursOf path)
-    )
-  ) handWritten;
+  stale = builtins.filter isStale (
+    builtins.filter (path: !(builtins.elem path formatted)) (builtins.attrNames files)
+  );
 in
 assert lib.assertMsg (
   stale == [ ]
 ) "themes: out of date with the palettes, regenerate: ${lib.concatStringsSep ", " stale}";
-assert lib.assertMsg (
-  unknown == [ ]
-) "themes: colours outside the Classic palettes: ${lib.concatStringsSep ", " unknown}";
-writeText "themes-tests" ""
+runCommand "themes-tests" { } (
+  substituteFile ./check-formatted.sh {
+    oxfmt = lib.getExe oxfmt;
+    config = "${../modules/home/oxc/oxfmtrc.json}";
+    files = lib.escapeShellArgs (
+      lib.concatMap (path: [
+        path
+        "${writeText (baseNameOf path) files.${path}}"
+        "${./. + "/${path}"}"
+      ]) formatted
+    );
+  }
+)

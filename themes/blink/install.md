@@ -46,9 +46,11 @@ import the raw URL again.
 ## Regenerating alucard.js
 
 `alucard.js` is generated from the `dracula-blink-shell` input and a flake check
-fails when it drifts. After `nix flake update dracula-blink-shell`, or a change
-to `lib/dracula.nix`, rewrite it from the repository root:
+fails when it drifts from that text as oxfmt formats it. After
+`nix flake update dracula-blink-shell`, or a change to `lib/dracula.nix`,
+rewrite it from the repository root:
 
 ```sh
-nix eval --raw '.#lib.themes."blink/alucard.js"' > themes/blink/alucard.js
+nix eval --raw '.#lib.themes."blink/alucard.js"' |
+  .mise/tasks/format --stdin themes/blink/alucard.js > themes/blink/alucard.js
 ```

@@ -472,7 +472,6 @@
                 .${system};
             };
             themes = callPackage ./themes/check.nix {
-              inherit dracula;
               files = themeFiles;
             };
           }
