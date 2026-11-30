@@ -124,6 +124,8 @@ in
         ".config/glab-cli"
         ".config/op"
         ".docker/config.json"
+        ".omp/agent"
+        ".pi/agent/auth.json"
       ]
       ++ [ "${config.home.sessionVariables.CLAUDE_CONFIG_DIR}/.credentials.json" ];
 

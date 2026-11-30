@@ -19,7 +19,11 @@ in
   # directory but the attachment and scratch directories it hands its
   # agents and the `orca` launcher on their PATH.
   my.claudeCode = {
-    sandboxDenyRead = [ "${config.xdg.configHome}/orca" ];
+    sandboxDenyRead = [
+      "${config.xdg.configHome}/orca"
+      # The daemon's secret store, named with a hash.
+      "${config.home.homeDirectory}/.orca"
+    ];
     sandboxAllowRead = map (name: "${config.xdg.configHome}/orca/${name}") [
       "agent-session-attachments"
       "chat-scratch"

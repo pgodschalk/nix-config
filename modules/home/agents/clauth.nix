@@ -157,12 +157,16 @@ in
   };
 
   config = {
-    # Each account's login. A session's runtime directory holds a copy
-    # under a name that changes with every session, which a fixed list
-    # cannot name.
-    my.claudeCode.sandboxDenyRead = map (
-      account: "${config.home.homeDirectory}/.clauth/profiles/${account}/credentials.json"
-    ) accounts;
+    # Each account's login, which a session's runtime directory links
+    # to, and the environments clauth hands its gateway and sessions.
+    # The rest of ~/.clauth stays readable: a session's skills are
+    # reached through it.
+    my.claudeCode.sandboxDenyRead =
+      map (account: "${config.home.homeDirectory}/.clauth/profiles/${account}/credentials.json") accounts
+      ++ map (file: "${config.home.homeDirectory}/.clauth/${file}") [
+        "base-env.json"
+        "gateway-env.json"
+      ];
 
     # clauth-settle as well as the activation entry, for the first
     # logins.
