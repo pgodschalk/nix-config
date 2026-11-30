@@ -45,6 +45,15 @@ let
     };
   };
 
+  # The importer, built only once its tests pass.
+  importThemes = pkgs.runCommand "rex-import-themes.py" { } (
+    substituteFile ./rex/import-themes-build.sh {
+      python = lib.getExe (pkgs.python3.withPackages (ps: [ ps.pytest ]));
+      script = "${./rex/import_themes.py}";
+      tests = "${./rex/test_import_themes.py}";
+    }
+  );
+
   # One `--theme ID APPEARANCE PATH` triple per entry of `themes`, from
   # the copies ghostty.nix installs, whose slot 8 is the comment colour.
   themeArgs = lib.concatLists (
@@ -114,7 +123,7 @@ in
       lib.hm.dag.entryAfter [ "ghosttyThemes" ] (
         substituteFile ./rex/import-themes.sh {
           python = lib.getExe pkgs.python3;
-          script = "${./rex/import-themes.py}";
+          script = "${importThemes}";
           themes = lib.escapeShellArgs themeArgs;
         }
       )

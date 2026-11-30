@@ -2,8 +2,9 @@
 
 Rex keeps its custom themes in the `Workspace.customThemes` default: a
 JSON array stored as plist data. This builds the entry Rex's own
-"Import Theme File" action would, and replaces entries by id, so themes
-added in the app are kept and a re-run changes nothing.
+"Import Theme File" action would, except that slots 16-255 are xterm's
+rather than generated, as in Ghostty, and replaces entries by id, so
+themes added in the app are kept and a re-run changes nothing.
 """
 
 import argparse
@@ -47,6 +48,22 @@ def rgb(value: str) -> dict[str, Any]:
     }
 
 
+def xterm_extended() -> dict[str, dict[str, Any]]:
+    """Return xterm's slots 16-255, keyed by index, as Rex's records.
+
+    Programs that pick a 256-colour slot, such as Claude Code's diffs,
+    assume these values; a cube generated from a light theme's base 16
+    runs dark at the high end instead.
+    """
+    levels = (0x00, 0x5F, 0x87, 0xAF, 0xD7, 0xFF)
+    cube = [(r, g, b) for r in levels for g in levels for b in levels]
+    greys = [(v, v, v) for v in range(0x08, 0xEF, 0x0A)]
+    return {
+        str(index): rgb("#{:02X}{:02X}{:02X}".format(*channels))
+        for index, channels in enumerate(cube + greys, start=16)
+    }
+
+
 def palette(path: Path) -> dict[str, Any]:
     """Read a Ghostty theme file into Rex's `palette` record."""
     colours: dict[str, dict[str, Any]] = {}
@@ -70,9 +87,9 @@ def palette(path: Path) -> dict[str, Any]:
     return {
         **colours,
         "ansi": [ansi[i] for i in range(16)],
-        "paletteGenerate": True,
-        "paletteHarmonious": True,
-        "paletteBase": {},
+        "paletteGenerate": False,
+        "paletteHarmonious": False,
+        "paletteBase": xterm_extended(),
         "paletteOverrides": {},
     }
 
