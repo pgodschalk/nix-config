@@ -29,7 +29,7 @@ buildNpmPackage {
 
   nativeBuildInputs = [ makeWrapper ];
 
-  npmDepsHash = "sha256-kamTrxE55BQKcNzPNkrbLXdu1TRYUyWKlNtthYDyQq4=";
+  npmDepsHash = "sha256-v1Ji1KPvH4L5OHwzyFKLVmOKP6owoHfuCbYwygVtOB0=";
 
   # A pure dependency fetch; without this npm looks for a `build` script
   # and fails.
