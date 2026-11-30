@@ -1047,11 +1047,11 @@
         "ubiops-skill": "ubiops-skill"
       },
       "locked": {
-        "lastModified": 1796036793,
-        "narHash": "sha256-jpClUzyTR0XH9kMyM45YyTBcBMMMslJLR7zBX2AQd1U=",
+        "lastModified": 1796065258,
+        "narHash": "sha256-iSo6HSTWVMDZA1GbMIMDGsKfkrgnW4V2wUiDoi/0ItU=",
         "ref": "refs/heads/main",
-        "rev": "77788f670ae3be3fe8ec9c85f094f001a14c3a78",
-        "revCount": 93,
+        "rev": "a8122e8ef51fe35e3860335412ba4d686fc63ba2",
+        "revCount": 94,
         "type": "git",
         "url": "ssh://git@git.dutchanalytics.net/patrick.godschalk/ubiops-nix-config.git"
       },
