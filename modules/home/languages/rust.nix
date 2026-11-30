@@ -117,7 +117,11 @@ in
 
         mbx
         codelldb
-      ];
+      ]
+      # rustc links through `cc`, which macOS has from the Command Line
+      # Tools and NixOS has nowhere: without it every build fails,
+      # `cargo install` and mise's cargo backend among them.
+      ++ lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) [ pkgs.stdenv.cc ];
       guides = [
         72
         100
