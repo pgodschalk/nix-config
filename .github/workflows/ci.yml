@@ -45,8 +45,13 @@ jobs:
         with:
           persist-credentials: false
 
+      # The setup every job shares; the darwin job says why.
       - name: Set up Nix
         uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        with:
+          extra-conf: >-
+            allowed-impure-host-deps = /System/Library /bin/sh /dev /usr/lib
+            /usr/share/icu
 
       - name: Check every language is formatted and linted
         id: languages
@@ -268,8 +273,13 @@ jobs:
         with:
           persist-credentials: false
 
+      # The setup every job shares; the darwin job says why.
       - name: Set up Nix
         uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        with:
+          extra-conf: >-
+            allowed-impure-host-deps = /System/Library /bin/sh /dev /usr/lib
+            /usr/share/icu
 
       # Every check under checks.x86_64-linux, clippy's on the Rust
       # among them.
@@ -294,8 +304,17 @@ jobs:
         with:
           persist-credentials: false
 
+      # The Mac's allowed-impure-host-deps from modules/darwin/base.nix,
+      # without which marksman cannot read the system ICU data it asks
+      # for; the two lists change together. Every job passes the same
+      # inputs, as .github/languages.json's `setup` requires, and Linux
+      # ignores the paths.
       - name: Set up Nix
         uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        with:
+          extra-conf: >-
+            allowed-impure-host-deps = /System/Library /bin/sh /dev /usr/lib
+            /usr/share/icu
 
       # On a Mac because it cannot run anywhere else: agents/skills.nix
       # enumerates skills with `readDir` over fetched store paths, and

@@ -391,7 +391,9 @@
     }
   },
   "setup": {
-    "DeterminateSystems/nix-installer-action": {},
+    "DeterminateSystems/nix-installer-action": {
+      "extra-conf": "allowed-impure-host-deps = /System/Library /bin/sh /dev /usr/lib /usr/share/icu"
+    },
     "actions/checkout": {
       "persist-credentials": false
     }
