@@ -85,8 +85,16 @@ in
     xdg.configFile."jouet/config.toml".source = toml.generate "jouet-config.toml" cfg.settings;
 
     my = {
-      # The logs jouet's hooks write from inside a sandboxed command.
-      claudeCode.sandboxWritePaths = [ "${config.xdg.dataHome}/jouet/logs" ];
+      # What `jouet test` writes from inside a sandboxed command: the full
+      # log, the timing ledger `jouet cost` reads and the session's record
+      # of runs. Without the log it fails; without the other two it passes
+      # and records nothing. The hooks' own state beside them stays
+      # read-only.
+      claudeCode.sandboxWritePaths = map (dir: "${config.xdg.stateHome}/jouet/${dir}") [
+        "logs"
+        "ledger"
+        "sessions"
+      ];
 
       # What `jouet setup claude` installs: its onboarding skill and its
       # hooks, so a manual `jouet setup claude` changes nothing.
