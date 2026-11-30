@@ -21,7 +21,11 @@
     "BUN_INSTALL_CACHE_DIR"
   ];
 
-  my.claudeCode.sandboxWritePaths = [ config.home.sessionVariables.BUN_INSTALL_CACHE_DIR ];
+  my.claudeCode = {
+    sandboxWritePaths = [ config.home.sessionVariables.BUN_INSTALL_CACHE_DIR ];
+    # The registry `bun install` resolves and downloads from.
+    sandboxDomains = [ "registry.npmjs.org" ];
+  };
 
   # bun's global bunfig, which it reads from the config directory for
   # package-manager commands. A version must be a day old before

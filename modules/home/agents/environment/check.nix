@@ -239,6 +239,19 @@ let
     "jj --config signing.behavior=drop git fetch *"
     "jj --config signing.behavior=drop git push *"
   ];
+  # And mise's tasks against a local service stack, which the Linux
+  # sandbox's private localhost cannot reach (modules/home/mise.nix).
+  serviceTaskCommands =
+    lib.concatMap
+      (task: [
+        "mise run ${task} *"
+        "jouet test --cmd -- mise run ${task} *"
+      ])
+      [
+        "test"
+        "e2e"
+        "chaos"
+      ];
 in
 assert lib.assertMsg (
   commandOf macHome == command
@@ -360,12 +373,13 @@ assert lib.assertMsg (socketsOf galaxyHome == [ ]) (
 );
 assert lib.assertMsg
   (
-    excludedOf galaxyHome == gitNetworkCommands
+    lib.sort lib.lessThan (excludedOf galaxyHome)
+    == lib.sort lib.lessThan (gitNetworkCommands ++ serviceTaskCommands)
     && ((strategiesOf galaxyHome).sandbox.excludedCommands or null) == "union"
   )
   (
-    "agent-git: galaxy's Claude Code does not run git's network commands, "
-    + "and those alone, outside the sandbox"
+    "agent-git: galaxy's Claude Code does not run git's network commands "
+    + "and mise's service tasks, and those alone, outside the sandbox"
   );
 # The Mac's sandbox reaches Secretive, so git stays inside it; only
 # SnippetsLab's `lab` leaves it, to reach its app.

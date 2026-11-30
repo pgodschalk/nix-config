@@ -13,6 +13,14 @@ let
 
   secretCache = lib.getExe config.my.secretCache.package;
 
+  # Task names that, by convention across repositories, run against a
+  # local service stack.
+  serviceTasks = [
+    "test"
+    "e2e"
+    "chaos"
+  ];
+
   # A directory holding mise.nu rather than a bare file: Nushell takes a
   # module's name from the file stem, and a store path's stem carries
   # the hash, so `use` would define the wrapper as `<hash>-mise`. The
@@ -53,10 +61,30 @@ in
     my = {
       # What a sandboxed `mise exec` or `mise run` writes outside the
       # project, at mise's default places.
-      claudeCode.sandboxWritePaths = [
-        "${config.xdg.cacheHome}/mise/lockfiles"
-        "${config.xdg.dataHome}/mise/command-wrappers"
-      ];
+      claudeCode = {
+        sandboxWritePaths = [
+          "${config.xdg.cacheHome}/mise/lockfiles"
+          "${config.xdg.dataHome}/mise/command-wrappers"
+          # What `mise run` records of each task and config it runs.
+          "${config.xdg.stateHome}/mise/task-history"
+          "${config.xdg.stateHome}/mise/tracked-configs"
+        ];
+        # Every call that reads a config opens the lock for writing. The
+        # trust records beside it stay read-only, or a sandboxed command
+        # could trust any repository's tasks.
+        sandboxWriteFiles = [ "${config.xdg.stateHome}/mise/trusted-configs.lock" ];
+      }
+      # The tasks that run against services on the host: a compose
+      # stack's Postgres on localhost, or Docker's socket for the stack
+      # itself. On Linux a sandboxed command has a localhost of its own
+      # and no socket, so these run outside it, bare or through `jouet
+      # test`. The Mac's sandbox reaches the host's localhost.
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        sandboxExcludedCommands = lib.concatMap (task: [
+          "mise run ${task} *"
+          "jouet test --cmd -- mise run ${task} *"
+        ]) serviceTasks;
+      };
 
       mise.settings = {
         # Nix updates mise; the notice on every call cannot be acted on.
