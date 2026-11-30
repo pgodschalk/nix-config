@@ -3,11 +3,14 @@
 {
   config,
   lib,
+  pkgs,
   substituteFile,
   ...
 }:
 let
   cfg = config.my.claudeCode;
+
+  tilde = path: lib.replaceStrings [ config.home.homeDirectory ] [ "~" ] path;
 in
 {
   options.my.claudeCode = {
@@ -40,6 +43,17 @@ in
       '';
     };
 
+    sandboxDenyRead = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = ''
+        Absolute files and directories holding credentials that a
+        sandboxed command may not read, each declared by the module that
+        owns them. A sandboxed command reaches hosts that take uploads,
+        so what it can read it can send out.
+      '';
+    };
+
     sandboxWritePaths = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -65,6 +79,45 @@ in
   };
 
   config = {
+    # `claude-sandbox-probe`, which checks a session's sandbox against
+    # these lists from inside it.
+    home.packages = [
+      (pkgs.writeShellApplication {
+        name = "claude-sandbox-probe";
+        text = substituteFile ./sandbox/probe.sh {
+          writable = lib.escapeShellArgs cfg.sandboxWritePaths;
+          files = lib.escapeShellArgs cfg.sandboxWriteFiles;
+          unreadable = lib.escapeShellArgs (lib.unique cfg.sandboxDenyRead);
+          readOnly = lib.escapeShellArgs (
+            map (path: "${config.home.homeDirectory}/${path}") [
+              ".config"
+              ".local/bin"
+              ".local/share/cargo/bin"
+              ".local/share/go"
+              ".local/share/mise/command-wrappers"
+              ".local/share/mise/installs"
+              ".local/share/mise/shims"
+              ".local/state/jouet/seen"
+              ".local/state/mise/trusted-configs"
+            ]
+          );
+        };
+      })
+    ];
+
+    # Claude Code's own login, in the managed config directory and in
+    # ~/.claude, and the logins of tools nothing here configures.
+    my.claudeCode.sandboxDenyRead =
+      map (file: "${config.home.homeDirectory}/${file}") [
+        ".claude/.credentials.json"
+        ".config/gcloud"
+        ".config/glab-cli"
+        ".config/op"
+        ".docker/config.json"
+        ".ssh/google_compute_engine"
+      ]
+      ++ [ "${config.home.sessionVariables.CLAUDE_CONFIG_DIR}/.credentials.json" ];
+
     home.activation = {
       claudeCodeSandboxDirs = lib.mkIf (cfg.sandboxWritePaths != [ ]) (
         lib.hm.dag.entryAfter [ "writeBoundary" ] (
@@ -102,14 +155,21 @@ in
       // lib.optionalAttrs (cfg.sandboxExcludedCommands != [ ]) {
         excludedCommands = cfg.sandboxExcludedCommands;
       }
-      // lib.optionalAttrs (cfg.sandboxWritePaths ++ cfg.sandboxWriteFiles != [ ]) {
-        filesystem.allowWrite = map (path: lib.replaceStrings [ config.home.homeDirectory ] [ "~" ] path) (
-          cfg.sandboxWritePaths ++ cfg.sandboxWriteFiles
-        );
+      // {
+        filesystem =
+          lib.optionalAttrs (cfg.sandboxWritePaths ++ cfg.sandboxWriteFiles != [ ]) {
+            allowWrite = map tilde (cfg.sandboxWritePaths ++ cfg.sandboxWriteFiles);
+          }
+          // lib.optionalAttrs (cfg.sandboxDenyRead != [ ]) {
+            denyRead = map tilde (lib.unique cfg.sandboxDenyRead);
+          };
       };
       strategies.sandbox = {
         excludedCommands = "union";
-        filesystem.allowWrite = "replace";
+        filesystem = {
+          allowWrite = "replace";
+          denyRead = "replace";
+        };
         network.allowedDomains = "replace";
       };
     };

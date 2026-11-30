@@ -29,6 +29,14 @@ let
   cfg = config.my.clauth;
   json = pkgs.formats.json { };
 
+  # The accounts, in the order the chain moves a spent session along.
+  # clauth matches an account's name exactly.
+  accounts = [
+    "Personal"
+    "Work"
+    "Spare1"
+  ];
+
   inherit (localPkgs) clauth;
   claudeCode = localPkgs.claude-code;
   launcher = localPkgs.nuLauncher;
@@ -54,13 +62,8 @@ let
     script = ./clauth/settle.nu;
     runtimeEnv.CLAUTH_SETTLE = "${json.generate "clauth-settle.json" {
       # The chain moves a spent session to the other of Personal and
-      # Work, and to Spare1 only once both are spent. clauth matches an
-      # account's name exactly.
-      chain = [
-        "Personal"
-        "Work"
-        "Spare1"
-      ];
+      # Work, and to Spare1 only once both are spent.
+      chain = accounts;
       last_resort = "Spare1";
       models = {
         default = "opus";
@@ -154,6 +157,13 @@ in
   };
 
   config = {
+    # Each account's login. A session's runtime directory holds a copy
+    # under a name that changes with every session, which a fixed list
+    # cannot name.
+    my.claudeCode.sandboxDenyRead = map (
+      account: "${config.home.homeDirectory}/.clauth/profiles/${account}/credentials.json"
+    ) accounts;
+
     # clauth-settle as well as the activation entry, for the first
     # logins.
     # The wrapper's bin/clauth wins over the package's, whose shell

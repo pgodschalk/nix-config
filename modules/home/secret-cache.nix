@@ -108,6 +108,13 @@ in
 
     home.packages = [ secretCache ] ++ plugins.profilePackages cfg.plugin;
 
+    # The cache's identity and the copies it writes into fnox's
+    # config.toml.
+    my.claudeCode.sandboxDenyRead = [
+      "${config.xdg.stateHome}/secret-cache"
+      "${config.xdg.configHome}/fnox/config.toml"
+    ];
+
     # After linkGeneration, so the definitions compared are this
     # generation's.
     home.activation.secretCache = lib.hm.dag.entryAfter [ "linkGeneration" ] (

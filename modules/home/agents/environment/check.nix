@@ -231,13 +231,13 @@ let
   # A list of its own rather than nixos/ssh.nix's, so a setter that
   # drops or adds a command fails here instead of matching itself.
   gitNetworkCommands = [
-    "git fetch *"
-    "git pull *"
-    "git push *"
-    "jj git fetch *"
-    "jj git push *"
-    "jj --config signing.behavior=drop git fetch *"
-    "jj --config signing.behavior=drop git push *"
+    "git fetch"
+    "git pull"
+    "git push"
+    "jj git fetch"
+    "jj git push"
+    "jj --config signing.behavior=drop git fetch"
+    "jj --config signing.behavior=drop git push"
   ];
   # And mise's tasks against a local service stack, which the Linux
   # sandbox's private localhost cannot reach (modules/home/mise.nix).

@@ -143,15 +143,35 @@ be.
   fails without a prompt. galaxy's Claude Code settings therefore name
   `git fetch`, `git pull`, `git push`, `jj git fetch` and `jj git push`, the jj
   two also with `--config signing.behavior=drop`, in `sandbox.excludedCommands`:
-  a call made of those alone runs with no sandbox at all, its file system and
-  network limits included, where `GIT_SSH_COMMAND` names the agents'
-  configuration. It still goes through the permission flow, and whatever such a
-  command starts, a hook or a transport helper, is outside the sandbox with it.
-  Every other command stays sandboxed, and so does a call that adds a `cd`, uses
-  `git -C` or chains a command no entry covers. The Mac's settings name one
-  entry there as well, `lab`, SnippetsLab's command-line tool, which cannot
-  reach the running app from inside the sandbox: a call made of it alone runs
-  outside the sandbox on the same terms.
+  a call made of exactly one of those, with no argument, runs with no sandbox at
+  all, its file system and network limits included, where `GIT_SSH_COMMAND`
+  names the agents' configuration. It still goes through the permission flow,
+  and whatever such a command starts, a hook or a transport helper, is outside
+  the sandbox with it. An argument would let the call name that helper
+  (`--upload-pack`, `--receive-pack`, jj's `--config`), so any argument keeps it
+  sandboxed, as a call that adds a `cd`, uses `git -C` or chains a command no
+  entry covers does.
+
+  galaxy's settings also run `mise run test`, `mise run e2e` and
+  `mise run chaos`, bare or through `jouet test --cmd --`, outside the sandbox
+  in every repository, since those tasks reach a compose stack's Postgres or
+  Docker's socket, and nix-config's own settings do the same for its tasks that
+  run nix, which needs the daemon's socket. Such a task runs code the sandboxed
+  agent can edit, its task definition and the tests included, so in a repository
+  mise trusts, an agent can run code of its own outside the sandbox by editing a
+  test and running the task. mise refuses an untrusted repository's tasks, and
+  its trust records stay read-only to the sandbox.
+
+  The build caches a sandboxed command writes are shared with builds outside it:
+  Cargo's registry, Go's module and build caches, uv's and bun's. A sandboxed
+  command can therefore poison what a later build, rust-analyzer's included,
+  compiles or links. What runs from the user's PATH, mise's installs and shims,
+  `CARGO_HOME/bin` and `GOPATH`, stays read-only, and so do the credentials the
+  modules list in `my.claudeCode.sandboxDenyRead`: a sandboxed command reaches
+  hosts that take uploads, GitHub among them. The Mac's settings name one entry
+  there as well, `lab`, SnippetsLab's command-line tool, which cannot reach the
+  running app from inside the sandbox: a call made of it alone runs outside the
+  sandbox on the same terms.
 
 - **The SSH public keys** in `modules/home/ssh/authorized-keys.nix`, the
   authentication key in `modules/home/ssh/secretive.pub`, the signing key in

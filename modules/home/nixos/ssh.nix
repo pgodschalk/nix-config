@@ -19,16 +19,19 @@
     # Claude Code's Linux sandbox refuses every Unix socket, this
     # agent's too, so git's network commands run outside it, where
     # GIT_SSH_COMMAND names the agents' configuration. jj runs git for
-    # the transport. A call with a `cd`, a `git -C` or a command no
-    # pattern covers stays sandboxed.
+    # the transport. Each is exact, with no argument: git takes the
+    # program it runs as an option (`--upload-pack`, `--receive-pack`)
+    # and jj takes `--config` after the subcommand. A call with a `cd`,
+    # a `git -C`, an argument or a command no pattern covers stays
+    # sandboxed.
     claudeCode.sandboxExcludedCommands = [
-      "git fetch *"
-      "git pull *"
-      "git push *"
-      "jj git fetch *"
-      "jj git push *"
-      "jj --config signing.behavior=drop git fetch *"
-      "jj --config signing.behavior=drop git push *"
+      "git fetch"
+      "git pull"
+      "git push"
+      "jj git fetch"
+      "jj git push"
+      "jj --config signing.behavior=drop git fetch"
+      "jj --config signing.behavior=drop git push"
     ];
 
     # The Orca runtime's agents cannot answer a PIN prompt, so without a
