@@ -9,7 +9,9 @@
 # sandbox.
 #
 # Dependabot bumps package.json and its lockfile; on its branch the
-# renovate-hashes workflow sets npmDepsHash.
+# renovate-hashes workflow sets npmDepsHash. package.json's `overrides`
+# lift transitive dependencies to patched releases that upstream's
+# ranges exclude; drop one once upstream's own range admits the fix.
 {
   lib,
   buildNpmPackage,
@@ -27,7 +29,7 @@ buildNpmPackage {
 
   nativeBuildInputs = [ makeWrapper ];
 
-  npmDepsHash = "sha256-y3wZ2SfUJ2I2UkpkKJsp/G7RsOjUt1N6zHZOHJ06iaM=";
+  npmDepsHash = "sha256-kamTrxE55BQKcNzPNkrbLXdu1TRYUyWKlNtthYDyQq4=";
 
   # A pure dependency fetch; without this npm looks for a `build` script
   # and fails.

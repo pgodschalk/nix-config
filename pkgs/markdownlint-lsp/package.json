@@ -6,5 +6,13 @@
   "description": "Lockfile pin for buildNpmPackage; see ../markdownlint-lsp.nix",
   "dependencies": {
     "markdownlint-lsp": "0.11.2"
+  },
+  "overrides": {
+    "markdownlint-lsp": {
+      "minimatch": "^11.0.1"
+    },
+    "micromark-extension-math": {
+      "katex": "^0.18.2"
+    }
   }
 }
