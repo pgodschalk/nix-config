@@ -382,14 +382,15 @@
       "locked": {
         "lastModified": 1794419916,
         "narHash": "sha256-FgapGKBlIoln0GpNfsUDbqrN8mGdFfQCbB6IixPfODs=",
+        "ref": "refs/heads/main",
         "rev": "987063b64b48dd842c64ad3413dec0ac5b19c55a",
         "revCount": 476,
         "type": "git",
-        "url": "file:///Users/patrick/Developer/github.com/dracula-pro/dracula-pro"
+        "url": "ssh://git@github.com/dracula-pro/dracula-pro.git"
       },
       "original": {
         "type": "git",
-        "url": "file:///Users/patrick/Developer/github.com/dracula-pro/dracula-pro"
+        "url": "ssh://git@github.com/dracula-pro/dracula-pro.git"
       }
     },
     "dracula-ripgrep": {
@@ -1048,14 +1049,15 @@
       "locked": {
         "lastModified": 1796036793,
         "narHash": "sha256-jpClUzyTR0XH9kMyM45YyTBcBMMMslJLR7zBX2AQd1U=",
+        "ref": "refs/heads/main",
         "rev": "77788f670ae3be3fe8ec9c85f094f001a14c3a78",
         "revCount": 93,
         "type": "git",
-        "url": "file:///Users/patrick/Developer/git.dutchanalytics.net/patrick.godschalk/ubiops-nix-config"
+        "url": "ssh://git@git.dutchanalytics.net/patrick.godschalk/ubiops-nix-config.git"
       },
       "original": {
         "type": "git",
-        "url": "file:///Users/patrick/Developer/git.dutchanalytics.net/patrick.godschalk/ubiops-nix-config"
+        "url": "ssh://git@git.dutchanalytics.net/patrick.godschalk/ubiops-nix-config.git"
       }
     }
   },

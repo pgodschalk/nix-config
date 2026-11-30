@@ -33,7 +33,7 @@ run = """
 .github/scripts/nu.sh .github/scripts/nix-eval.nu \
   '.#nixosConfigurations.galaxy.config.system.build.toplevel.drvPath'"""
 
-# Not one of CI's: both private inputs, which only this machine has. The
+# Not one of CI's: both private inputs, which only my own hosts fetch. The
 # stubbed tasks take the Classic branch of every theme; this one
 # evaluates the two systems as they are activated.
 [tasks."eval:real"]

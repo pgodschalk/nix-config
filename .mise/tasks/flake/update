@@ -39,7 +39,7 @@ def main [
     }
 
     if ($inputs | is-empty) or ("work" in $inputs) {
-        warn-dirty-work
+        warn-unpushed-work
     }
 }
 
@@ -48,20 +48,33 @@ def work-checkout []: nothing -> string {
     open --raw flake.lock
     | from json
     | get nodes.work.original.url
-    | str replace --regex ^file:// ""
+    | checkout-of
 }
 
-# Nix locks no revision of a checkout with uncommitted changes, so the
-# update keeps `work` where it was without saying so.
-def warn-dirty-work []: nothing -> nothing {
+# Where a remote's clone lies: ~/Developer/<host>/<path>, without the
+# `.git`.
+def checkout-of []: string -> string {
+    let url = $in | url parse
+    let path = $url.path | str trim --left --char / | str replace --regex \.git$ ""
+    $nu.home-dir | path join Developer $url.host $path
+}
+
+# `work` locks its remote's head, so a change that is uncommitted or
+# not yet pushed in the checkout, the lock update above among them,
+# stays out of the update without the update saying so.
+def warn-unpushed-work []: nothing -> nothing {
     let work = open --raw flake.lock | from json | get nodes.work
     let checkout = work-checkout
-    let changes = jj --repository $checkout diff --summary
-    if ($changes | is-not-empty) {
+    let unpushed = (
+        jj --repository $checkout log --no-graph
+            --revisions "(::@ ~ ::remote_bookmarks()) ~ empty()"
+            --template 'commit_id.short() ++ "\n"'
+    )
+    if ($unpushed | is-not-empty) {
         let rev = $work.locked.rev | str substring 0..7
         # A warning: the update itself succeeded.
         # nu-lint-ignore: error_make_for_non_fatal
-        print --stderr ($"flake:update: ($checkout) has uncommitted changes, "
-            + $"so `work` stays at ($rev).")
+        print --stderr ($"flake:update: ($checkout) has changes not pushed, "
+            + $"so `work` stays at ($rev); push them and update again.")
     }
 }

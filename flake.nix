@@ -150,17 +150,22 @@
       flake = false;
     };
 
-    # Dracula Pro, the paid theme, from its local clone: only this pin
-    # is public. Building without it means
+    # The two private inputs, from their remotes over SSH, so every host
+    # that holds a key to them evaluates the same pins. A change to
+    # either is seen once it is pushed; before that,
+    # `--override-input <name> path:<checkout>` evaluates the checkout.
+
+    # Dracula Pro, the paid theme: only this pin is public. Building
+    # without it means
     # `--override-input dracula-pro path:./stubs/dracula-pro`.
     dracula-pro = {
-      url = "git+file:///Users/patrick/Developer/github.com/dracula-pro/dracula-pro";
+      url = "git+ssh://git@github.com/dracula-pro/dracula-pro.git";
       flake = false;
     };
 
-    # The private work layer, never pushed. Building without it means
+    # The private work layer. Building without it means
     # `--override-input work path:./stubs/work`.
-    work.url = "git+file:///Users/patrick/Developer/git.dutchanalytics.net/patrick.godschalk/ubiops-nix-config";
+    work.url = "git+ssh://git@git.dutchanalytics.net/patrick.godschalk/ubiops-nix-config.git";
   };
 
   outputs =

@@ -221,28 +221,17 @@ ssh -A patrick@<address>
 one, which is also the way back in when the tailnet is down; day to day the way
 in is Rex.
 
-A switch takes both hosts. galaxy cannot evaluate its own configuration, because
-the private inputs are checkouts on the Mac, so the Mac evaluates it and copies
-the derivations and their sources over, galaxy builds them, and the switch is
-one `sudo` there. No command here wraps the four steps:
+galaxy switches itself, from its own checkout. The private inputs come over SSH,
+and `--sudo` evaluates and builds as the user, whose SSH keys fetch them, and
+runs only the activation as root:
 
 ```sh
-# On the Mac: evaluate with the private inputs, which prints <drv>.
-nix eval --raw \
-  '.#nixosConfigurations.galaxy.config.system.build.toplevel.drvPath'
-
-# On the Mac: copy that derivation and its sources to galaxy.
-nix copy --derivation --to ssh-ng://patrick@<address> <drv>
-
-# On galaxy: build it, which prints <toplevel>.
-nix build --no-link --print-out-paths '<drv>^*'
-
-# On galaxy, logged in with the agent forwarded: switch to it.
-sudo nixos-rebuild switch --store-path <toplevel>
+# On galaxy, logged in with the agent forwarded:
+nixos-rebuild switch --sudo --flake .#galaxy
 ```
 
-The evaluation takes no `--override-input`: a system from the stubs lacks
-everything the work layer adds, and a switch to one takes that off galaxy.
+The switch takes no `--override-input`: a system from the stubs lacks everything
+the work layer adds, and a switch to one takes that off galaxy.
 
 Flakes only see files that git knows about, so `git add` a new file before
 building or you will get a "path does not exist" error naming the file rather
