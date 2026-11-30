@@ -5,15 +5,7 @@
 # a shell at a prompt drops the agents' git command again
 # (modules/home/ssh.nix). A value may use systemd's specifiers, such as
 # %t for the runtime directory.
-{
-  config,
-  lib,
-  localPkgs,
-  ...
-}:
-let
-  inherit (localPkgs.orca-server) skills;
-in
+{ config, ... }:
 {
   # The runtime's keys, daemon token and session state, all of its
   # directory but the attachment and scratch directories it hands its
@@ -31,8 +23,10 @@ in
     ];
   };
 
-  my.agentSkills.storeSkills = lib.genAttrs skills.names (name: "${skills}/${name}");
-  my.agentSkills.appSkills = skills.names;
+  # Orca installs its own skills here, as real directories in
+  # ~/.agents/skills, which omp, Vibe and Zed read, with links to them
+  # in Claude Code's and Antigravity's skill directories; it reports a
+  # link into the store as missing. Nothing here links or removes them.
 
   my.agentHarnesses.orca.environment.variables = {
     # Without CLAUDE_CONFIG_DIR, Claude Code under Orca reads ~/.claude
