@@ -126,7 +126,19 @@ in
           }
         ];
         SubagentStart = [ { hooks = [ (hook "subagent-start") ]; } ];
-        Stop = [ { hooks = [ (hook "stop") ]; } ];
+        # hk's stop hook inside jouet's, so a stop gets one verdict, and
+        # hk's alone without jouet: `jouet setup claude`'s form.
+        Stop = [
+          {
+            hooks = [
+              {
+                type = "command";
+                command = "sh -c 'jouet --version >/dev/null 2>&1 || exec ${config.my.hk.agentStopHook}; exec jouet hook claude stop --hk \"${config.my.hk.agentStopHook}\"'";
+                timeout = 600;
+              }
+            ];
+          }
+        ];
       };
 
       jouet.settings = {
