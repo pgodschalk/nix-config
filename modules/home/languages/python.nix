@@ -23,6 +23,17 @@
   my.environment.guiVariables = [ "PYTHON_HISTORY" ];
 
   my = {
+    # uv's cache, locked at its root, and PyPI's index and downloads.
+    # The Pythons uv installs stay read-only: they run outside the
+    # sandbox.
+    claudeCode = {
+      sandboxWritePaths = [ "${config.xdg.cacheHome}/uv" ];
+      sandboxDomains = [
+        "pypi.org"
+        "files.pythonhosted.org"
+      ];
+    };
+
     languages = {
       # The list is restated to drop jedi and pylsp. No formatter: ruff
       # advertises formatting and ty does not, so Helix picks on

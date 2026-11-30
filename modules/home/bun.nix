@@ -22,7 +22,12 @@
   ];
 
   my.claudeCode = {
-    sandboxWritePaths = [ config.home.sessionVariables.BUN_INSTALL_CACHE_DIR ];
+    # The package cache and the runtime's transpiler cache, which bun
+    # keeps beside it under the cache directory.
+    sandboxWritePaths = [
+      config.home.sessionVariables.BUN_INSTALL_CACHE_DIR
+      "${config.xdg.cacheHome}/bun/@t@"
+    ];
     # The registry `bun install` resolves and downloads from.
     sandboxDomains = [ "registry.npmjs.org" ];
   };

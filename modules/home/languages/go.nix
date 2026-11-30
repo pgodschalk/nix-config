@@ -1,4 +1,12 @@
 { config, pkgs, ... }:
+let
+  # Go's os.UserCacheDir, which its tools put their caches under.
+  userCacheDir =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      "${config.home.homeDirectory}/Library/Caches"
+    else
+      config.xdg.cacheHome;
+in
 {
   home.sessionVariables = {
     # Two variables because the halves belong in different trees: GOPATH
@@ -20,19 +28,19 @@
   xdg.configFile."go/telemetry/mode".text = "off\n";
 
   my = {
-    # Both caches, the build cache at Go's default, and the hosts a
-    # module download reaches: the module proxy, which also serves the
-    # toolchains GOTOOLCHAIN=auto fetches, and the checksum database.
-    # GOPATH stays read-only: its bin is on PATH.
+    # The module cache; the build, golangci-lint and staticcheck caches
+    # at their defaults, under the OS's user cache directory; and the
+    # hosts a module download reaches: the module proxy, which also
+    # serves the toolchains GOTOOLCHAIN=auto fetches, and the checksum
+    # database. GOPATH stays read-only: its bin is on PATH.
     claudeCode = {
       sandboxWritePaths = [
         config.home.sessionVariables.GOMODCACHE
-        (
-          if pkgs.stdenv.hostPlatform.isDarwin then
-            "${config.home.homeDirectory}/Library/Caches/go-build"
-          else
-            "${config.xdg.cacheHome}/go-build"
-        )
+      ]
+      ++ map (name: "${userCacheDir}/${name}") [
+        "go-build"
+        "golangci-lint"
+        "staticcheck"
       ];
       sandboxDomains = [
         "proxy.golang.org"

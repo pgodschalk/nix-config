@@ -105,7 +105,7 @@ in
     # mbx's cache, at its default under the cache directory, and the
     # crates and git dependencies Cargo downloads into CARGO_HOME. The
     # rest of CARGO_HOME stays read-only: its bin is on PATH, and Cargo
-    # goes without its lock files there when it cannot write them.
+    # goes without its last-use database when it cannot write it.
     claudeCode = {
       sandboxWritePaths = [
         "${config.xdg.cacheHome}/mbx"
@@ -114,13 +114,19 @@ in
         # Where `cargo deny` keeps the advisory databases it clones.
         "${config.xdg.dataHome}/cargo/advisory-dbs"
       ];
+      # The locks Cargo takes around the registry, so a sandboxed build
+      # and rust-analyzer's own do not write it at once.
+      sandboxWriteFiles = map (name: "${config.xdg.dataHome}/cargo/${name}") [
+        ".package-cache"
+        ".package-cache-mutate"
+      ];
       sandboxDomains = [
         # crates.io's sparse index and its downloads.
         "index.crates.io"
         "static.crates.io"
         # `cargo deny check` clones RustSec's advisory database from
-        # GitHub. A sandboxed command holds no GitHub credential, so it
-        # can read there but not write.
+        # GitHub. GitHub also takes a push made with a token the command
+        # brings itself, so it is a way out for whatever it can read.
         "github.com"
       ];
     };

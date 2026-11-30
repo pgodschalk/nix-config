@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "sandbox": {
+    "excludedCommands": [
+      "mise run check *",
+      "mise run check:flake *",
+      "mise run eval:darwin *",
+      "mise run eval:galaxy *",
+      "mise run eval:linux *",
+      "mise run eval:real *",
+      "mise run flake:update *",
+      "mise run generate:formatters *",
+      "mise run generate:git-files *",
+      "mise run lint *",
+      "mise run test *",
+      "jouet test --cmd -- mise run check *",
+      "jouet test --cmd -- mise run check:flake *",
+      "jouet test --cmd -- mise run eval:darwin *",
+      "jouet test --cmd -- mise run eval:galaxy *",
+      "jouet test --cmd -- mise run eval:linux *",
+      "jouet test --cmd -- mise run eval:real *",
+      "jouet test --cmd -- mise run generate:formatters *",
+      "jouet test --cmd -- mise run generate:git-files *",
+      "jouet test --cmd -- mise run lint *",
+      "jouet test --cmd -- mise run test *"
+    ]
+  }
+}

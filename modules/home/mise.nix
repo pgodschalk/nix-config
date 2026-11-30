@@ -64,14 +64,20 @@ in
       claudeCode = {
         sandboxWritePaths = [
           "${config.xdg.cacheHome}/mise/lockfiles"
-          "${config.xdg.dataHome}/mise/command-wrappers"
-          # What `mise run` records of each task and config it runs.
+          # What `mise run` records of each task and config it runs,
+          # and the sources and outputs it compares to skip an
+          # unchanged task.
+          "${config.xdg.stateHome}/mise/task-auto-outputs"
           "${config.xdg.stateHome}/mise/task-history"
+          "${config.xdg.stateHome}/mise/task-sources"
           "${config.xdg.stateHome}/mise/tracked-configs"
         ];
         # Every call that reads a config opens the lock for writing. The
         # trust records beside it stay read-only, or a sandboxed command
-        # could trust any repository's tasks.
+        # could trust any repository's tasks. The rest of mise's state,
+        # data and cache stays read-only too: its installs, shims,
+        # command wrappers and cached binary paths decide what later
+        # runs outside the sandbox.
         sandboxWriteFiles = [ "${config.xdg.stateHome}/mise/trusted-configs.lock" ];
       }
       # The tasks that run against services on the host: a compose
