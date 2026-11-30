@@ -18,7 +18,7 @@
 
 let
   # renovate: datasource=github-releases depName=agent-sh/agnix
-  version = "0.62.0";
+  version = "0.62.1";
 in
 # DO_NOT_TRACK=1 turns off agnix's telemetry (lib/do-not-track.nix).
 doNotTrack (releaseBinary {
@@ -31,11 +31,11 @@ doNotTrack (releaseBinary {
     aarch64-darwin = [
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-lsp-aarch64-apple-darwin.tar.gz";
-        hash = "sha256-+0ZC0YZTFndL/WUWnXouZqEXI6XH+6/TlFKSMyVn/oU=";
+        hash = "sha256-c3aZYHJJLrJ1UTap0Fzt890g79u2OL2NALigMJxgh+4=";
       }
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-aarch64-apple-darwin.tar.gz";
-        hash = "sha256-3ImpJGX49iRIpuwDVk3Xp+UEVNnEGWAZZBEffDcQjD0=";
+        hash = "sha256-W8h0Dpdb8bvABGjfp7NPDWsj6/Z8wNkOn+5VkRnOEBg=";
       }
     ];
     aarch64-linux = [
@@ -51,11 +51,11 @@ doNotTrack (releaseBinary {
     x86_64-linux = [
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-lsp-x86_64-unknown-linux-gnu.tar.gz";
-        hash = "sha256-k2OWFTK8qpuELyqnpzZ2LWopCI/ETY6tjUfTxea1SS8=";
+        hash = "sha256-YBUlZ5PKg5dE7S6Pbh218VPboPHzFMAp6X6WQBnlhaI=";
       }
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-x86_64-unknown-linux-gnu.tar.gz";
-        hash = "sha256-PdN8NQz8IR5QuhdxiJTtLWLwXYgDj9jO8jaqCCpKDnU=";
+        hash = "sha256-WLkjCLvG1AOiswh1mSChgGBnQC8FEtS6ioEEsfhJpX0=";
       }
     ];
   };
