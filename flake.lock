@@ -629,11 +629,11 @@
     "glamour": {
       "flake": false,
       "locked": {
-        "lastModified": 1796026208,
-        "narHash": "sha256-dglHZQfU6F6OItzLuq20hYVrwCh2iI90AOvuDJdBMQE=",
+        "lastModified": 1796110428,
+        "narHash": "sha256-rPrmJ+yeE6tl57thcvqQdnAwfHhQSx0u7kSpzcupx7Y=",
         "owner": "charmbracelet",
         "repo": "glamour",
-        "rev": "0edb652e0044570fa5b7cdeb189e45585aa5d710",
+        "rev": "e67370051a286e62de7961fc82dbe9f5d90a1e23",
         "type": "github"
       },
       "original": {
