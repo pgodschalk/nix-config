@@ -19,6 +19,12 @@
 # nu-lint-ignore-file: unhandled_external_error, catch_builtin_error_try
 # nu-lint-ignore-file: add_label_to_error
 
+# The Install carries the disk passphrase and both host keys, and
+# LogLevel=ERROR hides OpenSSH's warning on a classical key exchange,
+# so only post-quantum hybrids are offered: a server without one fails
+# the Install instead of downgrading it.
+const KEX = "KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com"
+
 # The installer's host key is throwaway, as nixos-anywhere treats it.
 def --wrapped on-target [
     host: string # The address of the host
@@ -27,7 +33,7 @@ def --wrapped on-target [
     (
         $in
         | ssh -o UserKnownHostsFile=/dev/null
-            -o StrictHostKeyChecking=no -o LogLevel=ERROR
+            -o StrictHostKeyChecking=no -o LogLevel=ERROR -o $KEX
             $"root@($host)" ...$command
     )
 }
@@ -133,6 +139,7 @@ def main [
             nix run --inputs-from . "nixpkgs#nixos-anywhere" --
                 --flake $".#($name)"
                 --target-host $"root@($host)"
+                --ssh-option $KEX
                 --build-on remote
                 --phases kexec,disko,install
                 --disk-encryption-keys /tmp/secret.key $key
