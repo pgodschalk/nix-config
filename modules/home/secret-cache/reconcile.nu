@@ -33,9 +33,17 @@ def kept-copies [settings: record, profile: string]: record -> record {
     | reduce --fold {} {|copy, kept| $kept | insert $copy.key $copy.entry }
 }
 
-# What the cache file holds after reconciling `cached`.
+# What the cache file holds after reconciling `cached`. A provider that
+# names another identity file, which a plugin of another kind does,
+# goes with every copy: none of them opens with the identity there is
+# now.
 def reconciled [settings: record, cached: record]: nothing -> record {
     let provider = $cached.providers?.secret-cache?
+    if $provider != null and $provider.key_file? != $settings.identity {
+        return {
+            import: [profiles.toml]
+        }
+    }
     let providers = if $provider == null {
         {}
     } else {

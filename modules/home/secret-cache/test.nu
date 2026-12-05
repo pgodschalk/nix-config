@@ -731,6 +731,66 @@ def "case reconcile drops unlisted keys" []: nothing -> nothing {
     expect "listed key's copy" (copy-of $fx demo TOKEN) $kept
 }
 
+# A plugin of another kind names another identity file. Copies made for
+# the old one are of no use to the new one and outrank their
+# definitions, so they go along with the provider that names it.
+def "case reconcile drops copies made for another identity" []: nothing -> nothing {
+    let fx = fixture
+    secret-cache $fx demo TOKEN
+    secret-cache $fx second TOKEN
+    (expect
+        "copy before reconciling"
+        ("sync" in (copy-of $fx demo TOKEN))
+        true
+    )
+
+    let moved = $fx.root | path join state other-identity.txt
+    open $fx.settings | update identity $moved | save --force $fx.settings
+    expect "reconcile: exit code" (run-script $RECONCILE $fx).exit_code 0
+    expect "cache after reconciling" (cache $fx) {
+        import: [profiles.toml]
+    }
+
+    (expect-value
+        "read after the move"
+        (secret-cache $fx demo TOKEN)
+        fixed-value
+    )
+    expect "calls" (calls $fx) 3
+    (expect
+        "provider names the new identity"
+        (cache $fx).providers.secret-cache.key_file
+        $moved
+    )
+}
+
+# A fetch that finds the provider naming another identity, as a process
+# started before a switch leaves it, drops every copy along with it.
+def "case fetch drops copies made for another identity" []: nothing -> nothing {
+    let fx = fixture
+    secret-cache $fx demo TOKEN
+    secret-cache $fx second TOKEN
+
+    let moved = $fx.root | path join state other-identity.txt
+    open $fx.settings | update identity $moved | save --force $fx.settings
+    (expect-value
+        "miss after the move"
+        (secret-cache $fx demo OTHER)
+        fixed-value
+    )
+    expect "copy made for the old identity" (copy-of $fx second TOKEN) {}
+    (expect
+        "provider names the new identity"
+        (cache $fx).providers.secret-cache.key_file
+        $moved
+    )
+    (expect
+        "copy made for the new one"
+        ("sync" in (copy-of $fx demo OTHER))
+        true
+    )
+}
+
 def main [
     op: path # The fake `op`, a launcher around test-op.nu
     fnox: path # The fake fnox, a launcher around test-fnox.nu
@@ -856,6 +916,14 @@ def main [
         {
             name: "reconcile drops unlisted keys"
             run: {|| case reconcile drops unlisted keys }
+        }
+        {
+            name: "reconcile drops copies made for another identity"
+            run: {|| case reconcile drops copies made for another identity }
+        }
+        {
+            name: "fetch drops copies made for another identity"
+            run: {|| case fetch drops copies made for another identity }
         }
     ]
     let failures = $cases | each {|case|

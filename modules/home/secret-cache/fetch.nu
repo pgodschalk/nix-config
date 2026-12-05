@@ -56,7 +56,11 @@ def ensure-provider [settings: record]: nothing -> string {
         mkdir ($settings.identity | path dirname)
         let made = identity-command $settings $settings.keygen
         if $made.exit_code != 0 {
-            return $"could not make ($settings.identity): ($made.stderr)"
+            # age-plugin-se writes its errors to stdout.
+            return (
+                $"could not make ($settings.identity): "
+                + $"($made.stderr)($made.stdout)"
+            )
         }
         private $settings $settings.identity
     }
@@ -74,9 +78,26 @@ def ensure-provider [settings: record]: nothing -> string {
         import: [profiles.toml]
     } | merge (repaired-cache $settings)
     let providers = $config.providers? | default {}
-    if $providers.secret-cache? != $provider {
-        write-cache $settings (
+    let previous = $providers.secret-cache?
+    if $previous != $provider {
+        # Copies made for another identity or recipient open with
+        # neither, and outrank their definitions, so they go with the
+        # provider that named it.
+        let kept = if (
+            $previous == null
+            or (
+                $previous.key_file? == $provider.key_file
+                and $previous.recipients? == $provider.recipients
+            )
+        ) {
             $config
+        } else {
+            {
+                import: [profiles.toml]
+            }
+        }
+        write-cache $settings (
+            $kept
             | upsert providers ($providers | upsert secret-cache $provider)
         )
     }
