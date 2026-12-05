@@ -167,7 +167,7 @@ let
     nuCommand "commit-message-draft" ./commit-messages/draft.nu {
       profiles = "${profiles}";
       secretCache = lib.getExe config.my.secretCache.package;
-      lumen = lib.getExe pkgs.lumen;
+      lumen = lib.getExe localPkgs.lumen;
       lumenConfig = "${lumenConfig}";
       subjectLimit = toString subjectLimit;
     }
@@ -181,7 +181,7 @@ let
     name = "lumen";
     script = ./commit-messages/lumen.nu;
     runtimeEnv = {
-      LUMEN_WRAPPER_LUMEN = lib.getExe pkgs.lumen;
+      LUMEN_WRAPPER_LUMEN = lib.getExe localPkgs.lumen;
       LUMEN_WRAPPER_STATE = config.my.appearance.stateFile;
     };
   };
