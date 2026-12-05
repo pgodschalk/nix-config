@@ -38,6 +38,19 @@ let
       .${toString (dracula.slot "#${hex}")}
     }";
 
+  # nixpkgs builds the docker CLI in GOPATH mode, which bakes
+  # tlsmlkem=0 and tlssecpmlkem=0 into its DefaultGODEBUG, so its TLS
+  # offers no post-quantum key exchange; the wrapper turns both on.
+  dockerClient = pkgs.symlinkJoin {
+    name = "docker-client-${pkgs.docker-client.version}";
+    paths = [
+      pkgs.docker-client
+      pkgs.docker-client.man
+    ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = builtins.readFile ./containers/docker-client.sh;
+  };
+
   # The fnox profile holding a registry's USERNAME and SECRET.
   profileOf = name: "registry-${name}";
 
@@ -195,7 +208,7 @@ in
       ]
       # On macOS the docker client comes from OrbStack, which also
       # serves the daemon.
-      ++ lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) [ pkgs.docker-client ];
+      ++ lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) [ dockerClient ];
 
       sessionVariables = {
         # One credential configuration for all three clients: helm and
