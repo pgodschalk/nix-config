@@ -1,12 +1,15 @@
 # The `secret-cache-plugins` check: fnox encrypting to a recipient of
 # each plugin's kind, with the PATH plugins.nix gives secret-cache for
-# that plugin and a fake `op` in the host's place. The recipients are
-# the public halves of hardware keys, and encrypting asks no hardware.
-# `only` names the plugins to cover, null for every one plugins.nix
-# has.
+# that plugin and a fake `op` in the host's place. A Secure Enclave
+# recipient is the public half of a hardware key, and encrypting to it
+# asks no hardware; age-plugin-systemd-creds seals every file key, so
+# it runs against a fake systemd-creds. `only` names the plugins to
+# cover, null for every one plugins.nix has.
 {
   lib,
   pkgs,
+  age-plugin-se,
+  age-plugin-systemd-creds,
   coreutils,
   linkFarm,
   nuLauncher,
@@ -15,6 +18,14 @@
 }:
 let
   plugins = import ./plugins.nix { inherit lib pkgs; };
+  # The package a host installs for each plugin plugins.nix names.
+  packageOf =
+    name:
+    {
+      inherit age-plugin-se;
+      age-plugin-systemd-creds = age-plugin-systemd-creds.withFakeSystemdCreds;
+    }
+    .${name};
   recipients = lib.importJSON ./test-recipients.json;
   op = nuLauncher {
     name = "op";
@@ -32,11 +43,10 @@ let
       args = [
         (lib.getExe' pkgs.fnox "fnox")
         (recipientOf name)
-        # A plugin's name in plugins.nix is its attribute in nixpkgs.
         (lib.concatStringsSep ":" (
           plugins.searchPath {
             inherit (pkgs) fnox;
-            plugin = pkgs.${name};
+            plugin = packageOf name;
             inherit op;
           }
         ))

@@ -1,5 +1,6 @@
-{ pkgs, ... }:
+{ localPkgs, ... }:
 {
-  # The TPM holds the host's cache key.
-  my.secretCache.plugin = pkgs.age-plugin-tpm;
+  # systemd-creds seals the host's cache keys under the host secret and
+  # the TPM.
+  my.secretCache.plugin = localPkgs.age-plugin-systemd-creds;
 }

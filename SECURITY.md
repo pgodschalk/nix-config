@@ -39,17 +39,20 @@ be.
   One exception is deliberate: the secret cache. Work that starts unattended,
   such as an MCP server or the `gh` and `glab` Orca runs, cannot answer a
   prompt, so each host keeps its own copy of the few secrets such work reads. A
-  copy is fnox's `sync` entry, encrypted to a key the host's hardware holds: the
-  Secure Enclave on the Mac, the TPM on a NixOS host. One command,
-  `secret-cache <profile> <key>`, reads through: a key with no copy is fetched
-  from 1Password once, with approval, and cached. It answers only for the keys
-  modules list in `my.secretCache.keys` (on every host the MCP servers' tokens,
-  the forge CLIs' tokens, each container registry's user name and secret and the
-  API keys of a few tools; on the Mac also the Cronometer MCP server's user name
-  and password) and refuses any other. `secret-cache --warm` fills a copy
-  without printing it.
+  copy is fnox's `sync` entry, encrypted to a key bound to the host, and
+  post-quantum on both: on the Mac a Secure Enclave key for ML-KEM-768 with
+  P-256 (age-plugin-se's `--pq`); on a NixOS host a file key sealed by
+  `systemd-creds` with AES-256-GCM under the host secret and the TPM
+  (`pkgs/age-plugin-systemd-creds`), a key systemd holds and never hands out.
+  One command, `secret-cache <profile> <key>`, reads through: a key with no copy
+  is fetched from 1Password once, with approval, and cached. It answers only for
+  the keys modules list in `my.secretCache.keys` (on every host the MCP servers'
+  tokens, the forge CLIs' tokens, each container registry's user name and secret
+  and the API keys of a few tools; on the Mac also the Cronometer MCP server's
+  user name and password) and refuses any other. `secret-cache --warm` fills a
+  copy without printing it.
 
-  The hardware key has no PIN and no access control, so anything running as the
+  The host's key has no PIN and no access control, so anything running as the
   user reads a cached copy without a prompt, agents included: an agent can run
   `secret-cache` or `fnox` itself, and nothing in this configuration stops it.
   The key cannot leave the host, so a copied cache is useless elsewhere. Agents

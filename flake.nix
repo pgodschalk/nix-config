@@ -468,13 +468,14 @@
             op-broker-clippy = localPkgs.op-broker.tests.clippy;
             release-binary-archive = callPackage ./pkgs/lib/release-binary/test-archive.nix { };
             secret-cache = callPackage ./modules/home/secret-cache/check.nix { };
-            # Every plugin on the Mac; on Linux the one a NixOS host
-            # keeps its key in.
+            # On each system the plugin its hosts keep their key in.
             secret-cache-plugins = callPackage ./modules/home/secret-cache/check-plugins.nix {
+              # The scope's own, which a host installs, not nixpkgs'.
+              inherit (localPkgs) age-plugin-se;
               only =
                 {
-                  aarch64-darwin = null;
-                  x86_64-linux = [ "age-plugin-tpm" ];
+                  aarch64-darwin = [ "age-plugin-se" ];
+                  x86_64-linux = [ "age-plugin-systemd-creds" ];
                 }
                 .${system};
             };

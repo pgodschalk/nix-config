@@ -322,7 +322,7 @@ password kept there is a **Secret**.
 
 **Secret cache**:\
 A **Host**'s own copies of the few **Secrets** unattended work reads, encrypted
-to a key the host's hardware holds, so that reading one needs no prompt.
+to a post-quantum key bound to the host, so that reading one needs no prompt.
 
 **Warm**:\
 To fill a copy in the **Secret cache** without printing the **Secret**.

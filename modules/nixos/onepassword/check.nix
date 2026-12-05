@@ -49,8 +49,8 @@ assert lib.assertMsg (
   nameOf macOp == "1password-cli"
 ) "onepassword: the Mac's my.onePassword.package is not 1password-cli";
 assert lib.assertMsg (
-  pluginOf galaxyHome == "age-plugin-tpm"
-) "onepassword: galaxy's my.secretCache.plugin is not age-plugin-tpm";
+  pluginOf galaxyHome == "age-plugin-systemd-creds"
+) "onepassword: galaxy's my.secretCache.plugin is not age-plugin-systemd-creds";
 assert lib.assertMsg (
   pluginOf macHome == "age-plugin-se"
 ) "onepassword: the Mac's my.secretCache.plugin is not age-plugin-se";

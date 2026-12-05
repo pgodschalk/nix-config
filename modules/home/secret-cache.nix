@@ -37,7 +37,7 @@ let
       configDir = "${config.xdg.configHome}/fnox";
       emptyDir = "${pkgs.emptyDirectory}";
       fnox = lib.getExe' pkgs.fnox "fnox";
-      identity = "${config.xdg.stateHome}/secret-cache/identity.txt";
+      identity = "${config.xdg.stateHome}/secret-cache/${plugins.identityFile cfg.plugin}";
       inherit (identity) keygen recipient;
       # Two modules may list the same key for readers of their own.
       keys = lib.mapAttrs (_: lib.unique) cfg.keys;
@@ -72,7 +72,7 @@ in
     plugin = lib.mkOption {
       default = null;
       description =
-        "The age plugin whose hardware key encrypts this host's secret cache; "
+        "The age plugin whose host-bound key encrypts this host's secret cache; "
         + "with none, a secret that has no copy cannot be read.";
       type = lib.types.nullOr lib.types.package;
     };
