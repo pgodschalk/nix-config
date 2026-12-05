@@ -76,6 +76,15 @@ in
 {
   home.packages = [ pkgs.powershell ];
 
+  # On macOS .NET's TLS client defaults to SecureTransport, which stops
+  # at TLS 1.2 and has no ML-KEM; this moves it to Network.framework,
+  # which has both from macOS 26. Linux takes OpenSSL's, which already
+  # offers ML-KEM.
+  home.sessionVariables = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    DOTNET_SYSTEM_NET_SECURITY_USENETWORKFRAMEWORK = "1";
+  };
+  my.environment.guiVariables = lib.optional pkgs.stdenv.hostPlatform.isDarwin "DOTNET_SYSTEM_NET_SECURITY_USENETWORKFRAMEWORK";
+
   # Every pwsh started without -NoProfile runs this; pwsh-lsp passes it.
   xdg.configFile."powershell/Microsoft.PowerShell_profile.ps1".text =
     substituteFile ./powershell/readline-colours.ps1
