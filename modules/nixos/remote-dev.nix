@@ -34,6 +34,12 @@ in
     openFirewall = true;
   };
 
+  # The control connection is Noise over X25519, sent over plain HTTP on
+  # port 80 when that works. This debug knob keeps it on 443 inside TLS,
+  # which negotiates X25519MLKEM768; drop it once a release dials
+  # post-quantum HTTPS first (tailscale/tailscale@35f4a6e).
+  systemd.services.tailscaled.environment.TS_FORCE_NOISE_443 = "true";
+
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
     orcaPort
     rexPort
