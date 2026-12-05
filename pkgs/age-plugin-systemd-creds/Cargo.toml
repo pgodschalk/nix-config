@@ -1,0 +1,18 @@
+#:schema https://www.schemastore.org/cargo.json
+
+[package]
+name = "age-plugin-systemd-creds"
+version = "0.1.0"
+edition = "2021"
+description = """\
+  age plugin that wraps file keys with systemd-creds, sealed to the \
+  host's TPM and host secret"""
+license = "MIT"
+publish = false
+
+[dependencies]
+age-core = "0.13"
+age-plugin = "0.8"
+base64 = "0.23"
+bech32 = "0.12"
+zeroize = "1"

@@ -204,10 +204,11 @@ theme files `themes/default.nix` generates.
 A pin is a version, revision or hash written into the tree by hand, and each
 belongs to one of three that bump it: Dependabot, Renovate or a person.
 
-Dependabot bumps the GitHub Actions, op-broker's crates and the npm dependency
-that each of three packages under `pkgs/` pins in its `package.json`, and
-updates `flake.lock`; its configuration is `.github/dependabot.yml`. Renovate
-bumps each pin in a Nix file that has its comment on the line above:
+Dependabot bumps the GitHub Actions, the local Rust crates' dependencies
+(`pkgs/op-broker`, `pkgs/age-plugin-systemd-creds`) and the npm dependency that
+each of three packages under `pkgs/` pins in its `package.json`, and updates
+`flake.lock`; its configuration is `.github/dependabot.yml`. Renovate bumps each
+pin in a Nix file that has its comment on the line above:
 
 ```nix
 # renovate: datasource=github-releases depName=jdx/mise

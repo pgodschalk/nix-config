@@ -447,6 +447,7 @@
             inherit (localPkgs) callPackage;
           in
           {
+            age-plugin-systemd-creds-clippy = localPkgs.age-plugin-systemd-creds.tests.clippy;
             docker-credential-op = callPackage ./modules/home/containers/check.nix { };
             git-files = callPackage ./.github/git-files/check.nix {
               inherit (callPackage ./.github/git-files { }) files;
@@ -480,6 +481,11 @@
             themes = callPackage ./themes/check.nix {
               files = themeFiles;
             };
+          }
+          // lib.optionalAttrs (system == "x86_64-linux") {
+            # The package's own build runs the crate's tests.
+            inherit (localPkgs) age-plugin-systemd-creds;
+            age-plugin-systemd-creds-roundtrip = localPkgs.age-plugin-systemd-creds.tests.roundtrip;
           }
           // lib.optionalAttrs (system == "aarch64-darwin") macChecks
         );

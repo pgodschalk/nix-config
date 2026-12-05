@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://www.schemastore.org/dependabot-2.0.json
 ---
-# Dependabot takes what it can: the GitHub Actions, op-broker's crates,
-# the npm wrappers' lockfiles and flake.lock.
+# Dependabot takes what it can: the GitHub Actions, the local Rust
+# crates, the npm wrappers' lockfiles and flake.lock.
 # Renovate takes the pins in the Nix files (.github/renovate.json).
 version: 2
 updates:
@@ -21,7 +21,9 @@ updates:
 
   # cargoLock.lockFile reads Cargo.lock itself, so a bump needs no hash.
   - package-ecosystem: cargo
-    directory: /pkgs/op-broker
+    directories:
+      - /pkgs/age-plugin-systemd-creds
+      - /pkgs/op-broker
     schedule:
       interval: weekly
     cooldown:

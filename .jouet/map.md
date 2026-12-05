@@ -38,8 +38,11 @@ Terms are `GLOSSARY.md`'s.
   Claude Code's guards in `modules/home/agents/claude-code/guards/`.
 - Appearance and themes: `modules/home/appearance.nix`, `lib/dracula.nix`,
   `modules/home/recolour/`, `themes/`.
-- Secret cache: `modules/home/secret-cache/`; the secrets broker is the Rust
-  crate `pkgs/op-broker/` (`mise run check op-broker op-broker-clippy`).
+- Secret cache: `modules/home/secret-cache/`; galaxy's cache key is the Rust
+  crate `pkgs/age-plugin-systemd-creds/`
+  (`mise run check age-plugin-systemd-creds age-plugin-systemd-creds-clippy age-plugin-systemd-creds-roundtrip`);
+  the secrets broker is the Rust crate `pkgs/op-broker/`
+  (`mise run check op-broker op-broker-clippy`).
 - A module's test with no `check.nix` beside it (the guards, recolour,
   tableplus, android-studio) runs inside the build of the package it tests, so
   no focused check runs it alone.
