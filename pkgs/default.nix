@@ -54,6 +54,7 @@ let
     orcaSkills = callPackage ./lib/orca-skills.nix { };
     releaseBinary = callPackage ./lib/release-binary.nix { };
     rexSetup = callPackage ./lib/rex-setup.nix { };
+    rustlsPostQuantum = callPackage ./lib/rustls-post-quantum.nix { };
     shellCompletions = callPackage ./lib/shell-completions.nix { };
     withSchema = callPackage ./lib/with-schema.nix { };
   };

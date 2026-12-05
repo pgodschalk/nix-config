@@ -32,18 +32,18 @@ let
   # same however it is started. First in the join, so its bin/aichat
   # shadows the real one and the completions come along.
   aichat = pkgs.symlinkJoin {
-    name = "aichat-${pkgs.aichat.version}";
+    name = "aichat-${localPkgs.aichat.version}";
     paths = [
       (localPkgs.nuLauncher {
         name = "aichat";
         script = ./aichat/wrapper.nu;
         runtimeEnv = {
-          AICHAT_WRAPPER_AICHAT = lib.getExe pkgs.aichat;
+          AICHAT_WRAPPER_AICHAT = lib.getExe localPkgs.aichat;
           AICHAT_WRAPPER_REPL_MODEL = "claude:${replModel}";
           AICHAT_WRAPPER_SECRET_CACHE = lib.getExe config.my.secretCache.package;
         };
       })
-      pkgs.aichat
+      localPkgs.aichat
     ];
   };
 in
@@ -142,9 +142,9 @@ in
     # its command in its place, and the completions offer aichat's
     # flags, models, roles, sessions, agents, RAGs and macros.
     "nushell/autoload/aichat-completions.nu".source =
-      "${pkgs.aichat.src}/scripts/completions/aichat.nu";
+      "${localPkgs.aichat.src}/scripts/completions/aichat.nu";
     "nushell/autoload/aichat-integration.nu".source =
-      "${pkgs.aichat.src}/scripts/shell-integration/integration.nu";
+      "${localPkgs.aichat.src}/scripts/shell-integration/integration.nu";
   };
 
   # A named profile, so it resolves on demand rather than on every shell
