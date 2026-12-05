@@ -21,12 +21,15 @@ in
   # Cloudflare's 1.1.1.1 for Families, malware tier: flagged domains
   # resolve to 0.0.0.0. The server's alone: the Mac roams, and takes
   # each network's resolver for its captive portal and local names.
-  networking.nameservers = [
+  # Over TLS, with the certificate's name after the `#`: Cloudflare's
+  # certificate fails a check against the bare addresses.
+  networking.nameservers = map (ip: "${ip}#security.cloudflare-dns.com") [
     "1.1.1.2"
     "1.0.0.2"
     "2606:4700:4700::1112"
     "2606:4700:4700::1002"
   ];
+  services.resolved.settings.Resolve.DNSOverTLS = true;
 
   # timeServers alone only become timesyncd's fallback; this makes them
   # the servers it uses.
