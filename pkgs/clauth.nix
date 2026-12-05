@@ -6,8 +6,10 @@
 # default branch only, and no release carries it yet.
 {
   lib,
+  aws-lc,
   fetchFromGitHub,
   installShellFiles,
+  pkg-config,
   rustPlatform,
 }:
 
@@ -26,11 +28,24 @@ rustPlatform.buildRustPackage {
     hash = "sha256-LDu3ie5Z9CM46eLX8qLUDgQPPuD90AxTLF943FM+0hI=";
   };
 
-  cargoHash = "sha256-Gih4r/Q5sVB9+O12677l+vKcmzo0c4WTXSNGGhghBWk=";
+  # rustls on ring has no ML-KEM, so the token exchanges and usage
+  # fetches offered api.anthropic.com only X25519, P-256 and P-384. The
+  # patch adds aws-lc-rs with prefer-post-quantum, installs it in main
+  # and carries the Cargo.lock lines it adds; upstream keeps aws-lc-rs
+  # out over its licence. A new rev needs the patch's Cargo.lock hunk
+  # regenerated with `cargo metadata`, then the hash.
+  cargoPatches = [ ./clauth/aws-lc-rs.patch ];
+  cargoHash = "sha256-2Nin9o7Az14xAdFXp4ECmx3jVG2xVu/AbAg85p3s2Hs=";
 
   postPatch = builtins.readFile ./clauth/post-patch.sh;
 
-  nativeBuildInputs = [ installShellFiles ];
+  # aws-lc-sys links nixpkgs' aws-lc, which the cargo setup hook
+  # selects with AWS_LC_SYS_USE_SYSTEM.
+  nativeBuildInputs = [
+    installShellFiles
+    pkg-config
+  ];
+  buildInputs = [ aws-lc ];
 
   # The suite drives a fake `claude`, real ptys and the home directory,
   # none of which the build sandbox offers.
