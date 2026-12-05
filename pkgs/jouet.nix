@@ -1,43 +1,27 @@
 # Hooks and commands for coding agents: check timings, rules drafted
 # from repeated failures, and edit, search and CI-wait commands. Two
-# binaries from one release: `jouet`, and `joue`, which runs a routine.
+# binaries: `jouet`, and `joue`, which runs a routine.
 #
-# Linux takes the static musl builds, which need no patching.
-# x86_64-darwin is absent because upstream publishes no such asset.
-{ lib, releaseBinary }:
+# Built from source rather than from the release binaries, which run
+# rustls on ring: ring has no ML-KEM, so forge tokens reached gitlab.com
+# and the work forge over X25519 alone. The patch moves rustls to
+# aws-lc-rs with prefer-post-quantum and carries the Cargo.lock lines
+# that adds. A new release needs the patch's Cargo.lock hunk
+# regenerated with `cargo metadata`, then the source hash and cargoHash.
+{
+  lib,
+  aws-lc,
+  fetchFromGitHub,
+  gitMinimal,
+  pkg-config,
+  rustPlatform,
+  shellCompletions,
+  sqlite,
+  zstd,
+}:
 
 let
-  # renovate: datasource=github-releases depName=jdx/jouet
-  version = "0.0.6";
-in
-releaseBinary {
-  pname = "jouet";
-  inherit version;
-
-  # Hashes from the release's SHA256SUMS.
-  assets = {
-    aarch64-darwin = {
-      url = "https://github.com/jdx/jouet/releases/download/v${version}/jouet-aarch64-apple-darwin.tar.gz";
-      hash = "sha256-NRS7m751iPS3OTcqbhB4R590ow92v0siBajhVnksYcw=";
-    };
-    aarch64-linux = {
-      url = "https://github.com/jdx/jouet/releases/download/v${version}/jouet-aarch64-unknown-linux-musl.tar.gz";
-      hash = "sha256-luO6XRMhlcCz0CZZcvmYjWRI3ojS9SiZjthg7tZy5F0=";
-    };
-    x86_64-linux = {
-      url = "https://github.com/jdx/jouet/releases/download/v${version}/jouet-x86_64-unknown-linux-musl.tar.gz";
-      hash = "sha256-maz6c4f6op44i+Lq4e8Eu4TE6EjrlOtkCjsmNOi63F0=";
-    };
-  };
-
-  binaries = [
-    "jouet"
-    "joue"
-  ];
-
-  postInstall = ./jouet/post-install.sh;
-
-  completions = {
+  completion = shellCompletions {
     jouet = [
       "jouet"
       "completion"
@@ -48,10 +32,53 @@ releaseBinary {
       "--joue"
     ];
   };
+in
+rustPlatform.buildRustPackage (finalAttrs: {
+  pname = "jouet";
+  # renovate: datasource=github-releases depName=jdx/jouet
+  version = "0.0.6";
+
+  src = fetchFromGitHub {
+    owner = "jdx";
+    repo = "jouet";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-/a05fGUbwb3kplZVZaZwNK4O7s/6zMtU+BMSeFdYQas=";
+  };
+
+  cargoPatches = [ ./jouet/aws-lc-rs.patch ];
+  cargoHash = "sha256-vNrhKV0PuBk1KFhfGD+QY89+YOcs2Di6KbKpCEb5wMk=";
+
+  # aws-lc-sys links nixpkgs' aws-lc, which the cargo setup hook
+  # selects with AWS_LC_SYS_USE_SYSTEM.
+  nativeBuildInputs = [ pkg-config ] ++ completion.nativeBuildInputs;
+  buildInputs = [
+    aws-lc
+    sqlite
+    zstd
+  ];
+
+  # The unit tests alone: the integration suites run fakes that call
+  # FHS paths such as /bin/cat, which the build sandbox lacks. The unit
+  # tests build scratch repositories with git.
+  cargoTestFlags = [
+    "--lib"
+    "--bins"
+    "--no-fail-fast"
+  ];
+  # It asserts a panic only a debug build has; the check runs the
+  # release build.
+  checkFlags = [ "--skip=deprecation::tests::deprecated_at_fails_a_debug_build_at_remove_at" ];
+  nativeCheckInputs = [ gitMinimal ];
+  preCheck = builtins.readFile ./jouet/pre-check.sh;
+
+  inherit (completion) completions;
+  postInstall = builtins.readFile ./jouet/post-install.sh + completion.script;
 
   meta = {
     description = "Wind-up tools for coding agents";
     homepage = "https://jouet.jdx.dev";
     license = lib.licenses.mit;
+    mainProgram = "jouet";
+    platforms = lib.platforms.unix;
   };
-}
+})
