@@ -20,6 +20,16 @@ use argv.nu
 def main []: nothing -> nothing {
     let arguments = argv
 
+    # A root commit is skipped: tools that create a repository, Orca
+    # among them, commit it with a fixed message such as "Initial
+    # commit" that no profile's rules allow, and abort when it fails.
+    let unborn = (
+        ^'@git@' rev-parse --verify --quiet HEAD | complete
+    ).exit_code != 0
+    if $unborn {
+        return
+    }
+
     # From git config rather than the environment, so it follows the
     # repository: a hook launched by a GUI has no shell context.
     let name = (^'@git@' config --get commitmsg.profile | complete).stdout
