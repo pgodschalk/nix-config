@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 4f3a0bb..270044a 100644
+index bb130e30..bae900a9 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -168,6 +168,29 @@ version = "1.5.1"
@@ -87,9 +87,9 @@ index 4f3a0bb..270044a 100644
  [[package]]
  name = "js-sys"
  version = "0.3.107"
-@@ -1868,6 +1918,12 @@ version = "0.2.17"
+@@ -1868,6 +1918,12 @@ version = "0.2.19"
  source = "registry+https://github.com/rust-lang/crates.io-index"
- checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+ checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
  
 +[[package]]
 +name = "pkg-config"
@@ -117,7 +117,7 @@ index 4f3a0bb..270044a 100644
   "rustls-pki-types",
   "untrusted",
 diff --git a/Cargo.toml b/Cargo.toml
-index f55b8e7..fe5e32d 100644
+index f55b8e7b..fe5e32d4 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -96,7 +96,7 @@ agentgear = "0.1.5"
@@ -130,7 +130,7 @@ index f55b8e7..fe5e32d 100644
  # unconditional, so this covers what rustls-pemfile would otherwise be needed
  # for; `std` is what adds the read-from-file half of it.
 diff --git a/src/main.rs b/src/main.rs
-index 7981268..5b009c1 100644
+index b7097d6c..96f86a9e 100644
 --- a/src/main.rs
 +++ b/src/main.rs
 @@ -161,6 +161,7 @@ fn resolve_or_bail(config: &AppConfig, name: &str, verb: &str) -> Result<Profile

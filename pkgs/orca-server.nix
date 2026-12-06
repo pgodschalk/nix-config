@@ -20,11 +20,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "orca-server";
   # Bumped together with orca-app.nix.
   # renovate: datasource=github-releases depName=stablyai/orca
-  version = "1.4.284";
+  version = "1.4.291";
 
   src = fetchurl {
     url = "https://github.com/stablyai/orca/releases/download/v${finalAttrs.version}/orca-server-linux-x64.tar.gz";
-    hash = "sha256-7ZiFqJLlnzc6DRkumC0dVrYLnndhM9XCC9ytmnRMEfo=";
+    hash = "sha256-4S3coJZC8ZjPz1z8MKlqFGQ6lBK3ZJyGtJba/YM41jM=";
   };
 
   dontConfigure = true;

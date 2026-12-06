@@ -9,7 +9,7 @@
 
 let
   # renovate: datasource=github-releases depName=lmn451/css-lsp-rust
-  version = "0.3.9";
+  version = "0.3.10";
 in
 releaseBinary {
   pname = "css-variable-lsp";
@@ -18,15 +18,15 @@ releaseBinary {
   assets = {
     aarch64-darwin = {
       url = "https://github.com/lmn451/css-lsp-rust/releases/download/v${version}/css-variable-lsp-macos-aarch64.tar.gz";
-      hash = "sha256-oSRXUOLSOPllgg6QDurTI4h83t8gVsgBYBhkz9n/ZOg=";
+      hash = "sha256-Rr4DHNaLDQNQlgLYTfNn58xkypkxiEDOBSZt26/a4ZU=";
     };
     aarch64-linux = {
       url = "https://github.com/lmn451/css-lsp-rust/releases/download/v${version}/css-variable-lsp-linux-aarch64.tar.gz";
-      hash = "sha256-zf2mUn6rWUNa4YnKpPymjDCMBn1whkazCbhmKQoi0u8=";
+      hash = "sha256-2XGGZzE4Zl9Zse3MgKOtUv4K6HhuiYHhsLO++XjlO3M=";
     };
     x86_64-linux = {
       url = "https://github.com/lmn451/css-lsp-rust/releases/download/v${version}/css-variable-lsp-linux-x86_64.tar.gz";
-      hash = "sha256-B4ve3BhTPCyuCkpJKrAuOzj2HhFRuAVprSwKNe+dJ7M=";
+      hash = "sha256-NPZvbCm7fo0ymEf/rbf29cXU0uF7g4hL9uijxcbwY7Q=";
     };
   };
 

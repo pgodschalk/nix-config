@@ -108,8 +108,8 @@ let
     owner = "mattpocock";
     repo = "skills";
     # renovate: datasource=git-refs depName=https://github.com/mattpocock/skills currentValue=main
-    rev = "9d775f407fb793553675fbe2c12749c89263825d";
-    hash = "sha256-EXr7OCglrlaLPcqyorLRIZ53qBv7Px7SEnnDKW0EMyc=";
+    rev = "3e16bfae7f8810fc16e49adce5e7fe0773c79762";
+    hash = "sha256-daiUHObdufJkNMlB8NIAgWi2yRfehfxbUdFAYJo5Ivo=";
   };
 
   # A skill's frontmatter is always in context, so this, the largest
@@ -118,8 +118,8 @@ let
     owner = "Jeffallan";
     repo = "claude-skills";
     # renovate: datasource=git-refs depName=https://github.com/Jeffallan/claude-skills currentValue=main
-    rev = "f0bd7caf859d265bcb7399a491f7ebdf87d7fc5c";
-    hash = "sha256-QNlLSOCQ9FNNMJyI6bhJsKL/kyasaGR/pGhzeprjG+M=";
+    rev = "4144ae2edab456b5cdd823780ebb85394ea6888f";
+    hash = "sha256-NMzMDLshE2HjVFAG7aEucTqeJ6Qr71I5dihPnUnq+Ts=";
   };
 
   # Teaches an agent to read the enforced commit convention and to
@@ -128,7 +128,7 @@ let
     # renovate: datasource=git-refs depName=https://github.com/conventional-changelog/commitlint currentValue=master
     url =
       "https://raw.githubusercontent.com/conventional-changelog/commitlint/"
-      + "724d02d13c61528caf54879e751551638f809535/skills/committing-with-commitlint/SKILL.md";
+      + "5ed9a2bcbd94f456b8c24147480981d5b768a00b/skills/committing-with-commitlint/SKILL.md";
     hash = "sha256-5/BHwXggGmGDMgY0umU3Ea+ivIZxcZIxvzl6IGdqEYo=";
   };
 
@@ -153,9 +153,9 @@ let
   impeccableSrc = pkgs.fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    # renovate: datasource=github-tags depName=pbakaus/impeccable versioning=regex:^skill-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$ currentValue=skill-v4.12.0
-    rev = "e8bb44356318379e054dc61c46b1340060945d4f";
-    hash = "sha256-yMm1mF37wylkAVxwTASKbimgk1pCkMjIy8NCs3QTFDI=";
+    # renovate: datasource=github-tags depName=pbakaus/impeccable versioning=regex:^skill-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$ currentValue=skill-v4.13.2
+    rev = "179c3919db60d1b097268e241c96cd198698a929";
+    hash = "sha256-TzQDuHoZMqWWbyMQpz3thaNkl0aSKwEJ+QgcqimQSxk=";
   };
 
   # The engine comes from pkgs/impeccable-engine.nix, so the launcher
