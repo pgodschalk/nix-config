@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  localPkgs,
+  pkgs,
+  ...
+}:
 {
   # Mac App Store apps by id; `mas search "<name>"` on the machine gives
   # one. The activation entry in mas.nix installs only what is already
@@ -47,13 +52,14 @@
       # `pkgs.ghostty` is Linux-only; -bin ships the macOS .app
       ghostty-bin
       mas # needed by the Mac App Store activation entry
-      zed-editor # GUI
 
       # The patched SF Mono is in modules/home/darwin/fonts.nix.
       inter
       open-sans
       raleway
     ])
+    # Zed without its test suite (pkgs/zed-editor.nix).
+    ++ [ localPkgs.zed-editor ] # GUI
     # Homebrew cask tokens, reached through brew-nix as
     # `pkgs.brewCasks.<token>`, for apps the Mac App Store does not
     # carry and nixpkgs lacks or lags behind on. Casks carry no licence

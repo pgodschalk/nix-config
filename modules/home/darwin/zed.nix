@@ -214,7 +214,7 @@ in
     home = {
       packages = [
         (pkgs.runCommand "zed-cli" { } (
-          substituteFile ./zed/link-zed-cli.sh { zeditor = "${pkgs.zed-editor}/bin/zeditor"; }
+          substituteFile ./zed/link-zed-cli.sh { zeditor = "${localPkgs.zed-editor}/bin/zeditor"; }
         ))
       ];
 
