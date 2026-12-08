@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index bb130e30..bae900a9 100644
+index d3ec26e7..bea6240f 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -168,6 +168,29 @@ version = "1.5.1"

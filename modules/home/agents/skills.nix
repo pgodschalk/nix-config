@@ -108,8 +108,8 @@ let
     owner = "mattpocock";
     repo = "skills";
     # renovate: datasource=git-refs depName=https://github.com/mattpocock/skills currentValue=main
-    rev = "3e16bfae7f8810fc16e49adce5e7fe0773c79762";
-    hash = "sha256-daiUHObdufJkNMlB8NIAgWi2yRfehfxbUdFAYJo5Ivo=";
+    rev = "9169c92c5e536f285f006f878095963b4afc675e";
+    hash = "sha256-s94/7q35fb6EYrElqOZpOhc2SgxzG1WYgCCIiya75yM=";
   };
 
   # A skill's frontmatter is always in context, so this, the largest
@@ -118,8 +118,8 @@ let
     owner = "Jeffallan";
     repo = "claude-skills";
     # renovate: datasource=git-refs depName=https://github.com/Jeffallan/claude-skills currentValue=main
-    rev = "4144ae2edab456b5cdd823780ebb85394ea6888f";
-    hash = "sha256-NMzMDLshE2HjVFAG7aEucTqeJ6Qr71I5dihPnUnq+Ts=";
+    rev = "a18b83dc75227e1900e1cdd450d5834dd6cf7e9f";
+    hash = "sha256-F48rIJ+LMyi0s8g2INznzW1zGb2DWMrj/F2zebOfNAg=";
   };
 
   # Teaches an agent to read the enforced commit convention and to
@@ -128,7 +128,7 @@ let
     # renovate: datasource=git-refs depName=https://github.com/conventional-changelog/commitlint currentValue=master
     url =
       "https://raw.githubusercontent.com/conventional-changelog/commitlint/"
-      + "5ed9a2bcbd94f456b8c24147480981d5b768a00b/skills/committing-with-commitlint/SKILL.md";
+      + "aa5a4b4e8c83eccb80ddedbd091f3396910bf291/skills/committing-with-commitlint/SKILL.md";
     hash = "sha256-5/BHwXggGmGDMgY0umU3Ea+ivIZxcZIxvzl6IGdqEYo=";
   };
 

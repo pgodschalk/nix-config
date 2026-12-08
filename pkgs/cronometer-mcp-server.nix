@@ -22,13 +22,13 @@ let
   server = python3Packages.buildPythonApplication rec {
     pname = "cronometer-mcp";
     # renovate: datasource=pypi depName=cronometer-mcp
-    version = "2.4.3";
+    version = "2.4.4";
     pyproject = true;
 
     src = fetchPypi {
       pname = "cronometer_mcp";
       inherit version;
-      hash = "sha256-lUI4oBOJ/CPScq5j9Szg7HnbSVstEUGv0CzoVra5/o4=";
+      hash = "sha256-rLr2Kt0HtRzQ+LTsVHcuFphYTqwCxcqxGJN73RM30HE=";
     };
 
     build-system = [ python3Packages.hatchling ];
