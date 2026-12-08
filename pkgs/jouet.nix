@@ -17,6 +17,7 @@
   rustPlatform,
   shellCompletions,
   sqlite,
+  stdenv,
   zstd,
 }:
 
@@ -56,6 +57,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
     sqlite
     zstd
   ];
+
+  # The suite needs sockets and process groups that the macOS build
+  # sandbox denies (EPERM on bind, no group kill), so it runs on Linux
+  # only, which the CI and galaxy builds cover.
+  doCheck = !stdenv.hostPlatform.isDarwin;
 
   # The unit tests alone: the integration suites run fakes that call
   # FHS paths such as /bin/cat, which the build sandbox lacks. The unit
