@@ -25,6 +25,9 @@ in
     systemd-boot = {
       enable = true;
       configurationLimit = 10;
+      # No editing the kernel command line from the boot menu, which
+      # NixOS allows by default.
+      editor = false;
       extraInstallCommands = lib.getExe syncEsp;
     };
     efi.canTouchEfiVariables = false;
