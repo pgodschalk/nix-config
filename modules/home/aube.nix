@@ -1,4 +1,9 @@
-{ pkgs, substituteFile, ... }:
+{
+  localPkgs,
+  pkgs,
+  substituteFile,
+  ...
+}:
 let
   # aube emits bash, zsh or fish but not nushell, so the fish output
   # goes where the fallback completer in modules/home/completions.nix
@@ -7,11 +12,11 @@ let
   # every completion.
   fishCompletions = pkgs.runCommand "aube-completions.fish" {
     nativeBuildInputs = [ pkgs.usage ];
-  } (substituteFile ./aube/completions.sh { aube = "${pkgs.aube}/bin/aube"; });
+  } (substituteFile ./aube/completions.sh { aube = "${localPkgs.aube}/bin/aube"; });
 in
 {
   home.packages = [
-    pkgs.aube
+    localPkgs.aube
     pkgs.usage
   ];
 
