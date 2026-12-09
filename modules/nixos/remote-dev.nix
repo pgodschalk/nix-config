@@ -34,10 +34,11 @@ in
     openFirewall = true;
   };
 
-  # The control connection is Noise over X25519, sent over plain HTTP on
-  # port 80 when that works. This debug knob keeps it on 443 inside TLS,
-  # which negotiates X25519MLKEM768; drop it once a release dials
-  # post-quantum HTTPS first (tailscale/tailscale@35f4a6e).
+  # The control connection is Noise over X25519, which tailscaled sends
+  # over plain HTTP on port 80 when that works: straight away, or, from
+  # tailscale/tailscale@35f4a6e on, when post-quantum HTTPS has not
+  # connected within 500 ms. This debug knob keeps it on 443 inside
+  # TLS, which negotiates X25519MLKEM768, and never dials port 80.
   systemd.services.tailscaled.environment.TS_FORCE_NOISE_443 = "true";
 
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
