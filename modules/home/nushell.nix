@@ -48,6 +48,8 @@ in
       + themeSetup
     );
 
+    package = localPkgs.nushell;
+
     # Flattened into individual `$env.config.<path> = …` lines rather
     # than replacing the whole record, so nushell's other defaults are
     # left alone.

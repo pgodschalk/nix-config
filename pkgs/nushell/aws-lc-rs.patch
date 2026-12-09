@@ -1,0 +1,38 @@
+diff --git a/crates/nu-command/Cargo.toml b/crates/nu-command/Cargo.toml
+index 8d042a3..bb2a13b 100644
+--- a/crates/nu-command/Cargo.toml
++++ b/crates/nu-command/Cargo.toml
+@@ -114,7 +114,7 @@ rusqlite = { workspace = true, features = [
+ 	"chrono",
+ 	"column_decltype",
+ ], optional = true }
+-rustls = { workspace = true, optional = true, features = ["ring"] }
++rustls = { workspace = true, optional = true, features = ["aws_lc_rs", "prefer-post-quantum"] }
+ rustls-native-certs = { workspace = true, optional = true }
+ rmp = { workspace = true }
+ scopeguard = { workspace = true }
+diff --git a/crates/nu-command/src/network/tls/impl_rustls.rs b/crates/nu-command/src/network/tls/impl_rustls.rs
+index 94d085a..1011b85 100644
+--- a/crates/nu-command/src/network/tls/impl_rustls.rs
++++ b/crates/nu-command/src/network/tls/impl_rustls.rs
+@@ -91,7 +91,7 @@ impl NuCryptoProvider {
+     /// If it fails, use [`set`](Self::set) to install a custom one.  
+     /// Returns whether the provider was stored successfully.
+     pub fn default(&self) -> bool {
+-        self.set(|| Ok(rustls::crypto::ring::default_provider()))
++        self.set(|| Ok(rustls::crypto::aws_lc_rs::default_provider()))
+     }
+ }
+ 
+@@ -119,7 +119,10 @@ pub fn tls_config(allow_insecure: bool) -> Result<TlsConfig, ShellError> {
+                 .root_certs(certs)
+                 .build()
+         }
+-        true => TlsConfig::builder().disable_verification(true).build(),
++        true => TlsConfig::builder()
++            .unversioned_rustls_crypto_provider(crypto_provider)
++            .disable_verification(true)
++            .build(),
+     };
+ 
+     Ok(config)
