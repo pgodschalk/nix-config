@@ -8,6 +8,7 @@
     ../../modules/darwin/base.nix
     ../../modules/darwin/claude-code.nix
     ../../modules/darwin/defaults.nix
+    ../../modules/darwin/dns.nix
     ../../modules/darwin/firewall.nix
     ../../modules/darwin/home.nix
     ../../modules/darwin/launchd-env.nix

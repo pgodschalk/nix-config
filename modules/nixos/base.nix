@@ -19,10 +19,9 @@ let
 in
 {
   # Cloudflare's 1.1.1.1 for Families, malware tier: flagged domains
-  # resolve to 0.0.0.0. The server's alone: the Mac roams, and takes
-  # each network's resolver for its captive portal and local names.
-  # Over TLS, with the certificate's name after the `#`: Cloudflare's
-  # certificate fails a check against the bare addresses.
+  # resolve to 0.0.0.0. The Mac asks it too, over HTTPS
+  # (modules/darwin/dns.nix). Over TLS here, with the certificate's name
+  # after the `#`, the name resolved checks the certificate against.
   networking.nameservers = map (ip: "${ip}#security.cloudflare-dns.com") [
     "1.1.1.2"
     "1.0.0.2"
