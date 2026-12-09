@@ -1,7 +1,8 @@
 # Remote unlock: networking (network.nix) and an SSH server in the
 # initrd, on port 22 like the booted system but with its own host key,
-# so known_hosts lists both keys for the address. The keys of
-# users.users.patrick may log in as root there.
+# which known_hosts keeps under the alias `<host>-initrd`
+# (modules/home/darwin/ssh.nix). The keys of users.users.patrick may
+# log in as root there.
 # `systemd-tty-ask-password-agent` asks for the passphrase; one
 # passphrase opens every drive. Root keeps a shell, so a failed import
 # can be repaired from the same login. A host lists its NIC's driver in

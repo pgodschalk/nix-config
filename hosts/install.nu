@@ -111,7 +111,7 @@ def main [
         let known_hosts = [
             (known-host $host $"($extra)/etc/ssh/ssh_host_ed25519_key.pub")
             (
-                known-host $host
+                known-host $"($name)-initrd"
                     $"($extra)/etc/secrets/initrd/ssh_host_ed25519_key.pub"
             )
         ]
@@ -190,7 +190,8 @@ def main [
 
     print $"
 Installed. Known hosts for ~/.ssh/known_hosts, the booted system's key
-and the initrd's, both on port 22:
+under its address and the initrd's under the alias ($name)-initrd, both
+on port 22:
 
 ($known_hosts | str join "\n")
 
@@ -198,9 +199,10 @@ If ($host) does not answer on port 22 within a few minutes, the reboot
 hung \(galaxy's board does this on every warm reset\): power-cycle it,
 on Hetzner with an automatic hardware reset in Robot.
 
-Unlock after every boot \(the initrd still admits root\):
+Unlock after every boot \(the initrd still admits root\); `ssh ($name)-unlock`
+does the same once hosts/($name)/remote.nix names this address:
 
-ssh -t root@($host) systemd-tty-ask-password-agent
+ssh -o HostKeyAlias=($name)-initrd -t root@($host) systemd-tty-ask-password-agent
 
 Then log in as patrick; with -A, sudo is approved by the agent:
 

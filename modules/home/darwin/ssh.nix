@@ -48,7 +48,26 @@ in
         # the agent's keys included.
         IdentityFile = "${secretiveAuthKey}";
       };
-    };
+    }
+    # `ssh <remote>-unlock` asks for the disk passphrase. The initrd's
+    # host key is a key of its own on the booted system's address, so
+    # it lives in known_hosts under an alias: under the address, a
+    # login's UpdateHostKeys removes whichever of the two keys that
+    # server does not hold, and the next unlock or login then fails
+    # host key verification. Keywords alphabetical, as ssh_config(5)
+    # lists them.
+    // lib.mapAttrs' (
+      remote: data:
+      lib.nameValuePair "${remote}-unlock" (
+        lib.hm.dag.entryBefore [ "*" ] {
+          HostKeyAlias = "${remote}-initrd";
+          Hostname = data.address;
+          RemoteCommand = "systemd-tty-ask-password-agent";
+          RequestTTY = true;
+          User = "root";
+        }
+      )
+    ) (lib.filterAttrs (_: data: data.address != null) config.my.remotes);
   };
 
   # For tools that read SSH_AUTH_SOCK rather than ssh_config.

@@ -13,6 +13,15 @@
     type = lib.types.attrsOf (
       lib.types.submodule {
         options = {
+          address = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            description = ''
+              The public address the remote's initrd takes its disk
+              passphrase on; with one, ssh has a `<name>-unlock` host
+              (modules/home/darwin/ssh.nix).
+            '';
+          };
           ports = lib.mkOption {
             type = lib.types.attrsOf lib.types.port;
             description = "The port on the remote's loopback where each feature's forward lands.";

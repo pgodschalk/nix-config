@@ -211,15 +211,21 @@ agent:
 
 ```sh
 # Unlock the drives; one passphrase opens both:
-ssh -t root@<address> systemd-tty-ask-password-agent
+ssh galaxy-unlock
 
 # Log in:
 ssh -A patrick@<address>
 ```
 
-`<address>` is any address galaxy's SSH answers on. The unlock needs the public
-one, which is also the way back in when the tailnet is down; day to day the way
-in is Rex.
+`galaxy-unlock` is the Mac's SSH host for the unlock: galaxy's public address,
+from `hosts/galaxy/remote.nix`, as root, with the initrd's host key kept in
+`known_hosts` under the alias `galaxy-initrd`. Under the address itself, a
+login's `UpdateHostKeys` would remove one of the two host keys and the next
+unlock or login would fail host key verification. Elsewhere, the same unlock is
+`ssh -o HostKeyAlias=galaxy-initrd -t root@<public address> systemd-tty-ask-password-agent`.
+
+`<address>` is any address galaxy's SSH answers on: the public one is also the
+way back in when the tailnet is down; day to day the way in is Rex.
 
 galaxy switches itself, from its own checkout. The private inputs come over SSH,
 and `--sudo` evaluates and builds as the user, whose SSH keys fetch them, and

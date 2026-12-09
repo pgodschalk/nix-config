@@ -45,7 +45,7 @@
     uplink = {
       macAddress = "9c:6b:00:4f:18:bd";
       addresses = [
-        "65.108.137.242/26"
+        "${(import ./remote.nix).address}/26"
         "2a01:4f9:3120:2ce2::2/64"
       ];
       gateways = [
