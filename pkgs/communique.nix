@@ -12,14 +12,14 @@
 let
   # A bump also changes `src`'s hash below.
   # renovate: datasource=github-releases depName=jdx/communique
-  version = "1.10.0";
+  version = "1.11.0";
 
   # The release's own skill, which the binaries do not carry.
   src = fetchFromGitHub {
     owner = "jdx";
     repo = "communique";
     rev = "v${version}";
-    hash = "sha256-onW1dFOpSHJzylHtAczdzEfDIy+u1hjBgag7UKsdSjw=";
+    hash = "sha256-vzyo0NOd23DjRFhu52OUDATNLui0n6aXs95BfG2EwJI=";
   };
 in
 releaseBinary {
@@ -30,15 +30,15 @@ releaseBinary {
   assets = {
     aarch64-darwin = {
       url = "https://github.com/jdx/communique/releases/download/v${version}/communique-aarch64-apple-darwin.tar.gz";
-      hash = "sha256-YjNgkSS8AQ8PV9dEBMcddYR2ZIZA5YtCaCt9kdvVjRI=";
+      hash = "sha256-zRBPUkxL/dJgSHzdtRnOac6P6spFYziArfStyWszdDM=";
     };
     aarch64-linux = {
       url = "https://github.com/jdx/communique/releases/download/v${version}/communique-aarch64-unknown-linux-musl.tar.gz";
-      hash = "sha256-EwgsdEjyivyc//BaLSAMlMiECNmnLqRA5Rpv+2cN44I=";
+      hash = "sha256-5Z2UgcVy/b/TFYYsCskDdcHr+EKREYQWXcxPGBU5QEc=";
     };
     x86_64-linux = {
       url = "https://github.com/jdx/communique/releases/download/v${version}/communique-x86_64-unknown-linux-musl.tar.gz";
-      hash = "sha256-kSXMZhZgw6LCEQIwZlngJtYNNjAwxhUu1q4uVWjpytc=";
+      hash = "sha256-0+DO01VFIjwv6wG7C9jLkPAkbWrdtt/ke58F+Asy+aA=";
     };
   };
 
