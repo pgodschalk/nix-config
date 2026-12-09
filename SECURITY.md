@@ -219,6 +219,16 @@ be.
   boot, and the TPM, which holds the keys that cannot leave the host. The ESP is
   not encrypted: it carries the initrd that takes the passphrase, with that
   initrd's SSH host key, and this configuration sets up no Secure Boot, so
-  whoever holds the hardware can replace what asks for the passphrase.
+  whoever holds the hardware can replace what asks for the passphrase, or copy
+  that host key off either drive and, long after, answer as galaxy's initrd
+  wherever it can intercept a connection to galaxy's address. The Hetzner Robot
+  account counts as holding the hardware: it boots the rescue system and resets
+  the server. Secure Boot alone would not close this, since the key would still
+  lie readable on the ESP and the firmware lets whoever is at its console switch
+  Secure Boot off or trust an image of their own. A host key the TPM releases
+  only to a genuine boot would close it, at the price of Hetzner's rescue system
+  and a booked console for every recovery, and is deferred. After a drive swap,
+  or anyone else's hands on the hardware, the initrd's host key is replaced, and
+  no initrd left on either ESP may still carry the old one.
 
 [advisories]: https://github.com/pgodschalk/nix-config/security/advisories/new
