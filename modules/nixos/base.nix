@@ -61,12 +61,5 @@ in
 
   # Determinate's module writes these to /etc/nix/nix.custom.conf, which
   # its own nix.conf includes.
-  #
-  # In the nix.conf reference's order, which is alphabetical.
-  nix.settings = import ../shared/nix-settings.nix // {
-    # The Mac copies a rebuild's sources and derivations in as patrick,
-    # which the daemon accepts only from a trusted user. Trusted means
-    # root-equivalent: it may set any daemon setting. NixOS adds root.
-    trusted-users = [ "patrick" ];
-  };
+  nix.settings = import ../shared/nix-settings.nix;
 }

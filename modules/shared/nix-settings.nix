@@ -1,6 +1,6 @@
 # The Nix settings every host shares, which each platform's base.nix
-# merges into its own: Determinate's custom settings on a Mac,
-# `nix.settings` on NixOS.
+# applies: Determinate's custom settings on a Mac, `nix.settings` on
+# NixOS.
 #
 # In the nix.conf reference's order, which is alphabetical.
 {
