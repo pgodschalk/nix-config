@@ -1,11 +1,10 @@
 {
   lib,
   localPkgs,
-  pkgs,
   ...
 }:
 let
-  hub = pkgs.python3Packages.huggingface-hub;
+  hub = localPkgs.huggingface-hub;
 
   extras = localPkgs.nuRunCommand "hf-extras-${hub.version}" {
     hf = "${hub}/bin/hf";
