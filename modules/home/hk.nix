@@ -7,7 +7,7 @@
   ...
 }:
 let
-  hk = lib.getExe pkgs.hk;
+  hk = lib.getExe localPkgs.hk;
   hkInProfile = "${config.home.profileDirectory}/bin/hk";
 
   hook = localPkgs.nuLauncher {
@@ -40,7 +40,7 @@ in
 
   # nixpkgs builds hk with Pkl embedded, so `hk.pkl` needs no `pkl` on
   # PATH.
-  config.home.packages = [ pkgs.hk ];
+  config.home.packages = [ localPkgs.hk ];
 
   # What `hk install --global` would write into the git config, which
   # home-manager owns. A repository without an hk.pkl gets a no-op, and
