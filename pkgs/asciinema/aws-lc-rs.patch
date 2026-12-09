@@ -1,0 +1,194 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 1587ef3..918664c 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -154,6 +154,29 @@ dependencies = [
+  "unicode-width 0.1.14",
+ ]
+ 
++[[package]]
++name = "aws-lc-rs"
++version = "1.18.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b281d307588d634de920874890732659e2e7672f72b5e10e81badc1a8a83621e"
++dependencies = [
++ "aws-lc-sys",
++ "zeroize",
++]
++
++[[package]]
++name = "aws-lc-sys"
++version = "0.45.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9bff6c3b54fad79a2e60b8102caf565819711497c1f5f092f49508e2f5c31b27"
++dependencies = [
++ "cc",
++ "cmake",
++ "dunce",
++ "fs_extra",
++ "pkg-config",
++]
++
+ [[package]]
+ name = "axum"
+ version = "0.8.6"
+@@ -263,6 +286,8 @@ version = "1.2.27"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "d487aa071b5f64da6f19a3e848e3578944b726ee5a4854b82172f02aa876bfdc"
+ dependencies = [
++ "jobserver",
++ "libc",
+  "shlex",
+ ]
+ 
+@@ -347,6 +372,15 @@ dependencies = [
+  "error-code",
+ ]
+ 
++[[package]]
++name = "cmake"
++version = "0.1.54"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e7caa3f9de89ddbe2c607f4101924c5abec803763ae9534e4f4d7d8f84aa81f0"
++dependencies = [
++ "cc",
++]
++
+ [[package]]
+ name = "colorchoice"
+ version = "1.0.4"
+@@ -425,6 +459,12 @@ dependencies = [
+  "crypto-common",
+ ]
+ 
++[[package]]
++name = "dunce"
++version = "1.0.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
++
+ [[package]]
+ name = "env_home"
+ version = "0.1.0"
+@@ -478,6 +518,12 @@ dependencies = [
+  "percent-encoding",
+ ]
+ 
++[[package]]
++name = "fs_extra"
++version = "1.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "42703706b716c37f96a77aea830392ad231f44c9e9a67872fa5548707e11b11c"
++
+ [[package]]
+ name = "futures-channel"
+ version = "0.3.31"
+@@ -572,11 +618,22 @@ dependencies = [
+  "cfg-if",
+  "js-sys",
+  "libc",
+- "r-efi",
++ "r-efi 5.3.0",
+  "wasi 0.14.2+wasi-0.2.4",
+  "wasm-bindgen",
+ ]
+ 
++[[package]]
++name = "getrandom"
++version = "0.4.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
++dependencies = [
++ "cfg-if",
++ "libc",
++ "r-efi 6.0.0",
++]
++
+ [[package]]
+ name = "gimli"
+ version = "0.31.1"
+@@ -747,6 +804,16 @@ version = "1.0.15"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "4a5f13b858c8d314ee3e8f639011f7ccefe71f97f96e50151fb991f267928e2c"
+ 
++[[package]]
++name = "jobserver"
++version = "0.1.35"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3"
++dependencies = [
++ "getrandom 0.4.3",
++ "libc",
++]
++
+ [[package]]
+ name = "js-sys"
+ version = "0.3.77"
+@@ -907,6 +974,12 @@ version = "0.1.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8b870d8c151b6f2fb93e84a13146138f05d02ed11c7e7c54f8826aaaf7c9f184"
+ 
++[[package]]
++name = "pkg-config"
++version = "0.3.34"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
++
+ [[package]]
+ name = "ppv-lite86"
+ version = "0.2.21"
+@@ -995,6 +1068,12 @@ version = "5.3.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"
+ 
++[[package]]
++name = "r-efi"
++version = "6.0.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
++
+ [[package]]
+ name = "rand"
+ version = "0.9.4"
+@@ -1179,6 +1258,7 @@ version = "0.23.34"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "6a9586e9ee2b4f8fab52a0048ca7334d7024eef48e2cb9407e3497bb7cab7fa7"
+ dependencies = [
++ "aws-lc-rs",
+  "once_cell",
+  "ring",
+  "rustls-pki-types",
+@@ -1215,6 +1295,7 @@ version = "0.103.13"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "61c429a8649f110dddef65e2a5ad240f747e85f7758a6bccc7e5777bd33f756e"
+ dependencies = [
++ "aws-lc-rs",
+  "ring",
+  "rustls-pki-types",
+  "untrusted",
+diff --git a/Cargo.toml b/Cargo.toml
+index 42176eb..3c5ef22 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -36,7 +36,7 @@ tracing-subscriber = { version = "0.3.20", default-features = false, features =
+ rgb = { version = "0.8", default-features = false }
+ url = "2.5"
+ tokio-tungstenite = { version = "0.28", default-features = false, features = ["connect", "rustls-tls-native-roots"] }
+-rustls = { version = "0.23", default-features = false, features = ["ring"] }
++rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum"] }
+ tokio-util = { version = "0.7", features = ["rt"] }
+ rand = "0.9"
+ async-trait = "0.1"
+diff --git a/src/main.rs b/src/main.rs
+index ddae4fb..3418a09 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -35,7 +35,7 @@ fn main() -> ExitCode {
+         status::disable();
+     }
+ 
+-    let _ = rustls::crypto::ring::default_provider().install_default();
++    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+ 
+     crate::config::check_legacy_config_file();
+ 

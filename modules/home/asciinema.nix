@@ -9,19 +9,19 @@ let
   # script). First in the join, so its bin/asciinema shadows the real
   # one and the completions and man pages come along.
   asciinema = pkgs.symlinkJoin {
-    name = "asciinema-${pkgs.asciinema.version}";
+    name = "asciinema-${localPkgs.asciinema.version}";
     paths = [
       (localPkgs.nuLauncher {
         name = "asciinema";
         script = ./asciinema/asciinema.nu;
         runtimeEnv = {
-          ASCIINEMA_WRAPPER_ASCIINEMA = lib.getExe pkgs.asciinema;
+          ASCIINEMA_WRAPPER_ASCIINEMA = lib.getExe localPkgs.asciinema;
           # getExe' rather than getExe: the derivation sets no
           # meta.mainProgram.
           ASCIINEMA_WRAPPER_FNOX = lib.getExe' pkgs.fnox "fnox";
         };
       })
-      pkgs.asciinema
+      localPkgs.asciinema
     ];
   };
 in
