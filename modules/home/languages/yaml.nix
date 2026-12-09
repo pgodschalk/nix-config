@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  localPkgs,
+  pkgs,
+  ...
+}:
 let
   # YAML templates and variants, such as `.sops.yaml-template` and
   # `config.yaml-tests`.
@@ -67,7 +72,7 @@ in
         cache = "${config.xdg.cacheHome}/gitlab-ci-ls/";
         log_path = "${config.xdg.cacheHome}/gitlab-ci-ls/gitlab-ci-ls.log";
       };
-      packages = [ pkgs.gitlab-ci-ls ];
+      packages = [ localPkgs.gitlab-ci-ls ];
       zed = {
         name = "gitlab-ci";
         config = "initialization_options";
