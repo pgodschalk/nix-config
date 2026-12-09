@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  localPkgs,
   pkgs,
   ...
 }:
@@ -73,7 +74,7 @@ in
           noGrammar = "ignore";
         }
       ];
-      packages = [ pkgs.lemminx ];
+      packages = [ localPkgs.lemminx ];
       zed = {
         binary = true;
         config = "settings";
