@@ -470,8 +470,6 @@
             secret-cache = callPackage ./modules/home/secret-cache/check.nix { };
             # On each system the plugin its hosts keep their key in.
             secret-cache-plugins = callPackage ./modules/home/secret-cache/check-plugins.nix {
-              # The scope's own, which a host installs, not nixpkgs'.
-              inherit (localPkgs) age-plugin-se;
               only =
                 {
                   aarch64-darwin = [ "age-plugin-se" ];
