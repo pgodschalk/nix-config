@@ -1,6 +1,11 @@
-{ lib, pkgs, ... }:
 {
-  home.packages = [ pkgs.nh ];
+  lib,
+  localPkgs,
+  pkgs,
+  ...
+}:
+{
+  home.packages = [ localPkgs.nh ];
 
   # The darwin-specific variable rather than the general NH_FLAKE, so a
   # later `nh home` or `nh os` on a Linux host is not pointed here.

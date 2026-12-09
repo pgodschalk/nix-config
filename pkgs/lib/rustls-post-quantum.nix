@@ -1,7 +1,10 @@
-# Rebuilds a nixpkgs Rust package whose rustls runs on ring, which has
-# no ML-KEM, so its TLS offers X25519MLKEM768: `patch` makes rustls use
-# aws-lc-rs with prefer-post-quantum and installs that provider, and
-# carries the Cargo.lock lines aws-lc-rs adds where the lock lacks it.
+# Rebuilds a nixpkgs Rust package so its TLS offers X25519MLKEM768
+# first, with its key share. For a package whose rustls runs on ring,
+# which has no ML-KEM, `patch` makes rustls use aws-lc-rs with
+# prefer-post-quantum and installs that provider, and carries the
+# Cargo.lock lines aws-lc-rs adds where the lock lacks it. For one
+# already on aws-lc-rs, `patch` raises rustls in Cargo.lock to 0.23.48
+# or later, whose aws-lc-rs provider prefers the hybrid on its own.
 # `cargoHash` is the vendored dependencies' hash with the patch applied.
 #
 # When nixpkgs bumps the package, the patch's Cargo.lock hunk stops
