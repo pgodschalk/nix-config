@@ -5,8 +5,22 @@
 # a shell at a prompt drops the agents' git command again
 # (modules/home/ssh.nix). A value may use systemd's specifiers, such as
 # %t for the runtime directory.
-{ config, ... }:
 {
+  config,
+  lib,
+  substituteFile,
+  ...
+}:
+{
+  # The runtime does ask a login shell for one thing, its PATH, at each
+  # start, and puts that shell's entries ahead of the unit's own. The
+  # profile's gh and glab, which hold no token, would then come before
+  # the ones the unit lists first (modules/home/agents/orca.nix), so
+  # that shell alone lists them first as well.
+  programs.zsh.profileExtra = substituteFile ./orca/zprofile.zsh {
+    bin = lib.escapeShellArg "${config.my.orca.forgeClis}/bin";
+  };
+
   # The runtime's keys, daemon token and session state, all of its
   # directory but the attachment and scratch directories it hands its
   # agents and the `orca` launcher on their PATH.
