@@ -49,9 +49,14 @@ let
   captivePortal = localPkgs.nuLauncher {
     name = "captive-portal";
     script = ./dns/captive-portal.nu;
+    # Files, as shellcheck fails the launcher over JSON in a variable.
     runtimeEnv = {
-      CAPTIVE_PORTAL_SERVICES = builtins.toJSON networkServices;
-      CAPTIVE_PORTAL_RESOLVERS = builtins.toJSON resolvers;
+      CAPTIVE_PORTAL_SERVICES = pkgs.writeText "captive-portal-services.json" (
+        builtins.toJSON networkServices
+      );
+      CAPTIVE_PORTAL_RESOLVERS = pkgs.writeText "captive-portal-resolvers.json" (
+        builtins.toJSON resolvers
+      );
     };
   };
 in

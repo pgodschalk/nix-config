@@ -7,7 +7,7 @@
 # administrator password, which modules/darwin/security.nix sets.
 #
 # Environment: CAPTIVE_PORTAL_SERVICES and CAPTIVE_PORTAL_RESOLVERS, each
-# a JSON list.
+# the path of a JSON list.
 #
 # A networksetup that fails is meant to end the script with its status,
 # and the launcher sets both variables, so their JSON cannot fail; the
@@ -28,7 +28,7 @@ def services []: nothing -> list<string> {
         | skip 1
         | str replace --regex '^\*' ''
     )
-    $env.CAPTIVE_PORTAL_SERVICES | from json | where $it in $present
+    open $env.CAPTIVE_PORTAL_SERVICES | where $it in $present
 }
 
 # Points every listed service at the given servers; `empty` means the
@@ -39,8 +39,13 @@ def set-dns [...servers: string]: nothing -> nothing {
     }
 }
 
+# The list of resolvers dnscrypt-proxy listens on.
+def resolvers []: nothing -> list<string> {
+    open $env.CAPTIVE_PORTAL_RESOLVERS
+}
+
 def restore []: nothing -> nothing {
-    set-dns ...($env.CAPTIVE_PORTAL_RESOLVERS | from json)
+    set-dns ...(resolvers)
     print "DNS goes through dnscrypt-proxy again."
 }
 
