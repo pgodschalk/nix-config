@@ -419,7 +419,7 @@ nuTest {
     ;
   knownHosts = writeText "agents-known-hosts" (macHome.my.agentSsh.knownHosts or "");
   macConfig = writeText "agents-ssh-config" (configOf macHome);
-  macFingerprint = "SHA256:rqzbBlM58qc0flCvRXKQUkW52kv6/hbPmulkdcRbhh8";
+  macFingerprint = "SHA256:sD8GzpfxAQYNxeq8SzMfQc4tLpEqq4SXx2nFkbyIPDI";
   galaxyFingerprint = "SHA256:fsHgLO1LgWwsdqjyvjhZl4Lvq5XXDg0YQBhthdOjsas";
   agentsCommand = command;
   agentsFallback = fallback;

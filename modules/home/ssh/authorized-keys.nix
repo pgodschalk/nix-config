@@ -6,7 +6,7 @@
   }
   {
     device = "pgodschalk - Patrick’s MacBook Pro";
-    key = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBE1Pqccz8P4W5bbzS5qKZUBU3utgDUuvGnpYJTGVV1yIXEuipS+Er6KV2g/51BmyxK/mEvx++5MW/LsrkFVWsq0= patrick@kernelpanics.nl";
+    key = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBPNHNVfz4+vw8wAyz6LYCumMd3YMkNfFkd7u2NFy2zRMqO5evGIVb96lNlKjc3F+5V5AulszjtDaxAMO4kGuWBTibou8VXOncOvjU3dbTUhHxg5hMSAp0OI6nM0nMqz6gQ== patrick@kernelpanics.nl";
   }
   {
     device = "pgodschalk - Patrick’s iPad Pro";

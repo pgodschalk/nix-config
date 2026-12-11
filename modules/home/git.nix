@@ -330,6 +330,9 @@ in
     # ssh-mldsa-87 support: left active it makes ssh-keygen print
     # "allowed_signers:1: invalid key" twice per verification, which
     # would hide a real warning. Verification still succeeds either way.
+    #
+    # The P-256 key is the signing key retired on 2026-12-11, kept so
+    # the commits it signed until then still verify.
     "git/allowed_signers".text = substituteFile ./git/allowed_signers { inherit signingPublicKey; };
 
     # core.attributesfile names this explicitly rather than relying on

@@ -12,10 +12,10 @@ let
     config.home.homeDirectory + "/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data";
   secretiveSocket = "${secretiveData}/socket.ssh";
 
-  # Secretive's id_ecdsa (PublicKeys/aa76ac8c….pub), as a store file
-  # rather than a path into its container: the container is
-  # TCC-protected per responsible app, and an app without the grant
-  # fails every push with "Load key …: Operation not permitted".
+  # Secretive's authentication key, as a store file rather than a path
+  # into its container: the container is TCC-protected per
+  # responsible app, and an app without the grant fails every push
+  # with "Load key …: Operation not permitted".
   # A NixOS host names the same file for the agent forwarded below
   # (modules/home/nixos/ssh.nix). Rotating the key means editing that
   # file.
