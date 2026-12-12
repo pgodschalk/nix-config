@@ -14,21 +14,21 @@
 
 let
   # renovate: datasource=github-releases depName=jdx/mise
-  version = "2026.12.5";
+  version = "2026.12.6";
 
   # Hashes from the release assets' GitHub digests.
   assets = {
     aarch64-darwin = {
       name = "macos-arm64";
-      hash = "sha256-nO9E/p6llBpjdOGJzs/IBcABfd+HH+oTi7Dm9ljjl4o=";
+      hash = "sha256-bSJ7sQWhawHUpgs8kcKp5leHZX2++zDFVptmVI0GTlE=";
     };
     aarch64-linux = {
       name = "linux-arm64-musl";
-      hash = "sha256-JXQg3kN02f9lEPeZRRflyJpJ2bcFNedYkOOk/u9Wgcg=";
+      hash = "sha256-4y7isUsVduyTTh+vcRsIfyo4uFQEz0fNo4i8XSKUiYY=";
     };
     x86_64-linux = {
       name = "linux-x64-musl";
-      hash = "sha256-GhQTuAnMdWGEBT+OWJs9kqy8rgTkR5Rvwhe2TV1G6h8=";
+      hash = "sha256-Y/EbOXNBFh2jV4kN90Rgbq5HNPit+pJT/+/GwQZZBCQ=";
     };
   };
 

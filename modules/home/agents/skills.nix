@@ -97,8 +97,8 @@ let
     owner = "obra";
     repo = "superpowers";
     # renovate: datasource=git-refs depName=https://github.com/obra/superpowers currentValue=main
-    rev = "22f0b463e7a5e579904dd6211a520321035526f7";
-    hash = "sha256-rP5YsyGuPd9YSW/Fj3aukrq1bLuV+nwwQMK4JaZQgkI=";
+    rev = "522986dabe61efd8bee711a6ffe30df679cf6195";
+    hash = "sha256-uAzQlxQtuWLyT1XQqm/NOSzkT5TXpQgWLH+tUWMiXSM=";
   };
 
   # The in-progress and deprecated categories are left out, which is
@@ -108,8 +108,8 @@ let
     owner = "mattpocock";
     repo = "skills";
     # renovate: datasource=git-refs depName=https://github.com/mattpocock/skills currentValue=main
-    rev = "9169c92c5e536f285f006f878095963b4afc675e";
-    hash = "sha256-s94/7q35fb6EYrElqOZpOhc2SgxzG1WYgCCIiya75yM=";
+    rev = "8497ce434abe59d36dc159ef47d46b4f84912c4f";
+    hash = "sha256-bP71OFKDmF7CRKS2glHeLjGwFMB/+DvgpOgayekyYTA=";
   };
 
   # A skill's frontmatter is always in context, so this, the largest
@@ -118,8 +118,8 @@ let
     owner = "Jeffallan";
     repo = "claude-skills";
     # renovate: datasource=git-refs depName=https://github.com/Jeffallan/claude-skills currentValue=main
-    rev = "a18b83dc75227e1900e1cdd450d5834dd6cf7e9f";
-    hash = "sha256-F48rIJ+LMyi0s8g2INznzW1zGb2DWMrj/F2zebOfNAg=";
+    rev = "06f89ecb6b66044e720cc2d8c082546ee1c1e038";
+    hash = "sha256-PXrQhK01UuTethAYdJhTeTeFaq1qrCj9jWD7yAXXNJg=";
   };
 
   # Teaches an agent to read the enforced commit convention and to
@@ -128,7 +128,7 @@ let
     # renovate: datasource=git-refs depName=https://github.com/conventional-changelog/commitlint currentValue=master
     url =
       "https://raw.githubusercontent.com/conventional-changelog/commitlint/"
-      + "aa5a4b4e8c83eccb80ddedbd091f3396910bf291/skills/committing-with-commitlint/SKILL.md";
+      + "ed9f156c1819632fff28d23dca150b8e55ba7922/skills/committing-with-commitlint/SKILL.md";
     hash = "sha256-5/BHwXggGmGDMgY0umU3Ea+ivIZxcZIxvzl6IGdqEYo=";
   };
 
@@ -153,9 +153,9 @@ let
   impeccableSrc = pkgs.fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    # renovate: datasource=github-tags depName=pbakaus/impeccable versioning=regex:^skill-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$ currentValue=skill-v4.13.2
-    rev = "179c3919db60d1b097268e241c96cd198698a929";
-    hash = "sha256-TzQDuHoZMqWWbyMQpz3thaNkl0aSKwEJ+QgcqimQSxk=";
+    # renovate: datasource=github-tags depName=pbakaus/impeccable versioning=regex:^skill-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$ currentValue=skill-v4.13.8
+    rev = "246123e2cff965b81ae1faafcacd793fb3fea470";
+    hash = "sha256-Wo0pTsJMNW0fvTs8zNYmlY26kfuXKjjnZU1sxS9HNp4=";
   };
 
   # The engine comes from pkgs/impeccable-engine.nix, so the launcher

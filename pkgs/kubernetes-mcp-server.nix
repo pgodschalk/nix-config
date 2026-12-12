@@ -4,7 +4,7 @@
 
 let
   # renovate: datasource=github-releases depName=containers/kubernetes-mcp-server
-  version = "0.1.3";
+  version = "0.2.0";
   base = "https://github.com/containers/kubernetes-mcp-server/releases/download/v${version}";
 in
 releaseBinary {
@@ -14,15 +14,15 @@ releaseBinary {
   assets = {
     aarch64-darwin = {
       url = "${base}/kubernetes-mcp-server-darwin-arm64";
-      hash = "sha256-2ifFSwvb9LisR9u3yjzwaaNtZGheA05KvPF/1wFeR7Q=";
+      hash = "sha256-88ELWwEz1oSWQAYxN50pjPRbMyWfDJ+3yV9KrU+Ll6M=";
     };
     aarch64-linux = {
       url = "${base}/kubernetes-mcp-server-linux-arm64";
-      hash = "sha256-Ji0/PXgAuIV0tr4wwctGY/gUgfoSvUHgLBDUOmYGnT4=";
+      hash = "sha256-crHFTEeB0pFFHarHvehrGqOhpnVFY/TgUx6HXFk/NwU=";
     };
     x86_64-linux = {
       url = "${base}/kubernetes-mcp-server-linux-amd64";
-      hash = "sha256-Nj5Dp9hlrS1If4ioJ7fTfN1bVrTKb9hq/80OIxpBBKY=";
+      hash = "sha256-ysm0R1vJTSukAEG5wfyChFmti7x3yLHTgE9O1qPvLmE=";
     };
   };
 

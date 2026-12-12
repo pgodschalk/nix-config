@@ -18,11 +18,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   # Sparkle's build number. A bump changes the url too: the dmg name
   # carries the app version as well.
   # @VERSION https://blob.superlogical.com/public/rex-app/preview-arm64/appcast.xml
-  version = "2304";
+  version = "2338";
 
   src = fetchurl {
     url = "https://blob.superlogical.com/public/rex-app/preview-arm64/Rex-1.0.1-${finalAttrs.version}.dmg";
-    hash = "sha256-2QbzdM45Lb2jCqrtD0g8zb1jHBNq3imL1PhdVqOjEnA=";
+    hash = "sha256-YZwHnHDsXiC93ob6WMG1VJrEq/7vtb2li4mTHD5tWu0=";
   };
 
   nativeBuildInputs = [ _7zz ];

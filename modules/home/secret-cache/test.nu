@@ -71,7 +71,11 @@ def fixture [--no-plugin]: nothing -> record {
         flock: (tool flock)
         fnox: ($root | path join bin fnox)
         identity: ($root | path join state identity.txt)
-        keygen: (if $no_plugin { null } else { [$age_keygen "-o"] })
+        # A classic key: from age 1.4 age-keygen makes a post-quantum
+        # hybrid unless told otherwise, which fnox cannot read.
+        keygen: (
+            if $no_plugin { null } else { [$age_keygen "-pq=false" "-o"] }
+        )
         keys: {
             demo: [TOKEN OTHER MISSING]
             missing: [TOKEN]
@@ -380,10 +384,10 @@ def estrange-identity [fx: record]: nothing -> nothing {
     let age_keygen = tool age-keygen
     mkdir ($identity | path dirname)
     if not ($identity | path exists) {
-        ^$age_keygen -o $identity | complete
+        ^$age_keygen -pq=false -o $identity | complete
     }
     rm --force $"($identity).other"
-    ^$age_keygen -o $"($identity).other" | complete
+    ^$age_keygen -pq=false -o $"($identity).other" | complete
     ^$age_keygen -y $"($identity).other" | save --force $"($identity).foreign"
     cp --force $identity $"($identity).stale"
 }

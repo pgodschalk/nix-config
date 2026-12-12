@@ -39,8 +39,8 @@ in
   httpcore2 = wheel {
     pname = "httpcore2";
     # renovate: datasource=pypi depName=httpcore2
-    version = "2.18.0";
-    hash = "sha256-bkG56yq17EopXNtar+gpvJJ4cP6hjAi2ilnjhAFydIY=";
+    version = "2.18.1";
+    hash = "sha256-fvoqK7buHEmYWSdiUuZQg7esQ0+Xgalsmm1xeLnuwlI=";
     dependencies = with self; [
       anyio
       h11
@@ -54,8 +54,8 @@ in
   httpx2 = wheel {
     pname = "httpx2";
     # renovate: datasource=pypi depName=httpx2
-    version = "2.18.0";
-    hash = "sha256-OCCOcfw32hHRA6vc+keBHTwY6w9NG8q4fHc0/IhX6b8=";
+    version = "2.18.1";
+    hash = "sha256-ckErPSSRtgKH7Q0mGxl+OxuIQhKiBUklzEhqjz2Hg3I=";
     dependencies = with self; [
       anyio
       httpcore2

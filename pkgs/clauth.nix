@@ -18,14 +18,14 @@ rustPlatform.buildRustPackage {
   # Cargo.toml's version and the date of the revision below; move
   # both with it.
   # @VERSION https://github.com/uwuclxdy/clauth/commits/mommy
-  version = "0.18.2-unstable-2026-12-08";
+  version = "0.18.2-unstable-2026-12-11";
 
   src = fetchFromGitHub {
     owner = "uwuclxdy";
     repo = "clauth";
     # renovate: datasource=git-refs depName=https://github.com/uwuclxdy/clauth currentValue=mommy
-    rev = "81c39130625ead93d3e31a795e88243120249d09";
-    hash = "sha256-53DTE2xXe0tiXp0spfgNVUUZacQEg4XS6H6uOge/LP0=";
+    rev = "07d924459b9c8c44e03d56de75a0fde44da50205";
+    hash = "sha256-1pW3HsyvWo688XnLYooVJAFvMseOl+iVEjhE/eX6tY8=";
   };
 
   # rustls on ring has no ML-KEM, so the token exchanges and usage
@@ -35,7 +35,7 @@ rustPlatform.buildRustPackage {
   # out over its licence. A new rev needs the patch's Cargo.lock hunk
   # regenerated with `cargo metadata`, then the hash.
   cargoPatches = [ ./clauth/aws-lc-rs.patch ];
-  cargoHash = "sha256-epcoBUfE6jTzRNLICXSImY1D5PDDfyasATxFDwK94tQ=";
+  cargoHash = "sha256-BKNT97IOMQ/kJTcjh3fkeatnDQZk0zmozoImA29x0rY=";
 
   postPatch = builtins.readFile ./clauth/post-patch.sh;
 

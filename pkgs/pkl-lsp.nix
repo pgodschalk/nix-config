@@ -15,11 +15,11 @@
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "pkl-lsp";
   # renovate: datasource=github-releases depName=apple/pkl-lsp
-  version = "0.9.0";
+  version = "0.10.0";
 
   src = fetchurl {
     url = "https://github.com/apple/pkl-lsp/releases/download/${finalAttrs.version}/pkl-lsp-${finalAttrs.version}.jar";
-    hash = "sha256-QddNkHUg0KUFGuoSixRePDlpXPg6OE5G2Yx07uLTlZI=";
+    hash = "sha256-OJ0rkGzwBHPAfq13zC6+8JLK2ERfJ8M9JaZk/MUxD9I=";
   };
 
   dontUnpack = true;

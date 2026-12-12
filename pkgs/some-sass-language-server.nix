@@ -11,12 +11,12 @@
 
 let
   # renovate: datasource=npm depName=some-sass-language-server
-  version = "2.3.9";
+  version = "2.3.10";
 in
 bunPackage {
   pname = "some-sass-language-server";
   inherit version;
-  hash = "sha512-9/w+pBSKrcZQKBO56k6DoMDk/1G6Q6214zTXcIM9ObsAZ5ic2qESk3BorCrd+fZNsCTH+KQlQIXCv5nCR606lw==";
+  hash = "sha512-+oiVfkrR59XtBRQ4SN5GqiLIc/jw5AEeZcIbj3EVFjVUSMW2xYZG+0lP+s44YHvDW+NWrY1IHwrtg10smo01og==";
   entry = "bin/some-sass-language-server";
   runtime = "node";
   copy = [

@@ -54,10 +54,10 @@
     platforms = [ ];
     source = {
       remotes = [ "https://rubygems.org" ];
-      sha256 = "11zc9b3nipvyw7p5fysfzhxcizl5knrvcw9imfbb5zz6kqm24kja";
+      sha256 = "02ja1wra7mhdf703jlm6jy23yhpn6cd8v3cfirrgghyni3bmdkwl";
       type = "gem";
     };
-    version = "3.2.0";
+    version = "3.3.0";
   };
   language_server-protocol = {
     groups = [ "default" ];
@@ -113,10 +113,10 @@
     platforms = [ ];
     source = {
       remotes = [ "https://rubygems.org" ];
-      sha256 = "1wq1fqa52h90hynqcbwf35iydnv4fl03y4pvj0rii4qfx9npq2hw";
+      sha256 = "1lrsipri53dqk0p6lnfxmanjnxa74fqd6nb70c9sw9w6ziyg04hs";
       type = "gem";
     };
-    version = "2.1.0";
+    version = "2.3.0";
   };
   racc = {
     groups = [ "default" ];
@@ -169,10 +169,10 @@
     platforms = [ ];
     source = {
       remotes = [ "https://rubygems.org" ];
-      sha256 = "0x067q8cdam4kv5dc09iq2nzca8qm2kdl0dr22gc0ny0vj3bixsi";
+      sha256 = "1q4y9knjhgklkhrv30xy8b55c25ifdbm8izw3wjrjddi20xvklmq";
       type = "gem";
     };
-    version = "4.2.0";
+    version = "4.3.0";
   };
   securerandom = {
     groups = [ "default" ];
@@ -206,20 +206,20 @@
     platforms = [ ];
     source = {
       remotes = [ "https://rubygems.org" ];
-      sha256 = "1nbiw5ww3zzm6iwic1ff9sqiap7y8753q9x70kafdc4369bm7bqx";
+      sha256 = "05syvpn9clls81dbpn327zl75kx8bwhfkcrk2kw56205481knh0w";
       type = "gem";
     };
-    version = "2.1.0";
+    version = "2.2.0";
   };
   strscan = {
     groups = [ "default" ];
     platforms = [ ];
     source = {
       remotes = [ "https://rubygems.org" ];
-      sha256 = "17k75zrwf4ag9yl9wjjkcb90zrm4r5jigdzv3zr5jm9239hxpqma";
+      sha256 = "0kdi6whi1q4rnmd2xwiymbh8dyybc9p4nhfgraikdbbbi47y2k3s";
       type = "gem";
     };
-    version = "3.1.8";
+    version = "3.1.9";
   };
   terminal-table = {
     dependencies = [ "unicode-display_width" ];
@@ -227,10 +227,10 @@
     platforms = [ ];
     source = {
       remotes = [ "https://rubygems.org" ];
-      sha256 = "1lh18gwpksk25sbcjgh94vmfw2rz0lrq61n7lwp1n9gq0cr7j17m";
+      sha256 = "0rijbks5ajwh7abhy9df28gccmqcfvnh0hc1363wdj7i2rhj02s2";
       type = "gem";
     };
-    version = "4.0.0";
+    version = "4.1.0";
   };
   tsort = {
     groups = [ "default" ];
@@ -268,9 +268,9 @@
     platforms = [ ];
     source = {
       remotes = [ "https://rubygems.org" ];
-      sha256 = "1yv9n69g99wldlx04q3my61jy5cf75z5xvd0n1465vxvxac2wac9";
+      sha256 = "1g7irr0anbz730fjwycnkbraj8lzck408ri8rbkhw2307a96z63v";
       type = "gem";
     };
-    version = "1.1.2";
+    version = "1.1.3";
   };
 }
