@@ -123,8 +123,8 @@ let
     # needed; ini and jinja have no dependencies.
     web-tree-sitter = fetchurl {
       # renovate: datasource=npm depName=web-tree-sitter
-      url = "https://registry.npmjs.org/web-tree-sitter/-/web-tree-sitter-0.27.2.tgz";
-      hash = "sha256-Cx0bLtzBR2x7FxCipFie75ypz0YbqlD4mVbVdTCWQ2I=";
+      url = "https://registry.npmjs.org/web-tree-sitter/-/web-tree-sitter-0.27.3.tgz";
+      hash = "sha256-j3xTYXjDz6QR1ovQ+jRxLtjMc8HO3HedZaNXUQl9QBg=";
     };
     tree-sitter-awk = fetchurl {
       # renovate: datasource=npm depName=tree-sitter-awk

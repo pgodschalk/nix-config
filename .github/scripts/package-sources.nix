@@ -11,7 +11,7 @@ let
   file = builtins.getEnv "PACKAGE_SOURCES_FILE";
   system = builtins.getEnv "PACKAGE_SOURCES_SYSTEM";
   lock = builtins.fromJSON (builtins.readFile "${root}/flake.lock");
-  pkgs = import (fetchTree lock.nodes.nixpkgs.locked) {
+  pkgs = import (fetchTree lock.nodes.${lock.nodes.root.inputs.nixpkgs}.locked) {
     inherit system;
     config.allowUnfree = true;
   };

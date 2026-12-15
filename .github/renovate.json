@@ -66,10 +66,6 @@
       "enabled": false
     },
     {
-      "matchFileNames": ["pkgs/cronometer-mcp-server/mcp-sdk2.nix"],
-      "groupName": "cronometer-mcp-server SDK"
-    },
-    {
       "matchDatasources": ["git-refs"],
       "groupName": "tracked branches"
     }

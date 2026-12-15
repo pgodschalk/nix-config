@@ -18,8 +18,8 @@ let
     owner = "VoltAgent";
     repo = "awesome-claude-code-subagents";
     # renovate: datasource=git-refs depName=https://github.com/VoltAgent/awesome-claude-code-subagents currentValue=main
-    rev = "ed74d115b7fb7026a22a4f816a8e3250f425e3b4";
-    hash = "sha256-JMtJ2jtUxkEjEGfFADXgp6F2ZPjmVHdulr55dukBnKs=";
+    rev = "d58092ecba03def44ffe690bd7deeecef6f01a07";
+    hash = "sha256-CtBmieMiZELrh/iGfcUBEoMiObqyFod0mVmwxVwtjZ0=";
   };
 
   agentsDir = "${config.xdg.configHome}/claude-code/agents";

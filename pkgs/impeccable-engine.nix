@@ -9,7 +9,7 @@ let
   # Bump with impeccableSrc in modules/home/agents/skills.nix, which
   # asserts the two agree.
   # renovate: datasource=github-releases depName=pbakaus/impeccable extractVersion=^engine-v(?<version>.+)$
-  version = "0.1.42";
+  version = "0.1.52";
   base = "https://github.com/pbakaus/impeccable/releases/download/engine-v${version}";
 in
 # DO_NOT_TRACK=1 turns off its anonymous choice ping
@@ -21,15 +21,15 @@ doNotTrack (releaseBinary {
   assets = {
     aarch64-darwin = {
       url = "${base}/impeccable-darwin-arm64";
-      hash = "sha256-wEDiovHXZuN8DpTEbWSm73ebwIPC6yAM3v6k1WfQ5No=";
+      hash = "sha256-3im1R786JsZCr14RMVvp3U8vXtF80k6WC/MhbTuBfHI=";
     };
     aarch64-linux = {
       url = "${base}/impeccable-linux-arm64";
-      hash = "sha256-TIcCfej2Mel/+c41q/bFpFiftTP+E8XQEQ4RpSa1s/g=";
+      hash = "sha256-qtqpFTZsKLqFm0uP9uxGgmdBh5IM7YITRHrt9tX4d9c=";
     };
     x86_64-linux = {
       url = "${base}/impeccable-linux-x64";
-      hash = "sha256-E7MhZcN6aTv8PyoGb08P/nlB+nh0AZmsMVLw6oEponQ=";
+      hash = "sha256-zRHlADrioeZ+3ifXZ0Ihi0Qde57BEui5cj11yVTjGVo=";
     };
   };
 

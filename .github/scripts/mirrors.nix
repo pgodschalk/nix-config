@@ -5,7 +5,7 @@
 let
   root = builtins.getEnv "MIRRORS_ROOT";
   lock = builtins.fromJSON (builtins.readFile "${root}/flake.lock");
-  nixpkgs = fetchTree lock.nodes.nixpkgs.locked;
+  nixpkgs = fetchTree lock.nodes.${lock.nodes.root.inputs.nixpkgs}.locked;
   mirrors = import "${nixpkgs}/pkgs/build-support/fetchurl/mirrors.nix";
   # A site is a list of URLs; anything else, such as hashedMirrors,
   # which throws, is no site.

@@ -18,7 +18,7 @@
 
 let
   # renovate: datasource=github-releases depName=agent-sh/agnix
-  version = "0.66.0";
+  version = "0.66.1";
 in
 # DO_NOT_TRACK=1 turns off agnix's telemetry (lib/do-not-track.nix).
 doNotTrack (releaseBinary {
@@ -31,31 +31,31 @@ doNotTrack (releaseBinary {
     aarch64-darwin = [
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-lsp-aarch64-apple-darwin.tar.gz";
-        hash = "sha256-dvK7IFFPD/xyfWo2wQDKWJbFBrT5rglV84GIcqp5n1E=";
+        hash = "sha256-g9jl5lzOq9lESUCw8Jh422yHD3Hwzy1IogyouiYVON8=";
       }
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-aarch64-apple-darwin.tar.gz";
-        hash = "sha256-LBFQeynYaj+PmglgZpxQkme30xnu8Sb25bCbD/AQ0Q8=";
+        hash = "sha256-lju7bG+IaL/1E0owVK2sOZ38qgHCetJL5L8sjpKg9IA=";
       }
     ];
     aarch64-linux = [
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-lsp-aarch64-unknown-linux-gnu.tar.gz";
-        hash = "sha256-gfpV5c4pMH81dNAkGVd3kduOzO0L05VzF1mrzB8de1Q=";
+        hash = "sha256-uKb1bMZ10sO0a4E0gfoVC4jhso7mgrxUNTOP72867Lo=";
       }
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-aarch64-unknown-linux-gnu.tar.gz";
-        hash = "sha256-iAqrJ+fZ9NxSC70FWEQzCccFiA2kI0mIhIhqOIh24aU=";
+        hash = "sha256-b6byGnC/VFbRAYbZJR7gUk3hzSDuV/yzdpaGk1ni8/8=";
       }
     ];
     x86_64-linux = [
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-lsp-x86_64-unknown-linux-gnu.tar.gz";
-        hash = "sha256-CgLMgJFvVG/KIpMgeFkSOas5QGokAPVBAHH5WZeztUE=";
+        hash = "sha256-RBQuF1buGTy39wFkBG6C1rj9SMLD/M4MJyRiMv4HTnQ=";
       }
       {
         url = "https://github.com/agent-sh/agnix/releases/download/v${version}/agnix-x86_64-unknown-linux-gnu.tar.gz";
-        hash = "sha256-mR0OlDetcHHpZU7S/aA7AqZ32sn36pEAgFZc//h4cxk=";
+        hash = "sha256-qzT0WI1T/WFJ0RFAq01q3nT+mnnmOQXidWhxtyUOomk=";
       }
     ];
   };

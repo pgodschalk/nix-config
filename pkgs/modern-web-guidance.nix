@@ -14,12 +14,12 @@
 
 let
   # renovate: datasource=npm depName=modern-web-guidance
-  version = "1.0.4";
+  version = "1.0.5";
 in
 bunPackage {
   pname = "modern-web-guidance";
   inherit version;
-  hash = "sha256-D3KNLsgfz22c8r1t9g8fO+nwDpcshfIj7F61RU6HcuY=";
+  hash = "sha256-0KoZTQdCrFZJo3St70J/BaLPrCkPgB6dToyEyt9Tp1Q=";
   entry = "skills/modern-web-guidance/modern-web.mjs";
   copy = [
     "skills"

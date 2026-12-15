@@ -1,20 +1,12 @@
 {
   lib,
-  python3,
+  python3Packages,
   fetchPypi,
   # The host's `my.secretCache.package`.
   secretCache,
   nuLauncher,
 }:
 let
-  # An interpreter of its own whose package set carries MCP SDK 2;
-  # `self` points the set back at it, or the overrides would be lost.
-  python = python3.override {
-    self = python;
-    packageOverrides = import ./cronometer-mcp-server/mcp-sdk2.nix { inherit lib; };
-  };
-  python3Packages = python.pkgs;
-
   # Community-maintained, an exception to the first-party-only rule for
   # MCP servers: Cronometer publishes no MCP server and no public API.
   # It drives the web app's GWT-RPC calls, so it needs a Cronometer Gold
@@ -22,13 +14,13 @@ let
   server = python3Packages.buildPythonApplication rec {
     pname = "cronometer-mcp";
     # renovate: datasource=pypi depName=cronometer-mcp
-    version = "2.4.4";
+    version = "2.5.0";
     pyproject = true;
 
     src = fetchPypi {
       pname = "cronometer_mcp";
       inherit version;
-      hash = "sha256-rLr2Kt0HtRzQ+LTsVHcuFphYTqwCxcqxGJN73RM30HE=";
+      hash = "sha256-bZeSAw7DRJWQbLBJ/xfcdxjNxN0FMcuDZfyiq6CAjE0=";
     };
 
     build-system = [ python3Packages.hatchling ];

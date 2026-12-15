@@ -1,6 +1,5 @@
 {
   lib,
-  localPkgs,
   pkgs,
   ...
 }:
@@ -58,8 +57,7 @@
       open-sans
       raleway
     ])
-    # Zed without its test suite (pkgs/zed-editor.nix).
-    ++ [ localPkgs.zed-editor ] # GUI
+    ++ [ pkgs.zed-editor ] # GUI
     # Homebrew cask tokens, reached through brew-nix as
     # `pkgs.brewCasks.<token>`, for apps the Mac App Store does not
     # carry and nixpkgs lacks or lags behind on. Casks carry no licence

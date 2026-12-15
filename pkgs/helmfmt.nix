@@ -15,15 +15,15 @@
 buildGoModule (finalAttrs: {
   pname = "helmfmt";
   # renovate: datasource=github-releases depName=digitalstudium/helmfmt
-  version = "0.7.0";
+  version = "0.7.2";
 
   src = fetchFromGitHub {
     owner = "digitalstudium";
     repo = "helmfmt";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-vFG1/uWLY6f9LY8ZJcJCw7ddjWjk8rw/XmGxfjfhz2s=";
+    hash = "sha256-Oo8g52yDWvP8GkfvBZBsFrkUuA/3cAt2KKK/gLleQ1o=";
   };
-  vendorHash = "sha256-r/dmfRzZpEdOEObhkMzA2SFlmDD89h6ZBmFoMdMOwSg=";
+  vendorHash = "sha256-v0OUjOoms2RZs/24Z+e4PRBgvCKoGoRwrXvgztpUBwc=";
 
   # A real `vendorHash` rather than `null`, because upstream's committed
   # `vendor/modules.txt` is out of sync with go.mod and the vendored

@@ -15,7 +15,7 @@
 
 let
   # renovate: datasource=github-releases depName=bug-ops/deps-lsp
-  version = "7.0.0";
+  version = "8.0.0";
 in
 releaseBinary {
   pname = "deps-lsp";
@@ -24,15 +24,15 @@ releaseBinary {
   assets = {
     aarch64-darwin = {
       url = "https://github.com/bug-ops/deps-lsp/releases/download/v${version}/deps-lsp-aarch64-apple-darwin.tar.gz";
-      hash = "sha256-3Cp8XFmyT+BkK71Fabbn5tOt40KKk5dogw5FfpC/vCM=";
+      hash = "sha256-N1gBvpKrSS9+SLUm6JGea/OD0Gs9qmULk+PemUe4sxA=";
     };
     aarch64-linux = {
       url = "https://github.com/bug-ops/deps-lsp/releases/download/v${version}/deps-lsp-aarch64-unknown-linux-gnu.tar.gz";
-      hash = "sha256-z4KElmtwfsZ9Gu3xYa30lN6AVSpWSOt7AC39AW13v9g=";
+      hash = "sha256-7jJBbCfVt3C5oz1cB0FbYvM6QdpHIDit2fwTt8+dvwE=";
     };
     x86_64-linux = {
       url = "https://github.com/bug-ops/deps-lsp/releases/download/v${version}/deps-lsp-x86_64-unknown-linux-gnu.tar.gz";
-      hash = "sha256-CiaGxOaDVP1QFYJgrGB2WdRmiWn7+dRmFtEIFMd8r90=";
+      hash = "sha256-6uDbp5Ej53iZFJlJoRZMhD0Qdqe+K0ws7manyoVbTEQ=";
     };
   };
 
