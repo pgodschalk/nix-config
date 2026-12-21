@@ -39,7 +39,18 @@ in
   };
 
   # So `jj log` and `git log --show-signature` verify what the TPM key
-  # signs, for git alone: the key also logs in.
+  # signs, for git alone: the key also logs in. A retired key verifies
+  # only what it signed while it was the host's.
   xdg.configFile."git/allowed_signers".text =
-    lib.mkAfter ''patrick@kernelpanics.nl namespaces="git" ${lib.trim (builtins.readFile pinKey)}'';
+    let
+      line = options: key: "patrick@kernelpanics.nl ${options} ${lib.trim (builtins.readFile key)}";
+    in
+    lib.mkAfter (
+      lib.concatStringsSep "\n" (
+        [ (line ''namespaces="git"'' pinKey) ]
+        ++ map (
+          retired: line ''namespaces="git",valid-before="${retired.validBefore}"'' retired.key
+        ) osConfig.my.host.retiredPinKeys
+      )
+    );
 }

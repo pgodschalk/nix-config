@@ -47,6 +47,27 @@ in
       + "as tpm-pin-setup writes it to ~/.ssh/tpm-pin.pub.";
   };
 
+  options.my.host.retiredPinKeys = lib.mkOption {
+    type = lib.types.listOf (
+      lib.types.submodule {
+        options = {
+          key = lib.mkOption {
+            type = lib.types.path;
+            description = "Public half of the retired key.";
+          };
+          validBefore = lib.mkOption {
+            type = lib.types.str;
+            description = "The day after the key's last day in use, as YYYYMMDD.";
+          };
+        };
+      }
+    );
+    default = [ ];
+    description =
+      "The host's earlier PIN-protected TPM keys, "
+      + "whose signatures from before `validBefore` still verify.";
+  };
+
   config = {
     environment.systemPackages = [
       tpmPinSetup

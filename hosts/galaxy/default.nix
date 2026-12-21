@@ -61,6 +61,12 @@
 
     agentKey = ./agent-key.pub;
     pinKey = ./pin-key.pub;
+    retiredPinKeys = [
+      {
+        key = ./pin-key-p256.pub;
+        validBefore = "20261222";
+      }
+    ];
 
     forwardPorts = (import ./remote.nix).ports;
   };
