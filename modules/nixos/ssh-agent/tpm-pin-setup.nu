@@ -58,7 +58,7 @@ chmod 700 $store
         $"--userpin=($userpin)" $"--sopin=($sopin)" out> /dev/null
 )
 (
-    tpm2_ptool addkey $"--label=($label)" --key-label=ssh --algorithm=ecc256
+    tpm2_ptool addkey $"--label=($label)" --key-label=ssh --algorithm=ecc384
         $"--userpin=($userpin)" out> /dev/null
 )
 
