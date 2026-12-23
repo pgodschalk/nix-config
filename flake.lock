@@ -710,11 +710,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795576432,
-        "narHash": "sha256-rjTISH0+eXrTDEotD0vyIDwXz7Si4pia/0leqrU5Qj4=",
+        "lastModified": 1797631688,
+        "narHash": "sha256-QtpCkYTOhBzrKbVaD0ASQt4BiXqGE39zs378u7PLNzc=",
         "owner": "ryoppippi",
         "repo": "nix-bun",
-        "rev": "fa153e965e21148e26ee60269755727f8ed087ff",
+        "rev": "cf1827d9312116477c446d04153f1ea5d72394ce",
         "type": "github"
       },
       "original": {
@@ -863,11 +863,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797344154,
-        "narHash": "sha256-MXad3lRXFfL/lHOetv+27mxbQFehgE8jJhCzDB0zRq8=",
+        "lastModified": 1798059646,
+        "narHash": "sha256-dQici7JN5ePmL9Edo0sKXc/3YGyMhIRCv78Hfhw40Pg=",
         "owner": "can1357",
         "repo": "oh-my-pi",
-        "rev": "0ba1ad185a1dc7a8950b5afb99832c53c71d184b",
+        "rev": "d9e4c21738b0da0a2dde24d51698c006df991577",
         "type": "github"
       },
       "original": {
@@ -1048,11 +1048,11 @@
         "ubiops-skill": "ubiops-skill"
       },
       "locked": {
-        "lastModified": 1797348160,
-        "narHash": "sha256-v7Pc6c1NGaCbPzVRhJ6rrvwlxfH7mDEba4kHsOf+tJk=",
+        "lastModified": 1798063479,
+        "narHash": "sha256-TN2QVHnyYVqt6F7adkAM40blryyTDA8xNEqEU/+j71s=",
         "ref": "refs/heads/main",
-        "rev": "de778d6d59bb4be8b1dfdaf7c2d8edeef8325001",
-        "revCount": 112,
+        "rev": "ea578f1d4792cdb9fe117b2d45969844c07089a1",
+        "revCount": 113,
         "type": "git",
         "url": "ssh://git@git.dutchanalytics.net/patrick.godschalk/ubiops-nix-config.git"
       },
