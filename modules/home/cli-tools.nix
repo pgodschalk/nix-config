@@ -10,10 +10,7 @@
       mkcert # local dev CA
       ouch # archive (de)compressor
       stern # multi-pod Kubernetes log tailing
-      # Linux defaults to the libvirt provider, which drags in
-      # libguestfs: marked broken in nixpkgs. Off is already the macOS
-      # default, so only the Linux build changes.
-      (vagrant.override { withLibvirt = false; })
+      vagrant # development VMs
       # HTTP client. Without prefer-post-quantum its rustls lists
       # X25519MLKEM768 last and sends only an X25519 key share.
       (xh.overrideAttrs (old: {
