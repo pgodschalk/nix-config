@@ -5,7 +5,7 @@
 
 let
   # renovate: datasource=pypi depName=pytest-language-server
-  version = "0.26.1";
+  version = "0.26.2";
 in
 releaseBinary {
   pname = "pytest-language-server";
@@ -18,15 +18,15 @@ releaseBinary {
   assets = {
     aarch64-darwin = {
       url = "https://files.pythonhosted.org/packages/py3/p/pytest-language-server/pytest_language_server-${version}-py3-none-macosx_11_0_arm64.whl";
-      hash = "sha256-u2EPCGBksYdurs6ihwfeHwoG+tTI4433vtMBq2MN6zE=";
+      hash = "sha256-lTCEdsI0tpI4qE8V4dciB8VrKanlmItUTCfAUSonhmI=";
     };
     aarch64-linux = {
       url = "https://files.pythonhosted.org/packages/py3/p/pytest-language-server/pytest_language_server-${version}-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl";
-      hash = "sha256-8/1IRK6Bi5mjSyKFUQiRrNA5tLz/SeBwPD4DRJBwRxM=";
+      hash = "sha256-vz4+G/9FkF0z5n20N1HjcEizKBhZgfHJsSbWPjujXLs=";
     };
     x86_64-linux = {
       url = "https://files.pythonhosted.org/packages/py3/p/pytest-language-server/pytest_language_server-${version}-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl";
-      hash = "sha256-1ZQmsjCoBuS9hXWcBU6PefAWvuhs7y8XDew4r0a3vo4=";
+      hash = "sha256-3gCMLP0wXSf0gqgaE5w9JgJv8Qps4lsxon5/sBoyX+k=";
     };
   };
 

@@ -55,10 +55,10 @@ let
     # @VERSION https://plugins.jetbrains.com/plugin/27310-claude-code-beta-/versions
     # A bump changes the url too: its middle number is the release's
     # id on the marketplace.
-    version = "0.1.16-beta";
+    version = "0.1.17-beta";
     src = pkgs.fetchurl {
-      url = "https://plugins.jetbrains.com/files/27310/1236799/claude-code-jetbrains-plugin-0.1.16-beta.zip";
-      hash = "sha256-6m2z8c4MEQ50XcmvVOsCZSjCnRbHRM0/5Z6IUl7dWbc=";
+      url = "https://plugins.jetbrains.com/files/27310/1239043/claude-code-jetbrains-plugin-0.1.17-beta.zip";
+      hash = "sha256-ereIJ6a5Jfl9QVzUnkwKVsdyQB1Dss3F8DCXHqtqRUc=";
     };
     id = "com.anthropic.code.plugin";
   };
