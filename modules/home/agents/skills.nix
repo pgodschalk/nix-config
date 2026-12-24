@@ -128,7 +128,7 @@ let
     # renovate: datasource=git-refs depName=https://github.com/conventional-changelog/commitlint currentValue=master
     url =
       "https://raw.githubusercontent.com/conventional-changelog/commitlint/"
-      + "17348ef21fb55088130a66dc86a25c4bd1dfea3f/skills/committing-with-commitlint/SKILL.md";
+      + "ae1fb1b0eab1715c0a9536007099db2b423a4541/skills/committing-with-commitlint/SKILL.md";
     hash = "sha256-5/BHwXggGmGDMgY0umU3Ea+ivIZxcZIxvzl6IGdqEYo=";
   };
 

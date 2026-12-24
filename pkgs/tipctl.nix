@@ -17,11 +17,11 @@
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "tipctl";
   # renovate: datasource=github-releases depName=transip/tipctl
-  version = "6.37.0";
+  version = "6.37.1";
 
   src = fetchurl {
     url = "https://github.com/transip/tipctl/releases/download/v${finalAttrs.version}/tipctl.phar";
-    hash = "sha256-66ykec9IZL8wsnv87tmlClNnuwd7XHk6SXUYiL9GvWw=";
+    hash = "sha256-x3oySAP0/jxb27//he2Q56XZGuL64E9uAUSjk883tTk=";
   };
   nativeBuildInputs = [ makeWrapper ];
 

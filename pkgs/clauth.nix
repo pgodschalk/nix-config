@@ -18,14 +18,14 @@ rustPlatform.buildRustPackage {
   # Cargo.toml's version and the date of the revision below; move
   # both with it.
   # @VERSION https://github.com/uwuclxdy/clauth/commits/mommy
-  version = "0.19.0-unstable-2026-12-23";
+  version = "0.19.0-unstable-2026-12-24";
 
   src = fetchFromGitHub {
     owner = "uwuclxdy";
     repo = "clauth";
     # renovate: datasource=git-refs depName=https://github.com/uwuclxdy/clauth currentValue=mommy
-    rev = "b5e54292a4f8566d20ab5cf24fda71a57c7b642c";
-    hash = "sha256-wgNF6w3pgOQCCWy5ydthuuwKbdBsISaF7/qkzZ/eJa0=";
+    rev = "9c188303fb74c11df4fc9e9e03acdc1d60454309";
+    hash = "sha256-J/XJoch+dUBcCiz0eesQfUeL3jlLqylvVMTZHTR1KJs=";
   };
 
   # rustls on ring has no ML-KEM, so the token exchanges and usage
