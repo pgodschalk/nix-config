@@ -108,8 +108,8 @@ let
     owner = "mattpocock";
     repo = "skills";
     # renovate: datasource=git-refs depName=https://github.com/mattpocock/skills currentValue=main
-    rev = "688f28b1fffc493a91d0d92f4a41ec1a8a853194";
-    hash = "sha256-UxnLdzz4tYBNmHkEO561veiUpxpR4iMlgHQL5dLLuTw=";
+    rev = "558baad362af1352fb24c7998d758ba15ed8d581";
+    hash = "sha256-pMzH5b/Cli220SwAfGRBClUT2EsShgoivC1O+0XPbrA=";
   };
 
   # A skill's frontmatter is always in context, so this, the largest
@@ -128,7 +128,7 @@ let
     # renovate: datasource=git-refs depName=https://github.com/conventional-changelog/commitlint currentValue=master
     url =
       "https://raw.githubusercontent.com/conventional-changelog/commitlint/"
-      + "ae1fb1b0eab1715c0a9536007099db2b423a4541/skills/committing-with-commitlint/SKILL.md";
+      + "4254a2a8791c1149c953f869e05a297f0485c70f/skills/committing-with-commitlint/SKILL.md";
     hash = "sha256-5/BHwXggGmGDMgY0umU3Ea+ivIZxcZIxvzl6IGdqEYo=";
   };
 
@@ -153,9 +153,9 @@ let
   impeccableSrc = pkgs.fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    # renovate: datasource=github-tags depName=pbakaus/impeccable versioning=regex:^skill-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$ currentValue=skill-v4.13.20
-    rev = "d2467a4db581015a38ace64c73ed188ce4e1fd00";
-    hash = "sha256-FJdXpDttlpSQFgkOvBeZpvJvGEdE8jAE2MJRmY8cLrs=";
+    # renovate: datasource=github-tags depName=pbakaus/impeccable versioning=regex:^skill-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$ currentValue=skill-v4.13.22
+    rev = "0e1a11e3f501388468b5d9949534f95a45dbb554";
+    hash = "sha256-dX/PN2E+eZshyoVt6s1fLUPkHl8r9rG0P1G+HcMmlJM=";
   };
 
   # The engine comes from pkgs/impeccable-engine.nix, so the launcher

@@ -13,14 +13,14 @@
 let
   # A bump also changes `src`'s hash below.
   # renovate: datasource=github-releases depName=jdx/packslip
-  version = "1.12.2";
+  version = "1.13.0";
 
   # The release's own agent skill, which the binaries do not carry.
   src = fetchFromGitHub {
     owner = "jdx";
     repo = "packslip";
     rev = "v${version}";
-    hash = "sha256-OspEVSAi5NpmISr29AmkvyVdpznhZkbHliPZ4SrQXj4=";
+    hash = "sha256-AanSJI/gYtNlvgq8itE2hvZPs23u3AcPN5iiHEYStQg=";
   };
 in
 releaseBinary {
@@ -31,15 +31,15 @@ releaseBinary {
   assets = {
     aarch64-darwin = {
       url = "https://github.com/jdx/packslip/releases/download/v${version}/packslip-v${version}-darwin-arm64";
-      hash = "sha256-1UsxrPEWlThoM3NcWXbTtD4snKn5xOB4PH/halyYhuo=";
+      hash = "sha256-U+6WSwZDyBubofyBdaBszGQvE66h/cWKKMeR+OOZdSs=";
     };
     aarch64-linux = {
       url = "https://github.com/jdx/packslip/releases/download/v${version}/packslip-v${version}-linux-arm64";
-      hash = "sha256-Z8rOAyGV40SFjC4qThZT82PLTxUZXu+yAx1FT886FnQ=";
+      hash = "sha256-GGQoxGya5qNsG2Wub1CP6ZGPcc0+yf1ygMr+wy+eqYU=";
     };
     x86_64-linux = {
       url = "https://github.com/jdx/packslip/releases/download/v${version}/packslip-v${version}-linux-x64";
-      hash = "sha256-sJoNj9qAVaUvgcK0/E6gIgzd0LGrbHDAXjdRFGVtbK8=";
+      hash = "sha256-6jJlYvRI4ZlLTPKkaYhy3tAN8tCCTWHuqg/K8aM7foY=";
     };
   };
 

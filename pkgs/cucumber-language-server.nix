@@ -22,7 +22,7 @@ buildNpmPackage {
 
   nativeBuildInputs = [ makeWrapper ];
 
-  npmDepsHash = "sha256-s64lzyIJ8Q+b0sspjhH376uhQXkBr8q8+ddOtsFrzoU=";
+  npmDepsHash = "sha256-n7b7yAgGFBktEqLUF5AeQJXCcBeJskmBq2jaT6zol24=";
 
   dontNpmBuild = true;
 

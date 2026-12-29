@@ -231,7 +231,7 @@ jobs:
         run: .github/scripts/nu.sh .github/scripts/shell-lint.nu
 
       - name: Set up tombi
-        uses: tombi-toml/setup-tombi@93af05be5192c07d1d893656d1477e2935ea1385 # v1.12.5
+        uses: tombi-toml/setup-tombi@a331beb5b1cef0314a24d19764f74f8901c38f77 # v1.12.11
         with:
           version: ${{ steps.versions.outputs.tombi }}
 
