@@ -1,8 +1,24 @@
 {
   lib,
   pkgs,
+  substituteFile,
   ...
 }:
+let
+  # Casks that brew-nix cannot build as they are.
+  casks = {
+    # From 2.3.2 the dmg stores rootfs.img LZFSE-compressed in its
+    # resource fork, which the 7zz that brew-nix unpacks with cannot
+    # read ("Unsupported Method"); apps/decmpfs.py decodes it.
+    orbstack = pkgs.brewCasks.orbstack.overrideAttrs {
+      unpackPhase = substituteFile ./apps/unpack.sh {
+        python = lib.getExe pkgs.python3;
+        script = "${./apps/decmpfs.py}";
+        lzfse = "${lib.getLib pkgs.lzfse}/lib/liblzfse${pkgs.stdenv.hostPlatform.extensions.sharedLibrary}";
+      };
+    };
+  };
+in
 {
   # Mac App Store apps by id; `mas search "<name>"` on the machine gives
   # one. The activation entry in mas.nix installs only what is already
@@ -76,7 +92,7 @@
     # against a package installed deliberately: the Claude desktop app
     # ships `bin/claude`, which collides with claude-code's and
     # otherwise fails the profile build.
-    ++ map (token: lib.lowPrio pkgs.brewCasks.${token}) [
+    ++ map (token: lib.lowPrio (casks.${token} or pkgs.brewCasks.${token})) [
       "android-studio"
       "betterdisplay"
       "claude" # the Claude desktop app, not claude-code
