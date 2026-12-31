@@ -863,11 +863,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798548283,
-        "narHash": "sha256-xPdhUoxsBztp7uiIdvPA/D3JKhZJfk3AGxjbtOIUr4k=",
+        "lastModified": 1798713327,
+        "narHash": "sha256-XwRVHHHxld7z3/VKDJMQF1IVgVFRIaop/2mVI6g5Aac=",
         "owner": "can1357",
         "repo": "oh-my-pi",
-        "rev": "5c2da912ae51de85004621c7795eeeeddf382578",
+        "rev": "c1c5cea69aeef2062cebfafd1b31d4a58727fee5",
         "type": "github"
       },
       "original": {
@@ -1048,11 +1048,11 @@
         "ubiops-skill": "ubiops-skill"
       },
       "locked": {
-        "lastModified": 1798553924,
-        "narHash": "sha256-AEmejbWkHs+9P8MsSCiyWzLyJZ2chQ61T8VMZld4e8Q=",
+        "lastModified": 1798724734,
+        "narHash": "sha256-4F7RSR9Qb18WcS3anh9gEAUW518bW+hOltNAecQdjE0=",
         "ref": "refs/heads/main",
-        "rev": "76bb3a0d43ba8ee859fc08019a62c4aab73c18fc",
-        "revCount": 115,
+        "rev": "97b4481901a69fa7cc34e1e619e69acef0896126",
+        "revCount": 116,
         "type": "git",
         "url": "ssh://git@git.dutchanalytics.net/patrick.godschalk/ubiops-nix-config.git"
       },
