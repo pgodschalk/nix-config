@@ -7,12 +7,12 @@
 
 let
   # renovate: datasource=npm depName=resend-cli
-  version = "2.36.0";
+  version = "2.37.0";
 in
 bunPackage {
   pname = "resend-cli";
   inherit version;
-  hash = "sha256-qWaCRrBLWnOuxf/u/CmSXoiemtUBxB1EF2r+va2ahwQ=";
+  hash = "sha256-yUc0NO0WDFMcsLHfyBFTPEAL2EOTM/hskTWPNQxIxMs=";
   entry = "dist/cli.cjs";
   binaries = [ "resend" ];
   copy = [

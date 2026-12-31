@@ -14,7 +14,7 @@ let
   # @VERSION https://platform.claude.com/docs/en/models/overview
   model = "claude-haiku-5-5";
   # @VERSION https://platform.claude.com/docs/en/models/overview
-  replModel = "claude-opus-5-5";
+  replModel = "claude-opus-5-6";
 
   # aichat falls back to $SHELL, which here is the login shell /bin/zsh
   # while the shell being typed into is Nushell.

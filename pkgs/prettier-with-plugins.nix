@@ -69,8 +69,8 @@ let
     };
     prettier-plugin-jinja-template = fetchurl {
       # renovate: datasource=npm depName=prettier-plugin-jinja-template
-      url = "https://registry.npmjs.org/prettier-plugin-jinja-template/-/prettier-plugin-jinja-template-2.2.0.tgz";
-      hash = "sha256-ZruB+YkX2Su3qVCObcM9n85cB837dMF4s8Ov1UzrZVI=";
+      url = "https://registry.npmjs.org/prettier-plugin-jinja-template/-/prettier-plugin-jinja-template-2.2.2.tgz";
+      hash = "sha256-VItPn0M/yiwMyVE2i2Vm+ka2/fEofXJH5xV2EKQq0+o=";
     };
     # For Helix, which has no bundled Prettier while
     # astro-language-server advertises formatting and ships none.

@@ -93,7 +93,7 @@ let
   # the pin and its annotation are nowhere near the `\` continuation
   # they would otherwise sit inside.
   # @VERSION https://platform.claude.com/docs/en/models/overview
-  anthropicModel = "claude-opus-5-5";
+  anthropicModel = "claude-opus-5-6";
 in
 {
   # TablePlus comes from SetApp, so only its settings are declared. The

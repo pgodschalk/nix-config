@@ -72,7 +72,7 @@ let
       # @VERSION https://platform.claude.com/docs/en/about-claude/models/overview
       model_effort = {
         "claude-fable-5-2" = "xhigh";
-        "claude-opus-5-5" = "high";
+        "claude-opus-5-6" = "high";
       };
     }}";
   };

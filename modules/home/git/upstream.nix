@@ -11,8 +11,8 @@
     owner = "github";
     repo = "gitignore";
     # renovate: datasource=git-refs depName=https://github.com/github/gitignore currentValue=main
-    rev = "2dd7806f98e9d52e8568c52afe126c0721f38dcf";
-    hash = "sha256-dB8Tuwh1Jw001AKXYhV81IHV2jIK8brpNazR6JU9RBY=";
+    rev = "69439cbd0a51cfc2078162a8179bcfba68ceeb42";
+    hash = "sha256-v67fvLmX2MDv3PoPEWPiI9Yctt5J4daxPxffFhTq6oY=";
   };
 
   gitattributes = fetchFromGitHub {

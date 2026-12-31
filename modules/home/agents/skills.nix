@@ -153,9 +153,9 @@ let
   impeccableSrc = pkgs.fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    # renovate: datasource=github-tags depName=pbakaus/impeccable versioning=regex:^skill-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$ currentValue=skill-v4.13.22
-    rev = "0e1a11e3f501388468b5d9949534f95a45dbb554";
-    hash = "sha256-dX/PN2E+eZshyoVt6s1fLUPkHl8r9rG0P1G+HcMmlJM=";
+    # renovate: datasource=github-tags depName=pbakaus/impeccable versioning=regex:^skill-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$ currentValue=skill-v4.13.23
+    rev = "37401fe01e8af5734bf6d8707a59c08f4ee0f909";
+    hash = "sha256-rzWxMY7TlWR2Q9+hE7+k37HD9T9ATMR7KL5AYYmqfwU=";
   };
 
   # The engine comes from pkgs/impeccable-engine.nix, so the launcher
