@@ -20,11 +20,11 @@
     "brew-api": {
       "flake": false,
       "locked": {
-        "lastModified": 1798718214,
-        "narHash": "sha256-mPLS2KYhx78vFD0DeQFjmODxYoRv6ocfaziY2rDgTZI=",
+        "lastModified": 1798891445,
+        "narHash": "sha256-V7HDaqR2YJyT1EOAEdnx2LJPxWWgMOL2oNdgoVTR04o=",
         "owner": "BatteredBunny",
         "repo": "brew-api",
-        "rev": "24148930be0c77eee2a4744090718922e9ce4028",
+        "rev": "c67e2b9514f814cefc0c87c61760f492e0e67936",
         "type": "github"
       },
       "original": {
@@ -629,11 +629,11 @@
     "glamour": {
       "flake": false,
       "locked": {
-        "lastModified": 1798566803,
-        "narHash": "sha256-JRbcG0JpmnHqPU8qYMaTUrwWbtDY7d15Yv6YKIeLahU=",
+        "lastModified": 1798871351,
+        "narHash": "sha256-+TYo8Ad/1XojVmYEUc6To0DVqmTH24svr7yo7c9P5jg=",
         "owner": "charmbracelet",
         "repo": "glamour",
-        "rev": "fb03e583559f8653ffc4941200117d6674ee59fb",
+        "rev": "1539f5098dcdf062f2d29d1b2d36deb349a63554",
         "type": "github"
       },
       "original": {
@@ -666,11 +666,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798625128,
-        "narHash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI=",
+        "lastModified": 1798866172,
+        "narHash": "sha256-YA3nXMeAvFSJS+EE3YsEqKlcpqaScnBhdDHcjNKgaKI=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
+        "rev": "ac63180fc2341417bb311f18ef021fe1ec2dcb9c",
         "type": "github"
       },
       "original": {
@@ -883,10 +883,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1798065474,
-        "narHash": "sha256-mJdTPiEArASip9q7YkH3/cNtzQUdn/zAWI/bGW0VjRg=",
+        "lastModified": 1798749104,
+        "narHash": "sha256-7u4wVMUSxDuVFTSyjM+1C6gWSIK2s68LvZjEtKuBMO0=",
         "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/preview/1.1.0-preview.4.tar.gz"
+        "url": "https://pkgs.superlogical.com/rex/nix/preview/1.1.0-preview.5.tar.gz"
       },
       "original": {
         "type": "tarball",

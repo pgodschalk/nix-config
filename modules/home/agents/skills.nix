@@ -108,8 +108,8 @@ let
     owner = "mattpocock";
     repo = "skills";
     # renovate: datasource=git-refs depName=https://github.com/mattpocock/skills currentValue=main
-    rev = "558baad362af1352fb24c7998d758ba15ed8d581";
-    hash = "sha256-pMzH5b/Cli220SwAfGRBClUT2EsShgoivC1O+0XPbrA=";
+    rev = "0e33f2a861af32d7811f77f3ba76fdbd6726e003";
+    hash = "sha256-JaOayUthoHKKptmZxid/ekSCH29BWl9XzyKJjmMY1/A=";
   };
 
   # A skill's frontmatter is always in context, so this, the largest
@@ -153,9 +153,9 @@ let
   impeccableSrc = pkgs.fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    # renovate: datasource=github-tags depName=pbakaus/impeccable versioning=regex:^skill-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$ currentValue=skill-v4.13.23
-    rev = "37401fe01e8af5734bf6d8707a59c08f4ee0f909";
-    hash = "sha256-rzWxMY7TlWR2Q9+hE7+k37HD9T9ATMR7KL5AYYmqfwU=";
+    # renovate: datasource=github-tags depName=pbakaus/impeccable versioning=regex:^skill-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$ currentValue=skill-v4.13.24
+    rev = "3218a373c398ad857585bed1bf3c3ea86576fbc1";
+    hash = "sha256-BjUhIqwWwow01u8U6Kgjyvl/yoXdnF8hSHylYjl5TPQ=";
   };
 
   # The engine comes from pkgs/impeccable-engine.nix, so the launcher

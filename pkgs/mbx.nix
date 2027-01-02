@@ -18,7 +18,7 @@
 
 let
   # renovate: datasource=github-releases depName=jdx/mr-boxington
-  version = "2.7.1";
+  version = "2.7.2";
 
   # A name of its own, so cargoShim can point into the package's output;
   # the derivation never reads cargoShim, so nothing recurses.
@@ -30,15 +30,15 @@ let
     assets = {
       aarch64-darwin = {
         url = "https://github.com/jdx/mr-boxington/releases/download/v${version}/mbx-aarch64-apple-darwin.tar.gz";
-        hash = "sha256-QXp3y8BK2fEOskgh0ajw3OCSsJOIDEt5LYKkJIV1tGA=";
+        hash = "sha256-YHtNHUDIwdy+TwjlPW/9gX/Rk7ZX2R/lAWYqdpCXhag=";
       };
       aarch64-linux = {
         url = "https://github.com/jdx/mr-boxington/releases/download/v${version}/mbx-aarch64-unknown-linux-musl.tar.gz";
-        hash = "sha256-XtvQ0LI3ECPRDUrnZ3XrWjm3FDOnmCKhi/lNvIn/ekA=";
+        hash = "sha256-FBVM2Rkjfav67Zpz6yOZ0xUhBuH6NTpXbXU8QDuvT8Q=";
       };
       x86_64-linux = {
         url = "https://github.com/jdx/mr-boxington/releases/download/v${version}/mbx-x86_64-unknown-linux-musl.tar.gz";
-        hash = "sha256-ySxXTHiKSMDXMiuU8eI3nR2OpHtYtd/G6rSpKyTNBSE=";
+        hash = "sha256-OH//tkEtIt6rCE0N2IY71rg3Co7deZl7LOTzVOVUR7c=";
       };
     };
 
